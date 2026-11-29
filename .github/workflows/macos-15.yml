@@ -121,10 +121,10 @@ jobs:
         cd ${{github.workspace}}/test_export_build_tree_build
         cmake ${{github.workspace}}/cisstMultiTask/examples/PeriodicTask \
           -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_PREFIX_PATH="/opt/homebrew/opt/qt;/opt/homebrew" \
           -DCMAKE_C_COMPILER_LAUNCHER=ccache \
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-          -Dcisst_DIR=${{github.workspace}}/build \
-          -DcisstNetlib_DIR=${{github.workspace}}/../cisstNetlib-install/share/cisstNetlib
+          -Dcisst_DIR=${{github.workspace}}/build
         cmake --build . --config Release --parallel $(sysctl -n hw.ncpu)
 
     - name: Install cisst
@@ -141,11 +141,33 @@ jobs:
         cd ${{github.workspace}}/test_export_install_tree_build
         cmake ${{github.workspace}}/cisstMultiTask/examples/PeriodicTask \
           -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_PREFIX_PATH="/opt/homebrew/opt/qt;/opt/homebrew" \
           -DCMAKE_C_COMPILER_LAUNCHER=ccache \
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-          -Dcisst_DIR="$CISST_DIR_PATH" \
-          -DcisstNetlib_DIR=${{github.workspace}}/../cisstNetlib-install/share/cisstNetlib
+          -Dcisst_DIR="$CISST_DIR_PATH"
         cmake --build . --config Release --parallel $(sysctl -n hw.ncpu)
+
+    - name: Test downstream package discovery
+      shell: bash
+      run: |
+        CISST_DIR_PATH=$(find ${{github.workspace}}/cisst-install -name "cisst-config.cmake" -exec dirname {} \;)
+        for tree in build install; do
+          pkg_dir="${{github.workspace}}/build"
+          [ "$tree" = "install" ] && pkg_dir="$CISST_DIR_PATH"
+          for mode in core qt repeated all tests; do
+            extra=(-DCMAKE_PREFIX_PATH="/opt/homebrew/opt/qt;/opt/homebrew")
+            if [ "$mode" = "core" ]; then
+              extra+=(-DCMAKE_DISABLE_FIND_PACKAGE_Qt5=ON -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON -DCMAKE_DISABLE_FIND_PACKAGE_CppUnit=ON -DCMAKE_DISABLE_FIND_PACKAGE_LibXml2=ON -DCMAKE_DISABLE_FIND_PACKAGE_CisstNetlib=ON -DCMAKE_DISABLE_FIND_PACKAGE_Python=ON)
+            elif [ "$mode" = "all" ]; then
+              extra+=(-DCisstNetlib_DIR=${{github.workspace}}/../cisstNetlib-install/share/cisstNetlib -DCMAKE_DISABLE_FIND_PACKAGE_CppUnit=ON)
+            elif [ "$mode" = "qt" ] || [ "$mode" = "repeated" ]; then
+              extra+=(-DCMAKE_DISABLE_FIND_PACKAGE_CppUnit=ON)
+            fi
+            cmake -S ${{github.workspace}}/tests/cmake/qt-dependencies -B ${{github.workspace}}/pkg-discovery-$tree-$mode \
+              -DCMAKE_BUILD_TYPE=Release -Dcisst_DIR="$pkg_dir" -DMODE=$mode -DCMAKE_DISABLE_FIND_PACKAGE_SWIG=ON "${extra[@]}"
+            cmake --build ${{github.workspace}}/pkg-discovery-$tree-$mode --parallel $(sysctl -n hw.ncpu)
+          done
+        done
 
     - name: Test
       working-directory: ${{github.workspace}}/build

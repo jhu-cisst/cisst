@@ -44,6 +44,5 @@ else (CISST_cisstCommonXML)
   set (CISST_HAS_XML OFF)
 endif (CISST_cisstCommonXML)
 
-# build examples and tests, add an option to skip them
-cisst_offer_examples (cisstCommon)
+# build tests, add an option to skip them (examples are offered in root CMakeLists.txt)
 cisst_offer_tests (cisstCommon)

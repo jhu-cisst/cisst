@@ -21,9 +21,6 @@ endif (CMAKE_SIZEOF_VOID_P EQUAL 8)
 
 add_subdirectory (code)
 
-# Applications
-add_subdirectory (applications)
-
 # SWIG Python wrappers and tests
 cisst_offer_python (cisstMultiTask)
 cisst_offer_tests_python (cisstMultiTask)
@@ -32,6 +29,5 @@ if (CISST_HAS_QT)
   add_subdirectory (codeQt)
 endif (CISST_HAS_QT)
 
-# build examples and tests, add an option to skip them
-cisst_offer_examples (cisstMultiTask)
+# build tests, add an option to skip them (applications and examples are offered in root CMakeLists.txt)
 cisst_offer_tests (cisstMultiTask)

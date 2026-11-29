@@ -74,10 +74,6 @@ if ("${CISST_XML_LIB}" STREQUAL "LibXml2")
     target_include_directories (cisstCommonXML PUBLIC ${LIBXML2_INCLUDE_DIR})
     target_link_libraries (cisstCommonXML ${LIBXML2_LIBRARIES})
   endif ()
-elseif ("${CISST_XML_LIB}" STREQUAL "QtXML")
-  if (TARGET cisstQt)
-    target_link_libraries (cisstCommonXML cisstQt)
-  endif ()
 endif ()
 
 # Add libxml2 runtime dependencies (so far, only tested on WIN32).

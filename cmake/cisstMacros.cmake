@@ -25,36 +25,6 @@ function (cisst_cmake_debug ...)
 endfunction (cisst_cmake_debug)
 
 
-# Internal helper for component-aware Qt discovery in cisst-config.cmake.
-# Follow transitive usage requirements, including all configurations.  Qt
-# targets need not exist yet.  Extract target names from generator expressions
-# too, e.g. $<LINK_ONLY:Qt6::Core>, without treating LINK_ONLY as a namespace.
-function (_cisst_requires_qt result)
-  set (_pending ${ARGN})
-  set (_visited)
-  while (_pending)
-    list (POP_FRONT _pending _target)
-    if (_target MATCHES "^Qt[56]::")
-      set (${result} TRUE PARENT_SCOPE)
-      return ()
-    endif ()
-    if (_target MATCHES "^cisst::.*Qt$")
-      set (${result} TRUE PARENT_SCOPE)
-      return ()
-    endif ()
-    if (TARGET ${_target} AND NOT _target IN_LIST _visited)
-      list (APPEND _visited ${_target})
-      get_target_property (_links ${_target} INTERFACE_LINK_LIBRARIES)
-      if (_links)
-        string (REGEX MATCHALL "[A-Za-z0-9_.+-]+(::[A-Za-z0-9_.+-]+)*" _dependencies "${_links}")
-        list (APPEND _pending ${_dependencies})
-      endif ()
-    endif ()
-  endwhile ()
-  set (${result} FALSE PARENT_SCOPE)
-endfunction ()
-
-
 # The macro adds a library to a CISST-related project by processing the
 # following parameters
 #
@@ -162,6 +132,7 @@ macro (cisst_add_library ...)
                ${HEADERS}
                ${ADDITIONAL_HEADER_FILES}
                )
+  add_library (cisst::${LIBRARY} ALIAS ${LIBRARY})
 
   # set version number
   set_target_properties (${LIBRARY} PROPERTIES
@@ -177,20 +148,18 @@ macro (cisst_add_library ...)
   target_compile_definitions (${LIBRARY} PRIVATE
     LIBRARY_NAME_FOR_CISST_REGISTER="${LIBRARY}")
 
-  # Install the library
-  if (LIBRARY MATCHES "Qt$")
-    set (_cisst_export_set cisst-qt-targets)
-  else ()
-    set (_cisst_export_set cisst-targets)
-  endif ()
+  # Install and register the library in its own per-component export set
   install (TARGETS ${LIBRARY}
-           EXPORT ${_cisst_export_set}
+           EXPORT cisst-${LIBRARY}-targets
            COMPONENT ${LIBRARY}
            RUNTIME DESTINATION bin
            LIBRARY DESTINATION lib
-           ARCHIVE DESTINATION lib
-           INCLUDES DESTINATION include)
-  unset (_cisst_export_set)
+           ARCHIVE DESTINATION lib)
+  set_property (GLOBAL APPEND PROPERTY _CISST_EXPORTED_TARGETS ${LIBRARY})
+  set_property (GLOBAL APPEND PROPERTY _CISST_BUILT_LIBRARIES ${LIBRARY})
+  if (DEPENDENCIES)
+    set_property (GLOBAL PROPERTY _CISST_TARGET_DEPS_${LIBRARY} "${DEPENDENCIES}")
+  endif ()
 
   # Add dependencies for linking, also check BUILD_xxx for dependencies
   if (DEPENDENCIES)
@@ -285,10 +254,24 @@ function (cisst_add_swig_module ...)
   cisst_cmake_debug ("cisst_add_swig_module: looking for interface file ${SWIG_INTERFACE_FILE}")
 
   if (EXISTS ${SWIG_INTERFACE_FILE})
-    # SWIG is a build tool for this wrapper, not a dependency of consumers of
-    # the already-built cisst libraries.  Discover it only when actually used.
+    # SWIG and Python are build tools for this wrapper, not dependencies of
+    # C++ consumers of the already-built cisst libraries.  Discover them only
+    # when a SWIG wrapper is actually added.
     find_package (SWIG ${CISST_SWIG_REQUIRED_VERSION} REQUIRED)
     include (UseSWIG)
+    if (NOT PYTHON_ALL_INCLUDE_DIRS OR NOT PYTHON_ALL_LIBRARIES)
+      if (CISST_PYTHON_VERSION_REQUIRED)
+        find_package (Python ${CISST_PYTHON_VERSION_REQUIRED} EXACT REQUIRED
+                      COMPONENTS Interpreter Development
+                      OPTIONAL_COMPONENTS NumPy)
+      else ()
+        find_package (Python REQUIRED
+                      COMPONENTS Interpreter Development
+                      OPTIONAL_COMPONENTS NumPy)
+      endif ()
+      set (PYTHON_ALL_INCLUDE_DIRS ${Python_INCLUDE_DIRS} ${Python_NumPy_INCLUDE_DIRS})
+      set (PYTHON_ALL_LIBRARIES ${Python_LIBRARIES})
+    endif ()
     # create a directory in build tree
     file (MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${INTERFACE_DIRECTORY}")
     # we are using C++ code

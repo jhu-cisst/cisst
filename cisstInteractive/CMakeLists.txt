@@ -15,5 +15,3 @@
 project (cisstInteractiveLibs)
 
 add_subdirectory (code)
-
-cisst_offer_examples (cisstInteractive)

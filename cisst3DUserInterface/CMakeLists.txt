@@ -15,5 +15,3 @@
 project (cisst3DUserInterfaceLibs)
 
 add_subdirectory (code)
-
-cisst_offer_examples (cisst3DUserInterface)

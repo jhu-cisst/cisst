@@ -151,3 +151,5 @@ cisst_add_library (
   SOURCE_FILES ${SOURCE_FILES}
   HEADER_FILES ${HEADER_FILES}
   ADDITIONAL_HEADER_FILES ${ADDITIONAL_HEADER_FILES})
+
+target_compile_features (cisstMesh PUBLIC cxx_std_14)
