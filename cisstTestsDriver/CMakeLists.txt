@@ -21,7 +21,7 @@ cisst_add_library (LIBRARY cisstTestsDriver
 
 set_property (TARGET cisstTestsDriver PROPERTY FOLDER "cisstCommon/tests")
 
-target_link_libraries (cisstTestsDriver CppUnit::CppUnit)
+target_link_libraries (cisstTestsDriver PUBLIC CppUnit::CppUnit)
 
 # Create batch file to set path and then run python test program
 # Syntax:  cisstTestsDriverPython <config> <python-file> <output-file>

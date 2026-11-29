@@ -82,6 +82,7 @@ cisst_add_library (LIBRARY cisstStereoVisionQt
                    HEADER_FILES ${HEADER_FILES} svlExportQt.h)
 
 target_link_libraries (cisstStereoVisionQt
+  PUBLIC
   ${CISST_QT_LIBRARIES}
   ${CISST_OPENGL_LIBRARIES})
 if (CISST_HAS_OPENGL)

@@ -172,7 +172,7 @@ macro (cisst_add_library ...)
       endif (${FOUND_IT} EQUAL -1)
     endforeach (dependency)
     # Set the link flags
-    target_link_libraries (${LIBRARY} ${DEPENDENCIES})
+    target_link_libraries (${LIBRARY} PUBLIC ${DEPENDENCIES})
     cisst_cmake_debug ("cisst_add_library: Library ${LIBRARY} links against: ${DEPENDENCIES}")
   endif (DEPENDENCIES)
 

@@ -91,7 +91,7 @@ target_include_directories (cisst3DUserInterface PUBLIC ${VTK_INCLUDE_DIRS})
 if (VTK_LIBRARY_DIRS)
   target_link_directories (cisst3DUserInterface PUBLIC ${VTK_LIBRARY_DIRS})
 endif ()
-target_link_libraries (cisst3DUserInterface ${VTK_LIBRARY_USED})
+target_link_libraries (cisst3DUserInterface PUBLIC ${VTK_LIBRARY_USED})
 
 # find icons
 set (CISST_UI3_ICONS_DIR "${cisst3DUserInterfaceLibs_SOURCE_DIR}/share/icons")

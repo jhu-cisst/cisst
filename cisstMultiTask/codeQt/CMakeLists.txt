@@ -83,6 +83,7 @@ cisst_add_library (LIBRARY cisstMultiTaskQt
                                 mtsExportQt.h)
 
 target_link_libraries (cisstMultiTaskQt
+  PUBLIC
   ${CISST_QT_LIBRARIES}
   ${QTNODES_LIBRARIES})
 

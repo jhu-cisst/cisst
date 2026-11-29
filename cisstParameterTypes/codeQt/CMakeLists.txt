@@ -50,4 +50,4 @@ cisst_add_library (LIBRARY cisstParameterTypesQt
                                 prmStateRobotQtWidget.h
                                 prmExportQt.h)
 
-target_link_libraries (cisstParameterTypesQt ${CISST_QT_LIBRARIES})
+target_link_libraries (cisstParameterTypesQt PUBLIC ${CISST_QT_LIBRARIES})
