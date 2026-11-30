@@ -50,6 +50,5 @@ add_subdirectory (code)
 
 cisst_offer_python (cisstOSAbstraction)
 
-# build examples and tests, add an option to skip them
-cisst_offer_examples (cisstOSAbstraction)
+# build tests, add an option to skip them (examples are offered in root CMakeLists.txt)
 cisst_offer_tests (cisstOSAbstraction)

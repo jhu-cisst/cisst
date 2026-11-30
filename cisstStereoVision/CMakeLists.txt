@@ -16,13 +16,8 @@ project (cisstStereoVisionLibs)
 
 add_subdirectory (code)
 
-# Applications
-add_subdirectory (applications)
-
 cisst_offer_python (cisstStereoVision)
 
 if (CISST_HAS_QT)
   add_subdirectory (codeQt)
 endif (CISST_HAS_QT)
-
-cisst_offer_examples (cisstStereoVision)

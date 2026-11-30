@@ -124,5 +124,5 @@ cisst_add_library (LIBRARY cisstNumerical
 
 if (CISST_HAS_CISSTNETLIB)
   target_include_directories (cisstNumerical PUBLIC "$<BUILD_INTERFACE:${CISSTNETLIB_INCLUDE_DIR}>")
-  target_link_libraries (cisstNumerical ${CISSTNETLIB_LIBRARIES})
+  target_link_libraries (cisstNumerical PUBLIC ${CISSTNETLIB_LIBRARIES})
 endif ()

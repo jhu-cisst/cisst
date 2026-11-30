@@ -30,4 +30,4 @@ cisst_add_library (
                cmnLoggerQtWidget.h
                cmnQt.h)
 
-target_link_libraries (cisstCommonQt ${CISST_QT_LIBRARIES})
+target_link_libraries (cisstCommonQt PUBLIC ${CISST_QT_LIBRARIES})

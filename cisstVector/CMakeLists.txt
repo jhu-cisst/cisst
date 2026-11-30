@@ -23,6 +23,5 @@ if (CISST_HAS_QT AND CISST_HAS_OPENGL)
   add_subdirectory (codeQt)
 endif (CISST_HAS_QT AND CISST_HAS_OPENGL)
 
-# build examples and tests, add an option to skip them
-cisst_offer_examples (cisstVector)
+# build tests, add an option to skip them (examples are offered in root CMakeLists.txt)
 cisst_offer_tests (cisstVector)

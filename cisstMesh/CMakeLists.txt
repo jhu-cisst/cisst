@@ -19,5 +19,4 @@ set (CMAKE_CXX_EXTENSIONS OFF)
 add_subdirectory (code)
 
 cisst_offer_python (cisstMesh)
-cisst_offer_examples (cisstMesh)
 cisst_offer_tests (cisstMesh)

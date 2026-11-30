@@ -31,6 +31,5 @@ add_subdirectory (code)
 cisst_offer_python (cisstNumerical)
 cisst_offer_tests_python (cisstNumerical)
 
-# build examples and tests, add an option to skip them
-cisst_offer_examples (cisstNumerical)
+# build tests, add an option to skip them (examples are offered in root CMakeLists.txt)
 cisst_offer_tests (cisstNumerical)

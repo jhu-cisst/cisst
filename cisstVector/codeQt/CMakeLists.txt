@@ -51,5 +51,6 @@ cisst_add_library (
                vctExportQt.h)
 
 target_link_libraries (cisstVectorQt
+                       PUBLIC
                        ${CISST_QT_LIBRARIES}
                        ${CISST_OPENGL_LIBRARIES})

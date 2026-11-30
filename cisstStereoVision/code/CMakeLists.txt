@@ -1252,7 +1252,7 @@ if (CISST_STEREO_LINK_DIRECTORIES)
   target_link_directories (cisstStereoVision PUBLIC "$<BUILD_INTERFACE:${CISST_STEREO_LINK_DIRECTORIES}>")
 endif ()
 if (CISST_STEREO_LIBRARIES)
-  target_link_libraries (cisstStereoVision ${CISST_STEREO_LIBRARIES})
+  target_link_libraries (cisstStereoVision PUBLIC ${CISST_STEREO_LIBRARIES})
 endif ()
 
 install (FILES ${cisstStereoVision_CISST_DG_HDRS_FULLPATH}

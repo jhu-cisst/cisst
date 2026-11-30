@@ -71,15 +71,16 @@ add_executable (cisstDataGenerator
                 cdgFile.cpp
                 ${SOURCE_FILES_FROM_cisstCommon}
                 )
+add_executable (cisst::cisstDataGenerator ALIAS cisstDataGenerator)
 
 add_dependencies (cisstDataGenerator cisstRevision cisstBuildType)
 
 set_property (TARGET cisstDataGenerator PROPERTY FOLDER "cisstCommon/applications")
-add_dependencies (cisstDataGenerator cisstRevision)
 
 install (TARGETS cisstDataGenerator
-         EXPORT cisst-targets
+         EXPORT cisst-cisstDataGenerator-targets
          COMPONENT cisstCommon
          RUNTIME DESTINATION bin)
+set_property (GLOBAL APPEND PROPERTY _CISST_EXPORTED_TARGETS cisstDataGenerator)
 
   
