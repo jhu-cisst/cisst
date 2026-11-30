@@ -353,6 +353,7 @@ endif (UNIX)
 
 # Build test driver if needed
 set (CISST_CPPUNIT_BUNDLED OFF)
+set (CISST_CPPUNIT_INCLUDE_DIRS "")
 set (CISST_cisstTestsDriver OFF)
 if (CISST_BUILD_TESTS)
   if (CISST_USE_EXTERNAL)
@@ -364,8 +365,12 @@ if (CISST_BUILD_TESTS)
     include (FetchContent)
     set (CISST_CPPUNIT_GIT_REPOSITORY https://github.com/jhu-cisst-external/cppunit.git)
     set (CISST_CPPUNIT_GIT_TAG cppunit-1.15.1-cmake.1)
-    set (CPPUNIT_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-    set (CPPUNIT_INSTALL OFF CACHE BOOL "" FORCE)
+    # Normal variables (CMP0077 NEW) configure bundled CppUnit without exposing
+    # internal options in ccmake / cmake-gui.
+    unset (CPPUNIT_BUILD_SHARED_LIBS CACHE)
+    unset (CPPUNIT_INSTALL CACHE)
+    set (CPPUNIT_BUILD_SHARED_LIBS OFF)
+    set (CPPUNIT_INSTALL OFF)
     FetchContent_Declare (cisstCppUnit
       GIT_REPOSITORY ${CISST_CPPUNIT_GIT_REPOSITORY}
       GIT_TAG        ${CISST_CPPUNIT_GIT_TAG}
@@ -385,8 +390,22 @@ if (CISST_BUILD_TESTS)
     install (FILES "${cisstcppunit_BINARY_DIR}/include/cppunit/config-auto.h"
              DESTINATION include/cppunit
              COMPONENT cisstTestsDriver)
+    # Remove stale -NOTFOUND cache entries left by the failed FindCppUnit probe
+    # so ccmake/cmake-gui stays clean and legacy include_directories(${CPPUNIT_INCLUDE_DIR})
+    # calls in cisst or SAW subprojects never evaluate to *-NOTFOUND.
+    foreach (_cppunit_cache_var CppUnit_DIR CPPUNIT_INCLUDE_DIR CPPUNIT_LIBRARY CPPUNIT_DEBUG_LIBRARY)
+      if (NOT ${_cppunit_cache_var})
+        unset (${_cppunit_cache_var} CACHE)
+      endif ()
+    endforeach ()
+    unset (_cppunit_cache_var)
+    set (CISST_CPPUNIT_INCLUDE_DIRS "${cisstcppunit_SOURCE_DIR}/include" "${cisstcppunit_BINARY_DIR}/include")
+    set (CPPUNIT_INCLUDE_DIR ${CISST_CPPUNIT_INCLUDE_DIRS})
+    set (CPPUNIT_LIBRARIES CppUnit::CppUnit)
+    set (CPPUNIT_DEBUG_LIBRARIES CppUnit::CppUnit)
     set (CISST_CPPUNIT_BUNDLED ON)
     set (CPPUNIT_FOUND ON)
+    set (CppUnit_FOUND ON)
   endif ()
 
   if (CPPUNIT_FOUND)
@@ -606,6 +625,7 @@ cisst_add_config_version ("${CISST_PACKAGE_CONFIG_DIRECTORY}/cisst-config-versio
 set (CISST_BINARY_DIR_FOR_CONFIG "")
 set (CISST_INCLUDE_DIR_FOR_CONFIG "")
 set (CISST_CMAKE_DIR_FOR_CONFIG "")
+set (CISST_CPPUNIT_INCLUDE_DIRS "")
 configure_file ("${CISST_CMAKE_SOURCE_DIR}/cisst-config.cmake.in"
                 "${cisst_BINARY_DIR}/cisst-config.cmake-to-be-installed"
                 @ONLY)
