@@ -278,6 +278,11 @@ if (CISST_HAS_JSON)
     set (JSON_FOUND ON PARENT_SCOPE)
     set (JSON_USE_SYSTEM_VERSION OFF PARENT_SCOPE)
 
+    install (DIRECTORY ${cisst_BINARY_DIR}/cisstJSON/
+             DESTINATION .
+             USE_SOURCE_PERMISSIONS
+             COMPONENT cisstCommon)
+
   endif (NOT JSONCPP_FOUND)
 
   # propagate to parent directory
@@ -285,7 +290,7 @@ if (CISST_HAS_JSON)
   set (JSON_LIBRARY_DIRS ${JSON_LIBRARY_DIRS} PARENT_SCOPE)
   set (JSON_LIBRARIES ${JSON_LIBRARIES} PARENT_SCOPE)
   if (NOT TARGET cisstJsonCpp)
-    add_library (cisstJsonCpp INTERFACE IMPORTED)
+    add_library (cisstJsonCpp INTERFACE IMPORTED GLOBAL)
     set_target_properties (cisstJsonCpp PROPERTIES
                            INTERFACE_INCLUDE_DIRECTORIES "${JSON_INCLUDE_DIR}"
                            INTERFACE_LINK_LIBRARIES "${JSON_LIBRARIES}")

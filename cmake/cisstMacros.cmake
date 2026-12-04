@@ -25,36 +25,6 @@ function (cisst_cmake_debug ...)
 endfunction (cisst_cmake_debug)
 
 
-# Internal helper for component-aware Qt discovery in cisst-config.cmake.
-# Follow transitive usage requirements, including all configurations.  Qt
-# targets need not exist yet.  Extract target names from generator expressions
-# too, e.g. $<LINK_ONLY:Qt6::Core>, without treating LINK_ONLY as a namespace.
-function (_cisst_requires_qt result)
-  set (_pending ${ARGN})
-  set (_visited)
-  while (_pending)
-    list (POP_FRONT _pending _target)
-    if (_target MATCHES "^Qt[56]::")
-      set (${result} TRUE PARENT_SCOPE)
-      return ()
-    endif ()
-    if (_target MATCHES "^cisst::.*Qt$")
-      set (${result} TRUE PARENT_SCOPE)
-      return ()
-    endif ()
-    if (TARGET ${_target} AND NOT _target IN_LIST _visited)
-      list (APPEND _visited ${_target})
-      get_target_property (_links ${_target} INTERFACE_LINK_LIBRARIES)
-      if (_links)
-        string (REGEX MATCHALL "[A-Za-z0-9_.+-]+(::[A-Za-z0-9_.+-]+)*" _dependencies "${_links}")
-        list (APPEND _pending ${_dependencies})
-      endif ()
-    endif ()
-  endwhile ()
-  set (${result} FALSE PARENT_SCOPE)
-endfunction ()
-
-
 # The macro adds a library to a CISST-related project by processing the
 # following parameters
 #
@@ -163,6 +133,7 @@ macro (cisst_add_library ...)
                ${ADDITIONAL_HEADER_FILES}
                )
   target_compile_features(${LIBRARY} PUBLIC c_std_99 cxx_std_17)
+  add_library (cisst::${LIBRARY} ALIAS ${LIBRARY})
 
   # set version number
   set_target_properties (${LIBRARY} PROPERTIES
@@ -178,20 +149,18 @@ macro (cisst_add_library ...)
   target_compile_definitions (${LIBRARY} PRIVATE
     LIBRARY_NAME_FOR_CISST_REGISTER="${LIBRARY}")
 
-  # Install the library
-  if (LIBRARY MATCHES "Qt$")
-    set (_cisst_export_set cisst-qt-targets)
-  else ()
-    set (_cisst_export_set cisst-targets)
-  endif ()
+  # Install and register the library in its own per-component export set
   install (TARGETS ${LIBRARY}
-           EXPORT ${_cisst_export_set}
+           EXPORT cisst-${LIBRARY}-targets
            COMPONENT ${LIBRARY}
            RUNTIME DESTINATION bin
            LIBRARY DESTINATION lib
-           ARCHIVE DESTINATION lib
-           INCLUDES DESTINATION include)
-  unset (_cisst_export_set)
+           ARCHIVE DESTINATION lib)
+  set_property (GLOBAL APPEND PROPERTY _CISST_EXPORTED_TARGETS ${LIBRARY})
+  set_property (GLOBAL APPEND PROPERTY _CISST_BUILT_LIBRARIES ${LIBRARY})
+  if (DEPENDENCIES)
+    set_property (GLOBAL PROPERTY _CISST_TARGET_DEPS_${LIBRARY} "${DEPENDENCIES}")
+  endif ()
 
   # Add dependencies for linking, also check BUILD_xxx for dependencies
   if (DEPENDENCIES)
@@ -204,7 +173,7 @@ macro (cisst_add_library ...)
       endif (${FOUND_IT} EQUAL -1)
     endforeach (dependency)
     # Set the link flags
-    target_link_libraries (${LIBRARY} ${DEPENDENCIES})
+    target_link_libraries (${LIBRARY} PUBLIC ${DEPENDENCIES})
     cisst_cmake_debug ("cisst_add_library: Library ${LIBRARY} links against: ${DEPENDENCIES}")
   endif (DEPENDENCIES)
 

@@ -71,6 +71,7 @@ cisst_add_library (
 # for windows, needs WinSock
 if (WIN32)
   target_link_libraries (cisstOSAbstraction
+    PUBLIC
     ${CISST_WSOCK_LIBRARY}
     ${CISST_SOCKET_LIBRARY}
     ${CISST_RT_LIBRARY})

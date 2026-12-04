@@ -69,7 +69,7 @@ if (CISST_ROB_HAS_REFLEXXES_TYPEII)
   set (HEADER_FILES ${HEADER_FILES} robReflexxes.h)
   # install for CPack
   if (WIN32)
-    install (FILES ${cisst_BINARY_DIR}/cisstReflexxesTypeII/lib/$<CONFIG>/${CMAKE_SHARED_LIBRARY_PREFIX}ReflexxesTypeII${CMAKE_SHARED_LIBRARY_SUFFIX}
+    install (FILES ${cisst_BINARY_DIR}/cisstReflexxesTypeII/lib/${CMAKE_STATIC_LIBRARY_PREFIX}ReflexxesTypeII${CMAKE_STATIC_LIBRARY_SUFFIX}
               COMPONENT cisstRobot
               DESTINATION lib
               OPTIONAL)
@@ -91,5 +91,5 @@ if (CISST_ROB_HAS_REFLEXXES_TYPEII)
   add_dependencies (cisstRobot cisstReflexxesTypeIIExternal)
   target_include_directories (cisstRobot PRIVATE ${cisstReflexxesTypeII_INCLUDE_DIR})
   target_link_directories (cisstRobot PRIVATE ${cisstReflexxesTypeII_LIBRARY_DIRS})
-  target_link_libraries (cisstRobot ${cisstReflexxesTypeII_LIBRARIES})
+  target_link_libraries (cisstRobot PRIVATE ${cisstReflexxesTypeII_LIBRARIES})
 endif ()

@@ -26,6 +26,7 @@ set_property (CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "RelWith
 
 # cisst compiler settings
 include (cmake/cisstSettings.cmake)
+set (_CISST_SETTINGS_INCLUDED TRUE)
 
 # To organize targets in folders
 option (CISST_USE_FOLDERS "Use folders to organize cisst in IDE (Visual Studio, ...)" OFF)
@@ -73,8 +74,9 @@ endif (CISST_BUILD_SHARED_LIBS)
 # Set the version number
 set (cisst_VERSION "${cisst_VERSION_MAJOR}.${cisst_VERSION_MINOR}.${cisst_VERSION_PATCH}")
 
-# To compile examples within this project
+# To compile examples within this project and distinguish in-tree builds
 set (CURRENT_PROJECT_IS_CISST ON)
+set_property (GLOBAL PROPERTY _CISST_IN_TREE_BUILD TRUE)
 
 # The upper case variables have been used in the past and need to be preserved
 set (CISST_BINARY_DIR "${cisst_BINARY_DIR}")
@@ -150,10 +152,6 @@ set_source_files_properties ("${CISST_BUILDTYPE_HEADER}" GENERATED)
 install (FILES "${CISST_BUILDTYPE_HEADER}"
          DESTINATION include
          COMPONENT cisstCommon)
-
-# Option to make cisst CMake functions more verbose
-option (CISST_HAS_CMAKE_DEBUG "Print extra messages when configuring with CMake" OFF)
-mark_as_advanced (CISST_HAS_CMAKE_DEBUG)
 
 
 # Function to expend a list without repetitions, forces the list to be internal
@@ -327,58 +325,65 @@ if (UNIX)
 endif (UNIX)
 
 
-# Add include directories
-set (CISST_INCLUDE_DIR
-     ${cisst_BINARY_DIR}/include
-     ${cisst_SOURCE_DIR})
-include_directories (${CISST_INCLUDE_DIR})
-
 # Build test driver if needed
+set (CISST_CPPUNIT_BUNDLED OFF)
+set (CISST_CPPUNIT_INCLUDE_DIRS "")
+set (CISST_cisstTestsDriver OFF)
 if (CISST_BUILD_TESTS)
   if (CISST_USE_EXTERNAL)
     find_package (CppUnit MODULE QUIET)
   else ()
     find_package (CppUnit MODULE REQUIRED)
   endif ()
-  if (NOT CPPUNIT_FOUND)
-    # Try to build as external project
-    if (CISST_USE_EXTERNAL)
-      include (ExternalProject)
-      set (cisstCppUnit_PREFIX cisstCppUnitExternal)
-      set (CISST_CPPUNIT_GIT_REPOSITORY https://github.com/jhu-cisst-external/cppunit.git)
-      set (CISST_CPPUNIT_GIT_TAG cppunit-1.13.3)
-      set (CISST_CPPUNIT_SOURCE_DIR "${cisst_BINARY_DIR}/${cisstCppUnit_PREFIX}/src/cisstCppUnit")
-      set (CISST_CPPUNIT_BINARY_DIR "${cisst_BINARY_DIR}/${cisstCppUnit_PREFIX}/src/cisstCppUnit-build")
-
-      ExternalProject_Add (cisstCppUnit
-                           PREFIX ${cisstCppUnit_PREFIX}
-                           GIT_REPOSITORY    ${CISST_CPPUNIT_GIT_REPOSITORY}
-                           GIT_TAG           ${CISST_CPPUNIT_GIT_TAG}
-                           CMAKE_CACHE_ARGS -DCMAKE_OSX_ARCHITECTURES:STRING=${CMAKE_OSX_ARCHITECTURES}
-                                            -DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}
-                           INSTALL_COMMAND ""
-                           UPDATE_COMMAND ""
-                           )
-      set (CPPUNIT_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/${cisstCppUnit_PREFIX}/src/cisstCppUnit/include")
-      file (MAKE_DIRECTORY "${CPPUNIT_INCLUDE_DIR}")
-      set (CPPUNIT_LIBRARIES "cppunit")
-      set (CPPUNIT_DEBUG_LIBRARIES "cppunit")
-      set (CPPUNIT_RELEASE_LIBRARIES "cppunit")
-      set (CPPUNIT_LINK_DIR "${CMAKE_CURRENT_BINARY_DIR}/${cisstCppUnit_PREFIX}/src/cisstCppUnit-build")
-      link_directories (${CPPUNIT_LINK_DIR})
-      if (NOT TARGET CppUnit::CppUnit)
-        add_library (CppUnit::CppUnit INTERFACE IMPORTED)
-        set_target_properties (CppUnit::CppUnit PROPERTIES
-                               INTERFACE_INCLUDE_DIRECTORIES "${CPPUNIT_INCLUDE_DIR}"
-                               INTERFACE_LINK_DIRECTORIES "${CPPUNIT_LINK_DIR}"
-                               INTERFACE_LINK_LIBRARIES "cppunit")
+  if (NOT CPPUNIT_FOUND AND CISST_USE_EXTERNAL)
+    include (FetchContent)
+    set (CISST_CPPUNIT_GIT_REPOSITORY https://github.com/jhu-cisst-external/cppunit.git)
+    set (CISST_CPPUNIT_GIT_TAG cppunit-1.15.1-cmake.1)
+    # Normal variables (CMP0077 NEW) configure bundled CppUnit without exposing
+    # internal options in ccmake / cmake-gui.
+    unset (CPPUNIT_BUILD_SHARED_LIBS CACHE)
+    unset (CPPUNIT_INSTALL CACHE)
+    set (CPPUNIT_BUILD_SHARED_LIBS OFF)
+    set (CPPUNIT_INSTALL OFF)
+    FetchContent_Declare (cisstCppUnit
+      GIT_REPOSITORY ${CISST_CPPUNIT_GIT_REPOSITORY}
+      GIT_TAG        ${CISST_CPPUNIT_GIT_TAG}
+    )
+    FetchContent_MakeAvailable (cisstCppUnit)
+    set_property (TARGET cppunit PROPERTY FOLDER "cisstCommon/tests")
+    install (TARGETS cppunit
+             EXPORT cisst-cppunit-targets
+             COMPONENT cisstTestsDriver
+             ARCHIVE DESTINATION lib
+             LIBRARY DESTINATION lib
+             RUNTIME DESTINATION bin)
+    install (DIRECTORY "${cisstcppunit_SOURCE_DIR}/include/cppunit"
+             DESTINATION include
+             COMPONENT cisstTestsDriver
+             FILES_MATCHING PATTERN "*.h")
+    install (FILES "${cisstcppunit_BINARY_DIR}/include/cppunit/config-auto.h"
+             DESTINATION include/cppunit
+             COMPONENT cisstTestsDriver)
+    # Remove stale -NOTFOUND cache entries left by the failed FindCppUnit probe
+    # so ccmake/cmake-gui stays clean and legacy include_directories(${CPPUNIT_INCLUDE_DIR})
+    # calls in cisst or SAW subprojects never evaluate to *-NOTFOUND.
+    foreach (_cppunit_cache_var CppUnit_DIR CPPUNIT_INCLUDE_DIR CPPUNIT_LIBRARY CPPUNIT_DEBUG_LIBRARY)
+      if (NOT ${_cppunit_cache_var})
+        unset (${_cppunit_cache_var} CACHE)
       endif ()
-      set (CPPUNIT_FOUND ON)
-    endif (CISST_USE_EXTERNAL)
-  endif (NOT CPPUNIT_FOUND)
+    endforeach ()
+    unset (_cppunit_cache_var)
+    set (CISST_CPPUNIT_INCLUDE_DIRS "${cisstcppunit_SOURCE_DIR}/include" "${cisstcppunit_BINARY_DIR}/include")
+    set (CPPUNIT_INCLUDE_DIR ${CISST_CPPUNIT_INCLUDE_DIRS})
+    set (CPPUNIT_LIBRARIES CppUnit::CppUnit)
+    set (CPPUNIT_DEBUG_LIBRARIES CppUnit::CppUnit)
+    set (CISST_CPPUNIT_BUNDLED ON)
+    set (CPPUNIT_FOUND ON)
+    set (CppUnit_FOUND ON)
+  endif ()
 
   if (CPPUNIT_FOUND)
-    # set variable to confirm that cisstTestsDriver is being build
+    # set variable to confirm that cisstTestsDriver is being built
     set (CISST_cisstTestsDriver ON)
   else (CPPUNIT_FOUND)
     message (SEND_ERROR "CppUnit is needed for CISST_BUILD_TESTS, you can either install it or turn ON the option CISST_USE_EXTERNAL")
@@ -403,15 +408,10 @@ set (CISST_LIBRARIES_OPTIONAL
      cisstInteractive
      )
 
-# All libraries
+# All libraries (cisstTestsDriver is an opt-in test harness, kept out of CISST_LIBRARIES)
 set (CISST_LIBS
      ${CISST_LIBRARIES_DEFAULT}
      ${CISST_LIBRARIES_OPTIONAL})
-
-# Add test driver if needed
-if (CISST_BUILD_TESTS)
-  set (CISST_LIBS ${CISST_LIBS} cisstTestsDriver)
-endif (CISST_BUILD_TESTS)
 
 # Which librairies have Qt Widgets
 set (CISST_LIBS_WITH_QT
@@ -497,6 +497,11 @@ if (CMAKE_GENERATOR MATCHES "Visual Studio*" )
        "PATH=${cisst_BINARY_DIR_NATIVE}\\bin\\${CISST_VS_DEBUG_DIR};${cisst_BINARY_DIR_NATIVE}\\lib\\${CISST_VS_DEBUG_DIR};%PATH%")
 endif()
 
+# Build test driver first when tests are enabled so test targets link a defined target
+if (CISST_cisstTestsDriver)
+  add_subdirectory (cisstTestsDriver)
+endif ()
+
 # Build all libraries
 foreach (lib ${CISST_LIBS})
   if (CISST_${lib})
@@ -504,76 +509,58 @@ foreach (lib ${CISST_LIBS})
   endif (CISST_${lib})
 endforeach (lib)
 
+# Compute authoritative lists of built runtime libraries, available components,
+# and internal target dependencies from targets registered by cisst_add_library.
+get_property (_cisst_built_libraries GLOBAL PROPERTY _CISST_BUILT_LIBRARIES)
+set (CISST_LIBRARIES)
+set (CISST_AVAILABLE_COMPONENTS)
+set (CISST_COMPONENT_DEPENDENCIES_CODE "")
+foreach (_lib ${_cisst_built_libraries})
+  list (INSERT CISST_AVAILABLE_COMPONENTS 0 ${_lib})
+  if (NOT _lib STREQUAL "cisstTestsDriver")
+    list (INSERT CISST_LIBRARIES 0 ${_lib})
+  endif ()
+  get_property (_deps GLOBAL PROPERTY _CISST_TARGET_DEPS_${_lib})
+  if (_deps)
+    string (APPEND CISST_COMPONENT_DEPENDENCIES_CODE
+            "set (_cisst_deps_${_lib} \"${_deps}\")\n")
+  endif ()
+endforeach ()
+unset (_cisst_built_libraries)
+unset (_lib)
+unset (_deps)
 
-# Create misc. config files
-set (CISST_INCLUDE_DIR_FOR_CONFIG ${CISST_INCLUDE_DIR})
-set (CISST_BINARY_DIR_FOR_CONFIG ${CISST_BINARY_DIR})
-set (CISST_CMAKE_DIRS_FOR_CONFIG ${CISST_CMAKE_BINARY_DIR})
-
-set (CISST_BUILD_DOXYGEN_DIRECTORY ${cisst_SOURCE_DIR})
-set (CISST_BUILD_LINK_DIRECTORIES ${cisst_LIBRARY_PATH})
-
-# Config file
-configure_file ("${CISST_CMAKE_SOURCE_DIR}/cisst-config.cmake.in"
-                "${CISST_PACKAGE_CONFIG_DIRECTORY}/cisst-config.cmake"
-                @ONLY)
-
-# Version file
-cisst_add_config_version ("${CISST_PACKAGE_CONFIG_DIRECTORY}/cisst-config-version.cmake"
-                          VERSION ${cisst_VERSION}
-                          DESTINATION ${CISST_CMAKE_INSTALL_SUFFIX}
-                          COMPONENT cisstCommon)
-
-# Modify some settings just for the installed version of cisst-config.cmake
-set (CISST_BINARY_DIR_FOR_CONFIG "")
-set (CISST_INCLUDE_DIR_FOR_CONFIG "")
-set (CISST_CMAKE_DIRS_FOR_CONFIG "")
-set (CISST_EIGENQT_DIR_FOR_CONFIG "")
-set (CISST_QTNODES_DIR_FOR_CONFIG "")
-configure_file ("${CISST_CMAKE_SOURCE_DIR}/cisst-config.cmake.in"
-                "${cisst_BINARY_DIR}/cisst-config.cmake-to-be-installed"
-                @ONLY)
-install (FILES "${cisst_BINARY_DIR}/cisst-config.cmake-to-be-installed"
-         DESTINATION ${CISST_CMAKE_INSTALL_SUFFIX}
-         RENAME "cisst-config.cmake"
-         COMPONENT cisstCommon)
-
-export (EXPORT cisst-targets
-        FILE "${CISST_PACKAGE_CONFIG_DIRECTORY}/cisst-targets.cmake"
-        NAMESPACE cisst::)
-install (EXPORT cisst-targets
-         FILE cisst-targets.cmake
-         NAMESPACE cisst::
-         DESTINATION ${CISST_CMAKE_INSTALL_SUFFIX}
-         COMPONENT cisstCommon)
-
-if (CISST_HAS_QT)
-  export (EXPORT cisst-qt-targets
-          FILE "${CISST_PACKAGE_CONFIG_DIRECTORY}/cisst-qt-targets.cmake"
-          NAMESPACE cisst::)
-  install (EXPORT cisst-qt-targets
-           FILE cisst-qt-targets.cmake
-           NAMESPACE cisst::
-           DESTINATION ${CISST_CMAKE_INSTALL_SUFFIX}
-           COMPONENT cisstCommon)
+if (JSON_USE_SYSTEM_VERSION)
+  set (CISST_JSON_USE_SYSTEM_VERSION ON)
+else ()
+  set (CISST_JSON_USE_SYSTEM_VERSION OFF)
 endif ()
 
-# CMake use cisst file
+# Copy and install CMake helper files and Find*.cmake modules before generating
+# cisst-config.cmake so both in-tree and build-tree consumers see the same layout.
 set (CISST_CMAKE_FILES_TO_COPY
      Usecisst.cmake cisstSettings.cmake cisstMacros.cmake
      sawRevision.h.in sawConfig.cmake.in)
 foreach (cmake_file_to_copy ${CISST_CMAKE_FILES_TO_COPY})
-  # copy to build for users not installing
   configure_file ("${CISST_CMAKE_SOURCE_DIR}/${cmake_file_to_copy}"
                   "${CISST_CMAKE_BINARY_DIR}/${cmake_file_to_copy}"
                   COPYONLY)
-  # and install
   install (FILES "${CISST_CMAKE_BINARY_DIR}/${cmake_file_to_copy}"
            DESTINATION ${CISST_CMAKE_INSTALL_SUFFIX}
            COMPONENT cisstCommon)
 endforeach ()
 
-# Configuration file
+install (DIRECTORY ${CISST_CMAKE_SOURCE_DIR}/
+         DESTINATION ${CISST_CMAKE_MODULES_INSTALL_SUFFIX}
+         COMPONENT cisstCommon
+         FILES_MATCHING PATTERN "Find*.cmake"
+         PATTERN ".svn" EXCLUDE)
+file (COPY ${CISST_CMAKE_SOURCE_DIR}/
+      DESTINATION "${CISST_CMAKE_BINARY_DIR}/Modules"
+      FILES_MATCHING PATTERN "Find*.cmake"
+      PATTERN ".svn" EXCLUDE)
+
+# Configuration header
 set (CISST_SOURCE_DIR ${cisst_SOURCE_DIR})
 configure_file (${cisst_SOURCE_DIR}/cisstConfig.h.in
                 ${cisst_BINARY_DIR}/include/cisstConfig.h)
@@ -585,17 +572,80 @@ install (FILES  ${cisst_BINARY_DIR}/include/cisstConfig.h
 set_directory_properties (PROPERTIES ADDITIONAL_MAKE_CLEAN_FILES
   "${CISST_REVISION_HEADER};${CISST_BUILDTYPE_HEADER};${cisst_BINARY_DIR}/include/cisstConfig.h")
 
-# Install auxiliary Find*.cmake files
-install (DIRECTORY ${CISST_CMAKE_SOURCE_DIR}/
-         DESTINATION ${CISST_CMAKE_MODULES_INSTALL_SUFFIX}
-         COMPONENT cisstCommon
-         FILES_MATCHING PATTERN "Find*.cmake"
-         PATTERN ".svn" EXCLUDE)
+# Build-tree cisst-config.cmake
+set (CISST_INCLUDE_DIR_FOR_CONFIG ${CISST_INCLUDE_DIR})
+set (CISST_BINARY_DIR_FOR_CONFIG ${CISST_BINARY_DIR})
+set (CISST_CMAKE_DIR_FOR_CONFIG ${CISST_CMAKE_BINARY_DIR})
+set (CISST_BUILD_DOXYGEN_DIRECTORY ${cisst_SOURCE_DIR})
+set (CISST_BUILD_LINK_DIRECTORIES ${cisst_LIBRARY_PATH})
 
-file (COPY ${CISST_CMAKE_SOURCE_DIR}/
-      DESTINATION ${CISST_CMAKE_MODULES_INSTALL_SUFFIX}
-      FILES_MATCHING PATTERN "Find*.cmake"
-      PATTERN ".svn" EXCLUDE)
+configure_file ("${CISST_CMAKE_SOURCE_DIR}/cisst-config.cmake.in"
+                "${CISST_PACKAGE_CONFIG_DIRECTORY}/cisst-config.cmake"
+                @ONLY)
+
+# Version file
+cisst_add_config_version ("${CISST_PACKAGE_CONFIG_DIRECTORY}/cisst-config-version.cmake"
+                          VERSION ${cisst_VERSION}
+                          DESTINATION ${CISST_CMAKE_INSTALL_SUFFIX}
+                          COMPONENT cisstCommon)
+
+# Install-tree cisst-config.cmake (all paths derived relative to install location)
+set (CISST_BINARY_DIR_FOR_CONFIG "")
+set (CISST_INCLUDE_DIR_FOR_CONFIG "")
+set (CISST_CMAKE_DIR_FOR_CONFIG "")
+set (CISST_CPPUNIT_INCLUDE_DIRS "")
+set (CISST_EIGENQT_DIR_FOR_CONFIG "")
+set (CISST_QTNODES_DIR_FOR_CONFIG "")
+configure_file ("${CISST_CMAKE_SOURCE_DIR}/cisst-config.cmake.in"
+                "${cisst_BINARY_DIR}/cisst-config.cmake-to-be-installed"
+                @ONLY)
+install (FILES "${cisst_BINARY_DIR}/cisst-config.cmake-to-be-installed"
+         DESTINATION ${CISST_CMAKE_INSTALL_SUFFIX}
+         RENAME "cisst-config.cmake"
+         COMPONENT cisstCommon)
+
+# Export each component target into its own file under targets/
+get_property (_cisst_exported_targets GLOBAL PROPERTY _CISST_EXPORTED_TARGETS)
+foreach (_target ${_cisst_exported_targets})
+  set (_export_component ${_target})
+  if (_target STREQUAL "cisstDataGenerator")
+    set (_export_component cisstCommon)
+  endif ()
+  export (EXPORT cisst-${_target}-targets
+          FILE "${CISST_PACKAGE_CONFIG_DIRECTORY}/targets/cisst-${_target}-targets.cmake"
+          NAMESPACE cisst::)
+  install (EXPORT cisst-${_target}-targets
+           FILE cisst-${_target}-targets.cmake
+           NAMESPACE cisst::
+           DESTINATION "${CISST_CMAKE_INSTALL_SUFFIX}/targets"
+           COMPONENT ${_export_component})
+endforeach ()
+unset (_cisst_exported_targets)
+unset (_target)
+unset (_export_component)
+
+if (CISST_CPPUNIT_BUNDLED)
+  export (EXPORT cisst-cppunit-targets
+          FILE "${CISST_PACKAGE_CONFIG_DIRECTORY}/targets/cisst-cppunit-targets.cmake"
+          NAMESPACE CppUnit::)
+  install (EXPORT cisst-cppunit-targets
+           FILE cisst-cppunit-targets.cmake
+           NAMESPACE CppUnit::
+           DESTINATION "${CISST_CMAKE_INSTALL_SUFFIX}/targets"
+           COMPONENT cisstTestsDriver)
+endif ()
+
+# Phase 4: In-tree applications and examples (all libraries and cisst-config.cmake exist)
+foreach (lib ${CISST_LIBS})
+  if (CISST_${lib})
+    if (NOT lib STREQUAL "cisstCommon" AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${lib}/applications/CMakeLists.txt")
+      add_subdirectory (${lib}/applications)
+    endif ()
+    if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${lib}/examples/CMakeLists.txt")
+      cisst_offer_examples (${lib})
+    endif ()
+  endif (CISST_${lib})
+endforeach (lib)
 
 # Use CPack package generator
 if (NOT UNIX)

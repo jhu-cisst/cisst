@@ -148,6 +148,28 @@ jobs:
           -Dcisst_DIR="$CISST_DIR_PATH"
         cmake --build . --config Release --parallel $(nproc)
 
+    - name: Test downstream package discovery
+      shell: bash
+      run: |
+        CISST_DIR_PATH=$(find $CISST_WS/cisst-install -name "cisst-config.cmake" -exec dirname {} \;)
+        for tree in build install; do
+          pkg_dir="$CISST_WS/build"
+          [ "$tree" = "install" ] && pkg_dir="$CISST_DIR_PATH"
+          for mode in core qt repeated all tests; do
+            extra=()
+            if [ "$mode" = "core" ]; then
+              extra=(-DCMAKE_DISABLE_FIND_PACKAGE_Qt5=ON -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON -DCMAKE_DISABLE_FIND_PACKAGE_CppUnit=ON -DCMAKE_DISABLE_FIND_PACKAGE_LibXml2=ON -DCMAKE_DISABLE_FIND_PACKAGE_Python=ON)
+            elif [ "$mode" = "all" ]; then
+              extra=(-DCMAKE_DISABLE_FIND_PACKAGE_CppUnit=ON)
+            elif [ "$mode" = "qt" ] || [ "$mode" = "repeated" ]; then
+              extra=(-DCMAKE_DISABLE_FIND_PACKAGE_CppUnit=ON)
+            fi
+            cmake -S $CISST_WS/tests/cmake/qt-dependencies -B $CISST_WS/pkg-discovery-$tree-$mode \
+              -DCMAKE_BUILD_TYPE=Release -Dcisst_DIR="$pkg_dir" -DMODE=$mode "${extra[@]}"
+            cmake --build $CISST_WS/pkg-discovery-$tree-$mode --parallel $(nproc)
+          done
+        done
+
     - name: Test
       working-directory: build
       shell: bash

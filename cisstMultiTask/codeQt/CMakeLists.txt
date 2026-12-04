@@ -63,9 +63,10 @@ cisst_add_library (LIBRARY cisstMultiTaskQt
                                 mtsExportQt.h)
 
 target_link_libraries (cisstMultiTaskQt
+  PUBLIC
   EigenQt::Plot
   ${CISST_QT_LIBRARIES})
 
 if (CISST_HAS_QTNODES)
-  target_link_libraries (cisstMultiTaskQt QtNodes::QtNodes PkgConfig::CISST_GRAPHVIZ)
+  target_link_libraries (cisstMultiTaskQt PUBLIC QtNodes::QtNodes PkgConfig::CISST_GRAPHVIZ)
 endif (CISST_HAS_QTNODES)

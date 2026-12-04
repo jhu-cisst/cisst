@@ -34,9 +34,6 @@ set (HEADER_FILES
      prmOperatingStateTest.h
      )
 
-# CppUnit include directories
-include_directories (${CPPUNIT_INCLUDE_DIR})
-
 # Add executable for C++ tests
 add_executable (cisstParameterTypesTests ${SOURCE_FILES} ${HEADER_FILES})
 set_property (TARGET cisstParameterTypesTests PROPERTY FOLDER "cisstParameterTypes/tests")

@@ -36,10 +36,6 @@ The SAW package currently contains the following **active** components:
      - Interface to ATI force sensor (Ethernet)
    * - `sawAtracsysFusionTrack <https://github.com/jhu-saw/sawAtracsysFusionTrack>`__
      - Interface to Atracsys fusionTrack
-   * - `sawConstraintController <https://github.com/jhu-saw/sawConstraintController>`__
-     - Constraint based controller
-   * - `sawConstraintOptimizer <https://github.com/jhu-saw/sawConstraintOptimizer>`__
-     - Constraint optimizer
    * - `sawControllers <https://github.com/jhu-saw/sawControllers>`__
      - Various control components, including PD (with gravity comp.), PID, teleoperation
    * - `sawCopleyController <https://github.com/jhu-saw/sawCopleyController>`__
@@ -50,6 +46,8 @@ The SAW package currently contains the following **active** components:
      - Interface to the ForceDimension SDK, supports haptic devices Omega, Sigma and Novint Falcons
    * - `sawGalilController <https://github.com/jhu-saw/sawGalilController>`__
      - Interface to Galil motor controller
+   * - `sawGenericInput <https://github.com/jhu-saw/sawGenericInput>`__
+     - Reads Linux input devices such as keyboards, pedals, and joysticks through evdev
    * - `sawHaplyService <https://github.com/jhu-saw/sawHaplyService>`__
      - Interface to Haply haptic devices
    * - `sawIntuitiveDaVinci <https://github.com/jhu-saw/sawIntuitiveDaVinci>`__
@@ -66,8 +64,14 @@ The SAW package currently contains the following **active** components:
      - Interface to Northern Digital Inc. (NDI) tracking systems that use a serial port; includes Polaris and Aurora
    * - `sawOpenIGTLink <https://github.com/jhu-saw/sawOpenIGTLink>`__
      - Bridge between *cisst* interfaces and OpenIGTLink
+   * - `sawOpenXR <https://github.com/jhu-saw/sawOpenXR>`__
+     - OpenXR headset and controller interface for the dVRK surgeon console
    * - `sawOptoforceSensor <https://github.com/jhu-saw/sawOptoforceSensor>`__
      - Interface to OptoForce force sensors using a serial port over USB
+   * - `sawPolhemusTracker <https://github.com/jhu-saw/sawPolhemusTracker>`__
+     - Interface to the Polhemus Viper electromagnetic tracker on Linux
+   * - `sawPSMove <https://github.com/jhu-saw/sawPSMove>`__
+     - Interface to PlayStation Move controllers on Linux using PSMoveAPI
    * - `sawRobotIO1394 <https://github.com/jhu-saw/sawRobotIO1394>`__
      - Interface to custom `IEEE-1394 (Firewire) motor controller <https://github.com/jhu-cisst/mechatronics>`__
    * - `sawSartoriusScale <https://github.com/jhu-saw/sawSartoriusScale>`__
@@ -97,6 +101,10 @@ The following components are **no longer actively maintained**:
      - Interface to Claron Technology Micron optical tracking system
    * - sawCMUSphinx4
      - Interface to Sphinx4 speech recognition package
+   * - `sawConstraintController <https://github.com/jhu-saw/sawConstraintController>`__
+     - Constraint based controller
+   * - `sawConstraintOptimizer <https://github.com/jhu-saw/sawConstraintOptimizer>`__
+     - Constraint optimizer
    * - sawDataPlayer
      - Application to replay recorded multi-media data
    * - sawGLUTSimulator

@@ -36,14 +36,14 @@ macro (cisst_do_not_offer_application library application)
 endmacro (cisst_do_not_offer_application)
 
 
-# Offer the option to compile all examples in relative directory "examples"
+# Offer the option to compile all examples for a library
 # Default values are hard coded intentionally
 macro (cisst_offer_examples library)
   set (coe_OPTION_NAME CISST_${library}_EXAMPLES)
   if (CISST_BUILD_EXAMPLES)
     option (${coe_OPTION_NAME} "Build ${library} examples" OFF)
     if (${coe_OPTION_NAME})
-      add_subdirectory (examples)
+      add_subdirectory (${library}/examples)
     endif (${coe_OPTION_NAME})
   else (CISST_BUILD_EXAMPLES)
     unset (${coe_OPTION_NAME} CACHE)
