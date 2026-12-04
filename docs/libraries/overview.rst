@@ -46,10 +46,6 @@ The SAW package currently contains the following **active** components:
      - Interface to ATI force sensor (Ethernet)
    * - `sawAtracsysFusionTrack <https://github.com/jhu-saw/sawAtracsysFusionTrack>`__
      - Interface to Atracsys fusionTrack
-   * - `sawConstraintController <https://github.com/jhu-saw/sawConstraintController>`__
-     - Constraint based controller
-   * - `sawConstraintOptimizer <https://github.com/jhu-saw/sawConstraintOptimizer>`__
-     - Constraint optimizer
    * - `sawControllers <https://github.com/jhu-saw/sawControllers>`__
      - Various control components, including PD (with gravity comp.), PID, teleoperation
    * - `sawCopleyController <https://github.com/jhu-saw/sawCopleyController>`__
@@ -115,6 +111,10 @@ The following components are **no longer actively maintained**:
      - Interface to Claron Technology Micron optical tracking system
    * - sawCMUSphinx4
      - Interface to Sphinx4 speech recognition package
+   * - `sawConstraintController <https://github.com/jhu-saw/sawConstraintController>`__
+     - Constraint based controller
+   * - `sawConstraintOptimizer <https://github.com/jhu-saw/sawConstraintOptimizer>`__
+     - Constraint optimizer
    * - sawDataPlayer
      - Application to replay recorded multi-media data
    * - sawGLUTSimulator
