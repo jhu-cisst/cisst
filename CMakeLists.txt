@@ -500,14 +500,6 @@ foreach (lib ${CISST_LIBS})
 endforeach (lib)
 
 
-if (TARGET cisstEigenQtExternal)
- foreach (lib ${CISST_LIBS_WITH_QT})
-    if (TARGET ${lib}Qt)
-      add_dependencies (${lib}Qt cisstEigenQtExternal)
-    endif ()
-  endforeach ()
-endif ()
-
 # Create misc. config files
 set (CISST_INCLUDE_DIR_FOR_CONFIG ${CISST_INCLUDE_DIR})
 set (CISST_BINARY_DIR_FOR_CONFIG ${CISST_BINARY_DIR})
@@ -531,6 +523,7 @@ cisst_add_config_version ("${CISST_PACKAGE_CONFIG_DIRECTORY}/cisst-config-versio
 set (CISST_BINARY_DIR_FOR_CONFIG "")
 set (CISST_INCLUDE_DIR_FOR_CONFIG "")
 set (CISST_CMAKE_DIRS_FOR_CONFIG "")
+set (CISST_EIGENQT_DIR_FOR_CONFIG "")
 configure_file ("${CISST_CMAKE_SOURCE_DIR}/cisst-config.cmake.in"
                 "${cisst_BINARY_DIR}/cisst-config.cmake-to-be-installed"
                 @ONLY)

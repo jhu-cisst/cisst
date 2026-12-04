@@ -231,7 +231,8 @@ if (CISST_HAS_QT)
     find_dependency (Qt${CISST_QT_VERSION} COMPONENTS ${CISST_QT_COMPONENTS})
     if (NOT TARGET EigenQt::Geometry)
       find_dependency (EigenQt 0.1 CONFIG COMPONENTS Geometry
-                       HINTS "${CISST_BINARY_DIR}/lib/cmake/EigenQt")
+                       HINTS "@CISST_EIGENQT_DIR_FOR_CONFIG@"
+                             "${CISST_BINARY_DIR}/lib/cmake/EigenQt")
     endif ()
     if (NOT EigenQt_QT_VERSION STREQUAL CISST_QT_VERSION)
       message (FATAL_ERROR "EigenQt and cisst must use the same Qt major version")
