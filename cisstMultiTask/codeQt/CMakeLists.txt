@@ -17,8 +17,6 @@ set (QTNODES_SOURCE_FILES "")
 set (QTNODES_HEADER_FILES "")
 
 if (CISST_HAS_QTNODES)
-  add_definitions(-DNODE_EDITOR_SHARED)
-
   set (QTNODES_SOURCE_FILES
        mtsComponentModelQtNodes.cpp
        mtsComponentViewerQt.cpp)
@@ -66,37 +64,8 @@ cisst_add_library (LIBRARY cisstMultiTaskQt
 
 target_link_libraries (cisstMultiTaskQt
   EigenQt::Plot
-  ${CISST_QT_LIBRARIES}
-  ${QTNODES_LIBRARIES})
+  ${CISST_QT_LIBRARIES})
 
-# Ensure the QtNodes ExternalProject is fully built before cisstMultiTaskQt
 if (CISST_HAS_QTNODES)
-  target_compile_definitions (cisstMultiTaskQt PUBLIC NODE_EDITOR_SHARED)
-  if (TARGET cisstQtNodes)
-    set_property (TARGET cisstMultiTaskQt APPEND PROPERTY
-                  LINK_LIBRARIES cisstQtNodes)
-  endif ()
-  target_include_directories (cisstMultiTaskQt PUBLIC
-    $<BUILD_INTERFACE:${QTNODES_INCLUDE_DIR}>
-    $<INSTALL_INTERFACE:include>)
-  if (QTNODES_LIBRARY_DIRS)
-    target_link_directories (cisstMultiTaskQt PUBLIC
-      $<BUILD_INTERFACE:${QTNODES_LIBRARY_DIRS}>
-      $<INSTALL_INTERFACE:lib>)
-  endif ()
-  if (TARGET cisstGraphviz)
-    set_property (TARGET cisstMultiTaskQt APPEND PROPERTY
-                  LINK_LIBRARIES cisstGraphviz)
-  elseif (GRAPHVIZ_LIBRARIES)
-    if (GRAPHVIZ_INCLUDE_DIRS)
-      target_include_directories (cisstMultiTaskQt PRIVATE ${GRAPHVIZ_INCLUDE_DIRS})
-    endif ()
-    if (GRAPHVIZ_LIBRARY_DIRS)
-        target_link_directories (cisstMultiTaskQt PUBLIC
-          "$<BUILD_INTERFACE:${GRAPHVIZ_LIBRARY_DIRS}>"
-        )
-    endif ()
-    target_link_libraries (cisstMultiTaskQt "$<BUILD_INTERFACE:${GRAPHVIZ_LIBRARIES}>")
-  endif ()
-  add_dependencies (cisstMultiTaskQt cisstQtNodesExternal)
+  target_link_libraries (cisstMultiTaskQt QtNodes::QtNodes PkgConfig::CISST_GRAPHVIZ)
 endif (CISST_HAS_QTNODES)

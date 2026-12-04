@@ -15,6 +15,16 @@ Comprehensive documentation, including guides for installation and compilation, 
 
 👉 **[https://cisst.readthedocs.io/](https://cisst.readthedocs.io/)**
 
+The QtNodes component viewer is enabled with `CISST_HAS_QTNODES=ON` and
+requires Qt and Graphviz development packages. CMake first looks for an
+installed QtNodes package. With `CISST_USE_EXTERNAL=ON`, a missing package
+is downloaded and added to the build using `FetchContent`. The source build
+uses the same Qt major version and shared/static setting as cisst.
+`CISST_QTNODES_GIT_REPOSITORY` and `CISST_QTNODES_GIT_TAG` select the repository
+and revision; the default revision is pinned. For a local checkout, set
+`FETCHCONTENT_SOURCE_DIR_QTNODES` to its absolute path. With
+`CISST_USE_EXTERNAL=OFF`, an installed QtNodes package is required.
+
 ## Contact & Support
 
 To ask questions or get help with the `cisst` package:

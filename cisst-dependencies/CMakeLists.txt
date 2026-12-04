@@ -161,82 +161,15 @@ if (CISST_HAS_QT)
   endif ()
   mark_as_advanced (CISST_FOUND_QT_XML)
 
-  # Optionally build QtNode as an external project if Graphviz is available
+  # Optionally enable the QtNodes component viewer if Graphviz is available
   if (CISST_HAS_GRAPHVIZ)
      set (CISST_HAS_QTNODES_DEFAULT ON)
   else ()
      set (CISST_HAS_QTNODES_DEFAULT OFF)
      message (WARNING "CISST_HAS_QTNODES set to OFF by default since libgraphviz is not found. You can install graphviz with: sudo apt install libgraphviz-dev and then set CISST_HAS_QTNODES back to ON.")
   endif ()
-  option (CISST_HAS_QTNODES "Build QtNode (Qt + Node integration) as an external project." ${CISST_HAS_QTNODES_DEFAULT})
+  option (CISST_HAS_QTNODES "Build the QtNodes component viewer." ${CISST_HAS_QTNODES_DEFAULT})
 
-  if (CISST_HAS_QTNODES)
-    include (ExternalProject)
-    if (CISST_HAS_QT6)
-      set (CISST_QTNODES_USE_QT6 ON)
-    else ()
-      set (CISST_QTNODES_USE_QT6 OFF)
-    endif ()
-  
-    set (cisstQtNodes_PREFIX cisstQtNodeExternal)
-    # Default repository and tag can be overridden by user cache variables
-    set (CISST_QTNODES_GIT_REPOSITORY "https://github.com/jhu-cisst-external/nodeeditor" CACHE STRING "Git repository URL for QtNode external project")
-    set (CISST_QTNODES_GIT_TAG "master" CACHE STRING "Git tag or branch to checkout for QtNode external project")
-    
-    ExternalProject_Add (
-      cisstQtNodesExternal
-      PREFIX ${cisstQtNodes_PREFIX}
-      GIT_REPOSITORY    ${CISST_QTNODES_GIT_REPOSITORY}
-      GIT_TAG           ${CISST_QTNODES_GIT_TAG}
-      CMAKE_CACHE_ARGS
-        -DCMAKE_OSX_ARCHITECTURES:STRING=${CMAKE_OSX_ARCHITECTURES}
-        -DCMAKE_OSX_SYSROOT:STRING=${CMAKE_OSX_SYSROOT}
-        -DCMAKE_OSX_DEPLOYMENT_TARGET:STRING=${CMAKE_OSX_DEPLOYMENT_TARGET}
-        -DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}
-        -DCMAKE_TOOLCHAIN_FILE:FILEPATH=${CMAKE_TOOLCHAIN_FILE}
-        -DCMAKE_CXX_STANDARD:STRING=17
-        -DCMAKE_CXX_STANDARD_REQUIRED:BOOL=ON
-        -DCMAKE_CXX_EXTENSIONS:BOOL=OFF
-        -DCMAKE_INSTALL_PREFIX:FILEPATH=${cisst_BINARY_DIR}/cisstQtNodes
-        -DBUILD_TESTING:BOOL=OFF
-        -DBUILD_DOCS:BOOL=OFF
-        -DBUILD_EXAMPLES:BOOL=OFF
-        -DUSE_QT6:BOOL=${CISST_QTNODES_USE_QT6}
-        -DCMAKE_PREFIX_PATH:STRING=${CMAKE_PREFIX_PATH}
-        -DQt${CISST_QT_VERSION}_DIR:PATH=${Qt${CISST_QT_VERSION}_DIR}
-      INSTALL_DIR ${cisst_BINARY_DIR}/cisstQtNodes
-      UPDATE_COMMAND ""
-    )
-    
-    # Set variables pointing to the install dir so downstream code can use QtNode
-    set (QTNODES_INCLUDE_DIR "${cisst_BINARY_DIR}/cisstQtNodes/include")
-    set (QTNODES_LIBRARY_DIRS "${cisst_BINARY_DIR}/cisstQtNodes/lib")
-    file (MAKE_DIRECTORY "${QTNODES_INCLUDE_DIR}")
-    set (QTNODES_LIBRARIES QtNodes)
-    if (NOT TARGET cisstQtNodes)
-      add_library (cisstQtNodes INTERFACE)
-      add_dependencies (cisstQtNodes cisstQtNodesExternal)
-      target_include_directories (cisstQtNodes INTERFACE
-                                  $<BUILD_INTERFACE:${QTNODES_INCLUDE_DIR}>
-                                  $<INSTALL_INTERFACE:include>)
-      target_link_directories (cisstQtNodes INTERFACE
-                               $<BUILD_INTERFACE:${QTNODES_LIBRARY_DIRS}>
-                               $<INSTALL_INTERFACE:lib>)
-      target_link_libraries (cisstQtNodes INTERFACE ${QTNODES_LIBRARIES})
-    endif ()
-
-    set (QTNODES_INCLUDE_DIR ${QTNODES_INCLUDE_DIR} PARENT_SCOPE)
-    set (QTNODES_LIBRARY_DIRS ${QTNODES_LIBRARY_DIRS} PARENT_SCOPE)
-    set (QTNODES_LIBRARIES ${QTNODES_LIBRARIES} PARENT_SCOPE)
-    
-    set (QTNODES_FOUND ON PARENT_SCOPE)
-    set (QTNODES_FOUND ON)
-
-    install (DIRECTORY ${cisst_BINARY_DIR}/cisstQtNodes/
-             DESTINATION .
-             USE_SOURCE_PERMISSIONS
-             COMPONENT cisstCommon)
-  endif ()
 else ()
   # XML Qt based
   set (CISST_FOUND_QT_XML OFF CACHE BOOL "Is Qt XML available.  CISST_XML_LIB determines which library is actually used." FORCE)
