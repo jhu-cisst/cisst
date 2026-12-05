@@ -19,6 +19,7 @@
 #include <atomic>
 #include <stdexcept>
 #include <new>
+#include <utility>
 
 // Should remove this eventually, but for now, we need to support older compilers
 // that don't have std::hardware_interference_size, e.g. Clang v18 on Ubuntu 24
@@ -130,8 +131,10 @@ public:
         Reservation(const Reservation&) = delete;
         Reservation& operator=(const Reservation&) = delete;
 
-        Reservation(Reservation&&) = default;
-        Reservation& operator=(Reservation&&) = default;
+        Reservation(Reservation&& other) noexcept
+            : queue(other.queue), primed(std::exchange(other.primed, false))
+        {}
+        Reservation& operator=(Reservation&&) = delete;
 
         explicit operator bool() const { return primed; }
 

@@ -8,6 +8,8 @@
 #include "mtsQueueTest.h"
 #include "mtsMacrosTestClasses.h"
 
+#include <cisstMultiTask/mtsCommandQueuedVoid.h>
+
 #include <atomic>
 #include <chrono>
 #include <deque>
@@ -102,8 +104,10 @@ void mtsQueueTest::TestReservationCommit(void)
     CPPUNIT_ASSERT_EQUAL(10, *queue.Peek());
     CPPUNIT_ASSERT(!static_cast<bool>(queue.Reserve(30)));
     CPPUNIT_ASSERT(!queue.Put(30));
-    reservation.commit();
+    auto movedReservation = std::move(reservation);
     CPPUNIT_ASSERT(!static_cast<bool>(reservation));
+    movedReservation.commit();
+    CPPUNIT_ASSERT(!static_cast<bool>(movedReservation));
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), queue.GetAvailable());
     CPPUNIT_ASSERT(queue.IsFull());
     int value = 0;
@@ -143,6 +147,34 @@ void mtsQueueTest::TestReservationRollback(void)
     }
     CPPUNIT_ASSERT(queue.IsEmpty());
     CPPUNIT_ASSERT(queue.Put(50));
+}
+
+void mtsQueueTest::TestMailboxNotifiesAfterCommit(void)
+{
+    unsigned int notifications = 0;
+    unsigned int executions = 0;
+    mtsMailBox mailbox("test", 1, [&] {
+        ++notifications;
+        // Process the queue as soon as the wakeup arrives.
+        CPPUNIT_ASSERT(mailbox.ExecuteNext());
+        return mtsExecutionResult::COMMAND_SUCCEEDED;
+    });
+    mtsCommandQueuedVoid command([&] {
+        ++executions;
+        return mtsExecutionResult::COMMAND_SUCCEEDED;
+    }, "test", &mailbox, 1);
+
+    {
+        auto reservation = mailbox.Reserve(&command);
+        CPPUNIT_ASSERT(static_cast<bool>(reservation));
+    }
+    CPPUNIT_ASSERT_EQUAL(0u, notifications);
+    CPPUNIT_ASSERT(mailbox.IsEmpty());
+
+    CPPUNIT_ASSERT_EQUAL(mtsExecutionResult::COMMAND_QUEUED, command.Execute(MTS_NOT_BLOCKING).Value());
+    CPPUNIT_ASSERT_EQUAL(1u, notifications);
+    CPPUNIT_ASSERT_EQUAL(1u, executions);
+    CPPUNIT_ASSERT(mailbox.IsEmpty());
 }
 
 void mtsQueueTest::TestTypedQueue(void)

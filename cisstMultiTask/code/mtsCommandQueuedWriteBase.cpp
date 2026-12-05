@@ -133,11 +133,11 @@ mtsExecutionResult mtsCommandQueuedWriteGeneric::Execute(const mtsGenericObject 
         return mtsExecutionResult::UNDEFINED;
     }
     // finally try to queue to mailbox
-    auto mailbox_reservation = MailBox->Write(this);
+    auto mailbox_reservation = MailBox->Reserve(this);
     if (!mailbox_reservation) {
-        CMN_LOG_RUN_ERROR << "Class mtsCommandQueuedWriteGeneric: Execute: MailBox.Write failed for \""
+        CMN_LOG_RUN_ERROR << "Class mtsCommandQueuedWriteGeneric: Execute: MailBox.Reserve failed for \""
                           << this->Name << "\"" << std::endl;
-        cmnThrow("mtsCommandQueuedWriteGeneric: Execute: MailBox.Write failed");
+        cmnThrow("mtsCommandQueuedWriteGeneric: Execute: MailBox.Reserve failed");
         return mtsExecutionResult::UNDEFINED;
     }
 

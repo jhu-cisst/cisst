@@ -82,11 +82,11 @@ mtsExecutionResult mtsCommandQueuedVoid::Execute(mtsBlockingType blocking,
         return mtsExecutionResult::UNDEFINED;
     }
     // finally try to queue to mailbox
-    auto mailbox_reservation = MailBox->Write(this);
+    auto mailbox_reservation = MailBox->Reserve(this);
     if (!mailbox_reservation) {
-        CMN_LOG_RUN_ERROR << "Class mtsCommandQueuedVoid: Execute: Mailbox.Write failed for \""
+        CMN_LOG_RUN_ERROR << "Class mtsCommandQueuedVoid: Execute: MailBox.Reserve failed for \""
                           << this->Name << "\"" <<  std::endl;
-        cmnThrow("mtsCommandQueuedVoid: Execute: MailBox.Write failed");
+        cmnThrow("mtsCommandQueuedVoid: Execute: MailBox.Reserve failed");
         return mtsExecutionResult::UNDEFINED;
     }
 

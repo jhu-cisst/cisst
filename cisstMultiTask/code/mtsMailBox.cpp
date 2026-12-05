@@ -34,13 +34,9 @@ const std::string & mtsMailBox::GetName(void) const
 }
 
 
-decltype(mtsMailBox::CommandQueue)::Reservation mtsMailBox::Write(mtsCommandBase * command)
+mtsMailBox::Reservation mtsMailBox::Reserve(mtsCommandBase * command)
 {
-    auto handle = CommandQueue.Reserve(command);
-    if (this->PostCommandQueuedCallable) {
-        this->PostCommandQueuedCallable();
-    }
-    return handle;
+    return Reservation(*this, command);
 }
 
 

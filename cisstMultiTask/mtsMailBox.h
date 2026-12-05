@@ -50,6 +50,35 @@ class CISST_EXPORT mtsMailBox
                                       mtsGenericObject *resultPointer, const mtsExecutionResult &result) const;
 
 public:
+    class Reservation
+    {
+        friend class mtsMailBox;
+
+        mtsMailBox & MailBox;
+        decltype(CommandQueue)::Reservation Slot;
+
+        Reservation(mtsMailBox & mailbox, mtsCommandBase * command)
+            : MailBox(mailbox), Slot(mailbox.CommandQueue.Reserve(command))
+        {}
+
+    public:
+        explicit operator bool() const { return static_cast<bool>(Slot); }
+
+        void commit()
+        {
+            if (!Slot) {
+                return;
+            }
+            Slot.commit();
+            // The consumer must be able to see the command when it wakes.
+            if (MailBox.PostCommandQueuedCallable) {
+                MailBox.PostCommandQueuedCallable();
+            }
+        }
+
+        void rollback() noexcept { Slot.rollback(); }
+    };
+
     mtsMailBox(const std::string & name,
                size_t size,
                const mtsCallableVoid & postCommandQueuedCallable = mtsCallableVoid());
@@ -59,9 +88,8 @@ public:
     /*! Get the mailbox's name */
     const std::string & GetName(void) const;
 
-    /*! Write a command to the mailbox.  If a post command queued
-      command has been provided, the command is executed. */
-    decltype(CommandQueue)::Reservation Write(mtsCommandBase * command);
+    /*! Reserve a slot for a command. Commit it after committing its argument queues. */
+    Reservation Reserve(mtsCommandBase * command);
 
     /*! Execute the oldest command queued. */
     bool ExecuteNext(void);

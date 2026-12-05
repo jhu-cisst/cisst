@@ -120,11 +120,11 @@ mtsExecutionResult mtsCommandQueuedWriteReturnBase<_Base>::Execute(const mtsGene
         return mtsExecutionResult::UNDEFINED;
     }
     // finally try to queue to mailbox
-    auto mailbox_reservation = MailBox->Write(this);
+    auto mailbox_reservation = MailBox->Reserve(this);
     if (!mailbox_reservation) {
-        CMN_LOG_RUN_ERROR << GetClassName() << ": Execute: MailBox.Write failed for \""
+        CMN_LOG_RUN_ERROR << GetClassName() << ": Execute: MailBox.Reserve failed for \""
                           << this->Name << "\"" << std::endl;
-        cmnThrow(GetClassName()+": Execute: MailBox.Write failed");
+        cmnThrow(GetClassName()+": Execute: MailBox.Reserve failed");
         return mtsExecutionResult::UNDEFINED;
     }
 
