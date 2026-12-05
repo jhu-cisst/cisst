@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 project (sawCore VERSION 1.5.0)
 
 # Mirrors sawKeyboard/components/CMakeLists.txt.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cisstNumerical/nmrInverseSPD.h>
 
 extern "C" {

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cisstCommon/cmnLogger.h>
 #include <cisstVector/vctFixedSizeVectorTypes.h>
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
 #ifndef _robComputedTorque_H
 #define _robComputedTorque_H

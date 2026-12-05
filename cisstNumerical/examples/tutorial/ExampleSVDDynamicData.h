@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 // [doc-example-start]
 void ExampleSVDDynamicData(void) {
     // fill a matrix with random numbers

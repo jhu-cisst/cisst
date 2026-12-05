@@ -1,3 +1,5 @@
+@rem SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 @ECHO OFF
 
 pushd %~dp0

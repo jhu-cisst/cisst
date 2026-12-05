@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 // [doc-example-start]
 void ExampleSVDImplicitWorkspace(void) {
     const unsigned int size = 6;

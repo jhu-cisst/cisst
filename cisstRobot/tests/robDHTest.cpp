@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <stdlib.h>
 
 #include <cisstCommon/cmnPath.h>

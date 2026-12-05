@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cisstRobot/robLinearSE3.h>
 #include <cisstRobot/robLinearRn.h>
 #include <cisstRobot/robSLERP.h>

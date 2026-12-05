@@ -1,4 +1,4 @@
-
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
 #ifndef _robKinematics_h
 #define _robKinematics_h

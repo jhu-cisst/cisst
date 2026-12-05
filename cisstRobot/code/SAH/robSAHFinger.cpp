@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cisstRobot/SAH/robSAHFinger.h>
 
 robSAHFinger::robSAHFinger( const vctFrame4x4<double>& Rtb0 ) : 

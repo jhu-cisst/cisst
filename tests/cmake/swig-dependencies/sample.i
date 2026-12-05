@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 %module samplePython
 
 #ifndef TEST_SWIG_TARGET_OPTIONS

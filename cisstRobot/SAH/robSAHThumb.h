@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
 #ifndef _robSAHThumb_h
 #define _robSAHThumb_h

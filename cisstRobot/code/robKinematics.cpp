@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <algorithm>  // for transform
 #include <cctype>     // toupper
 

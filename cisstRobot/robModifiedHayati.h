@@ -1,19 +1,9 @@
-/*
-
-  Author(s): Simon Leonard, Min Yang Jung
-  Created on: April 29 2013
-
-  (C) Copyright 2013 Johns Hopkins University (JHU), All Rights
-  Reserved.
-
---- begin cisst license - do not edit ---
-
-This software is provided "as is" under an open source license, with
-no warranty.  The complete license can be found in license.txt and
-http://www.cisst.org/cisst/license.txt.
-
---- end cisst license ---
-*/
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+//
+// Author(s): Simon Leonard, Min Yang Jung
+// Created on: April 29 2013
+//
+// Copyright (c) 2013 Johns Hopkins University
 
 #ifndef _robModifiedHayati_h
 #define _robModifiedHayati_h

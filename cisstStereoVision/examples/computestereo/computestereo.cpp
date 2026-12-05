@@ -1,40 +1,28 @@
-/* -*- Mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-    */
-/* ex: set filetype=cpp softtabstop=4 shiftwidth=4 tabstop=4 cindent expandtab: */
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+//
+// Author(s): Balazs Vagvolgyi
+// Created on: 2007
+//
+// Copyright (c) 2006-2014 Johns Hopkins University
 
-/*
-  Author(s):  Balazs Vagvolgyi
-  Created on: 2007
-
-  (C) Copyright 2006-2014 Johns Hopkins University (JHU), All Rights
-  Reserved.
-
---- begin cisst license - do not edit ---
-
-This software is provided "as is" under an open source license, with
-no warranty.  The complete license can be found in license.txt and
-http://www.cisst.org/cisst/license.txt.
-
---- end cisst license ---
-
---- begin TSUKUBA LEGAL NOTES ---
-
-The "tsukuba" and "venus" stereo image pairs are available at:
-
-  Middlebury Stereo Vision Page:
-     http://vision.middlebury.edu/stereo/
-
-References:
-[1] D. Scharstein and R. Szeliski. A taxonomy and evaluation of dense two-frame stereo correspondence algorithms.
-International Journal of Computer Vision, 47(1/2/3):7-42, April-June 2002.
-[2] D. Scharstein and R. Szeliski. High-accuracy stereo depth maps using structured light.
-In IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR 2003), volume 1, pages 195-202, Madison, WI, June 2003.
-[3] D. Scharstein and C. Pal. Learning conditional random fields for stereo.
-In IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR 2007), Minneapolis, MN, June 2007.
-[4] H. Hirschmüller and D. Scharstein. Evaluation of cost functions for stereo matching.
-In IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR 2007), Minneapolis, MN, June 2007.
-
---- end TSUKUBA LEGAL NOTES ---
-*/
+// --- begin TSUKUBA LEGAL NOTES ---
+//
+// The "tsukuba" and "venus" stereo image pairs are available at:
+//
+// Middlebury Stereo Vision Page:
+// http://vision.middlebury.edu/stereo/
+//
+// References:
+// [1] D. Scharstein and R. Szeliski. A taxonomy and evaluation of dense two-frame stereo correspondence algorithms.
+// International Journal of Computer Vision, 47(1/2/3):7-42, April-June 2002.
+// [2] D. Scharstein and R. Szeliski. High-accuracy stereo depth maps using structured light.
+// In IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR 2003), volume 1, pages 195-202, Madison, WI, June 2003.
+// [3] D. Scharstein and C. Pal. Learning conditional random fields for stereo.
+// In IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR 2007), Minneapolis, MN, June 2007.
+// [4] H. Hirschmüller and D. Scharstein. Evaluation of cost functions for stereo matching.
+// In IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR 2007), Minneapolis, MN, June 2007.
+//
+// --- end TSUKUBA LEGAL NOTES ---
 
 
 #include <cisstCommon/cmnGetChar.h>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include "robWAMKinematics.h"
 
 vctFrame4x4<double> WAM7FKine( size_t i, double t ){

@@ -1,18 +1,9 @@
-## -*- Mode: CMAKE; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*-
-
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 #
-# Author(s):  Anton Deguet
+# Author(s): Anton Deguet
 # Created on: 2004-01-22
 #
-# (C) Copyright 2004-2026 Johns Hopkins University (JHU), All Rights Reserved.
-#
-# --- begin cisst license - do not edit ---
-#
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-#
-# --- end cisst license ---
+# Copyright (c) 2004-2026 Johns Hopkins University
 
 include(CMakePackageConfigHelpers)
 

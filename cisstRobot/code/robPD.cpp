@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cisstRobot/robPD.h>
 
 robPD::robPD( double Kp, double Kd ) : 

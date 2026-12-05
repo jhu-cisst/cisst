@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 // [doc-example-start]
 // Take any fixed size vector as input parameter
 // Const or not, Reference or not

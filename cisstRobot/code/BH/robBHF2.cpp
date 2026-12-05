@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cisstRobot/BH/robBHF2.h>
 
 robBHF2::robBHF2() : 

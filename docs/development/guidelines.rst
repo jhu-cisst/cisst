@@ -118,29 +118,16 @@ Licensing issues
 Standard header for the cisst Libraries
 ---------------------------------------
 
-All files in the cisst libraries should start with the following header. The first two lines are here mostly to help intelligent/advanced/real editors (vi and emacs) to select the right language as well as tab/spacing.
+Use the following header for project-authored C++ files. Preserve existing author and copyright notices when updating a file. Use the native line-comment syntax for other source and build files. Leave configuration files free of SPDX header comments and preserve the notices in separately licensed files.
 
 .. code:: c++
 
-   /* -*- Mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-    */
-   /* ex: set filetype=cpp softtabstop=4 shiftwidth=4 tabstop=4 cindent expandtab: */
-
-   /*
-     Author(s):  FirstName1 LastName1, FirstName2 LastName2
-     Created on: YYYY-MM-DD
-
-     (C) Copyright YYYY-YYYY Johns Hopkins University (JHU), All Rights
-     Reserved.
-
-   --- begin cisst license - do not edit ---
-
-   This software is provided "as is" under an open source license, with
-   no warranty.  The complete license can be found in license.txt and
-   http://www.cisst.org/cisst/license.txt.
-
-   --- end cisst license ---
-
-   */
+   // SPDX-License-Identifier: MIT OR LicenseRef-CISST
+   //
+   // Author(s): FirstName1 LastName1, FirstName2 LastName2
+   // Created on: YYYY-MM-DD
+   //
+   // Copyright (c) YYYY-YYYY Johns Hopkins University
 
 Can I use GPL Source Code in CISST Development?
 -----------------------------------------------

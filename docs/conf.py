@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 # Configuration file for the Sphinx documentation builder.
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
@@ -7,7 +9,7 @@ import subprocess
 # -- Project information -----------------------------------------------------
 
 project = 'cisst'
-copyright = '2004-2025, Johns Hopkins University (Baltimore, USA)'
+copyright = '2004-2025 Johns Hopkins University'
 author = 'Anton Deguet, Peter Kazanzides'
 
 # The short X.Y version / release tag

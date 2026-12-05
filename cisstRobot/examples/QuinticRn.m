@@ -1,5 +1,7 @@
+% SPDX-License-Identifier: MIT OR LicenseRef-CISST
+%
 % Date: 2014-03-28
-% Zihan Chen 
+% Zihan Chen
 
 clc; clear; 
 close all;

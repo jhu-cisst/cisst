@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 project (sawTests VERSION 1.5.0)
 
 # Mirrors sawRobotIO1394/core/tests/CMakeLists.txt.

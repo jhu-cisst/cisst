@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 // [doc-example-start]
 void ExampleSVDFixedSize(void) {
     // fill a matrix with random numbers

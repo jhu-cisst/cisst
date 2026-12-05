@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
 void ExampleSavitzkyGolay() {
 

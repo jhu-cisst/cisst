@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include "robRobotsKinematics.h"
 
 vctFrame4x4<double> FKineWAM7( size_t i, double t ){

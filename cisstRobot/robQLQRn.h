@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
 #ifndef _robQLQRn_h
 #define _robQLQRn_h

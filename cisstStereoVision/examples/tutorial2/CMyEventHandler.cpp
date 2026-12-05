@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 // See license at http://www.cisst.org/cisst/license.txt
 
 

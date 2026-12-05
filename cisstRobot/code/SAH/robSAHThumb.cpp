@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cisstRobot/SAH/robSAHThumb.h>
 
 robSAHThumb::robSAHThumb( const vctFrame4x4<double>& Rtw0 ) : 

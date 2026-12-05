@@ -1,16 +1,9 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 #
-#   Author(s):  Peter Kazanzides
-#   Created on: 2009
+# Author(s): Peter Kazanzides
+# Created on: 2009
 #
-#   (C) Copyright 2009-2026 Johns Hopkins University (JHU), All Rights Reserved.
-#
-# --- begin cisst license - do not edit ---
-#
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-#
-# --- end cisst license ---
+# Copyright (c) 2009-2026 Johns Hopkins University
 
 set (REQUIRED_CISST_LIBRARIES cisstCommon cisstOSAbstraction)
 find_package (cisst COMPONENTS ${REQUIRED_CISST_LIBRARIES})

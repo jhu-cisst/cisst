@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cisstRobot/robMass.h>
 #include <cisstCommon/cmnLogger.h>
 

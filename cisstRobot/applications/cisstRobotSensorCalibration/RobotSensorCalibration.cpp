@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cisstNumerical/nmrSymmetricEigenProblem.h>
 #include <cisstNumerical/nmrLSMinNorm.h>
 #include <cisstNumerical/nmrInverse.h>

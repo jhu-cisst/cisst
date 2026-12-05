@@ -1,4 +1,4 @@
-
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
 #ifndef _robControllerJoints_h
 #define _robControllerJoints_h

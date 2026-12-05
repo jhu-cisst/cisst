@@ -1,17 +1,6 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 #
-# $Id$
-#
-# (C) Copyright 2005-2012 Johns Hopkins University (JHU), All Rights
-# Reserved.
-#
-# --- begin cisst license - do not edit ---
-#
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-#
-# --- end cisst license ---
-
+# Copyright (c) 2005-2012 Johns Hopkins University
 
 # Offer the option to compile a given application or remove the option
 # based on CISST_BUILD_APPLICATIONS

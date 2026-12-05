@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
 #ifndef _robWAMKinematics_h
 #define _robWAMKinematics_h

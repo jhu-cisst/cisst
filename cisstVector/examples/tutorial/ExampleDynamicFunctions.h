@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 // [doc-example-start]
 // take any dynamic matrix as input parameter
 // Const or not, Reference or not

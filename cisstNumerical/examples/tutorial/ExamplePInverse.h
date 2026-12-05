@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 void ExamplePInverse(void) {
     // Start with a fixed size matrix
     vctDynamicMatrix<double> A(10, 3, VCT_COL_MAJOR);

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 // [doc-example-start]
 void ExampleGaussJordanInverse(void) {
     vctFixedSizeMatrix<double, 4, 4> A, AInverse;

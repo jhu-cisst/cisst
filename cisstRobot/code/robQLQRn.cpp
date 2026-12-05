@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cisstRobot/robQLQRn.h>
 
 robQLQRn::robQLQRn( const vctDynamicVector<double>& q1,

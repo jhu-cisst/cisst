@@ -1,19 +1,9 @@
-# -*- tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
-# ex: set softtabstop=4 shiftwidth=4 tabstop=4 expandtab:
-
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 #
-#  Author(s):   Chris Abidin, Andrew LaMora, Peter Kazanzides
-#  Created on: 2004-04-30
+# Author(s): Chris Abidin, Andrew LaMora, Peter Kazanzides
+# Created on: 2004-04-30
 #
-#  (C) Copyright 2004-2025 Johns Hopkins University (JHU), All Rights Reserved.
-
-# --- begin cisst license - do not edit ---
-# 
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-# 
-# --- end cisst license ---
+# Copyright (c) 2004-2025 Johns Hopkins University
 
 """ ireMain.py
 This module launches the Interactive Research Environment (IRE).
@@ -25,9 +15,8 @@ To launch the IRE without the CISST Object Register, call:
 >>>ireMain.launchIrePython( False )
 
 Authors: Chris Abidin, Andrew LaMora, Peter Kazanzides
-Copyright 2004-2010
+Copyright (c) 2004-2010 Johns Hopkins University
 ERC CISST
-Johns Hopkins University
 Baltimore, MD 21218
 """
 ###############################   SETUP  ######################################
@@ -917,8 +906,7 @@ class ireMain(wx.Frame):
         text = \
 'Interactive Research Environment (IRE)'.center(twidth) + '\n' + \
 'The IRE provides a Python-based command interpreter'.center(twidth) + '\n\n' + \
-'Copyright (c) 2004-2025, The Johns Hopkins University'.center(twidth) + '\n' + \
-'All Rights Reserved.\n\n'.center(twidth) + '\n\n' + \
+'Copyright (c) 2004-2025 Johns Hopkins University'.center(twidth) + '\n\n' + \
 'Based on the Py module of wxPython:\n' + \
 '  Py Version: %s\n' % wx.py.version.VERSION + \
 '  Platform: %s\n' % sys.platform + \
