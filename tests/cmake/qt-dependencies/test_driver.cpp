@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include <cppunit/TestFixture.h>
 #include <cppunit/extensions/HelperMacros.h>
 #include <cisstCommon/cmnLogger.h>

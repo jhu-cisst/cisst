@@ -1,15 +1,9 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 #
-# (C) Copyright 2003-2026 Johns Hopkins University (JHU), All Rights Reserved.
-#
+# Copyright (c) 2003-2026 Johns Hopkins University
+
 # CMakeLists for cisstInteractive
 #
-# --- begin cisst license - do not edit ---
-#
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-#
-# --- end cisst license ---
 
 project (cisstInteractive)
 

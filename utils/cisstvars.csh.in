@@ -1,23 +1,12 @@
 #! /bin/tcsh
-
-# $Id$
-
 # Author(s): Anton Deguet
 # Created on: 2006-05-02
-
-# (C) Copyright 2006-2014 Johns Hopkins University (JHU), All Rights
-# Reserved.
+#
+# Copyright (c) 2006-2014 Johns Hopkins University
 
 # Always edit the source file: cisstvars.csh.in
 # Do not edit the generated file: cisstvars.csh
 
-# --- begin cisst license - do not edit ---
-#
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-#
-# --- end cisst license ---
 
 
 set CISST_DIR="@cisst_BINARY_DIR@"

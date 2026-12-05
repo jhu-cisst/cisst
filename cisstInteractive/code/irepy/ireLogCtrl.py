@@ -1,21 +1,10 @@
-# -*- tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
-# ex: set softtabstop=4 shiftwidth=4 tabstop=4 expandtab:
-
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 #
-#  Author(s):   Peter Kazanzides
-#  Created on: 2004-04-30
+# Author(s): Peter Kazanzides
+# Created on: 2004-04-30
 #
-#  (C) Copyright 2004-2025 Johns Hopkins University (JHU), All Rights Reserved.
+# Copyright (c) 2004-2025 Johns Hopkins University
 
-# --- begin cisst license - do not edit ---
-# 
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-# 
-# --- end cisst license ---
-
-#
 #  The ireLogCtrl class defines the panel used for the logger.
 #  Currently, it contains a header and a text control (wx.TextCtrl)
 #  for the log output.  The header includes a checkbox to enable/disable

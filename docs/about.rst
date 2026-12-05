@@ -6,7 +6,7 @@ Overview
 
 The *cisst* package is a collection of libraries designed to ease the development of computer assisted intervention systems. The `Surgical Assistant Workstation (SAW) <https://github.com/jhu-saw>`__ is a platform that combines robotics, stereo vision, and intraoperative imaging (e.g., ultrasound) to enhance a surgeon's capabilities. The SAW package therefore consists of implemented components (e.g., interfaces to many of the devices used for computer-integrated surgery) as well as reusable applications.
 
-All software is available under an open source license, which can be found `here <http://www.cisst.org/cisst/license.txt>`__. The source code can be obtained from github.com, https://github.com/jhu-cisst and https://github.com/jhu-saw. Most users should check out the main branch.
+You may use cisst under either the `MIT License <https://github.com/jhu-cisst/cisst/blob/devel/LICENSE>`__ or the `CISST Software License Agreement <https://github.com/jhu-cisst/cisst/blob/devel/LICENSE-CISST>`__, at your option. Files with their own license notices are governed by those notices. The source code can be obtained from github.com, https://github.com/jhu-cisst and https://github.com/jhu-saw. Most users should check out the main branch.
 
 Documentation
 -------------

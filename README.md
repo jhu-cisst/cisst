@@ -33,4 +33,9 @@ To ask questions or get help with the `cisst` package:
 
 ## License
 
-This software is available under an open-source license. See the [license.txt](license.txt) file for details.
+You may use cisst under either the [MIT License](LICENSE) or the
+[CISST Software License Agreement](LICENSE-CISST), at your option.
+`LicenseRef-CISST` in source headers refers to `LICENSE-CISST`.
+
+Files with their own license notices are governed by those notices.
+The `share` submodule retains the notices for its own assets.

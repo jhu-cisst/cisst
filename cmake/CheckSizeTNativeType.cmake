@@ -1,16 +1,9 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 #
-# Author(s):  Anton Deguet
+# Author(s): Anton Deguet
 # Created on: 2011
 #
-# (C) Copyright 2011-2019 Johns Hopkins University (JHU), All Rights Reserved.
-#
-# --- begin cisst license - do not edit ---
-#
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-#
-# --- end cisst license ---
+# Copyright (c) 2011-2019 Johns Hopkins University
 
 function (check_size_t_native_type VARIABLE)
   # make sure we don't test over and over

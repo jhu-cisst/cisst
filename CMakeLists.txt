@@ -1,16 +1,6 @@
-## -*- Mode: CMAKE; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*-
-
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 #
-# (C) Copyright 2005-2026 Johns Hopkins University (JHU), All Rights Reserved.
-#
-# --- begin cisst license - do not edit ---
-#
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-#
-# --- end cisst license ---
-
+# Copyright (c) 2005-2026 Johns Hopkins University
 
 # Backward compatibility
 cmake_minimum_required (VERSION 3.16)
@@ -671,7 +661,7 @@ set (CPACK_PACKAGE_VERSION "${cisst_VERSION}")
 set (CPACK_PACKAGE_VERSION_MAJOR ${cisst_VERSION_MAJOR})
 set (CPACK_PACKAGE_VERSION_MINOR ${cisst_VERSION_MINOR})
 set (CPACK_PACKAGE_VERSION_PATCH ${cisst_VERSION_PATCH})
-set (CPACK_RESOURCE_FILE_LICENSE "${cisst_SOURCE_DIR}/license.txt")
+set (CPACK_RESOURCE_FILE_LICENSE "${cisst_SOURCE_DIR}/LICENSE")
 set (CPACK_PACKAGE_INSTALL_DIRECTORY "cisst")
 set (CPACK_COMPONENT_CISSTCOMMON_REQUIRED ON)
 # Dependencies should be done automatically (don't really need to specify
@@ -895,9 +885,14 @@ if (UNIX)
   
 endif (UNIX)
 
-# License file
-configure_file (${CMAKE_CURRENT_SOURCE_DIR}/license.txt
-                ${CMAKE_CURRENT_BINARY_DIR}/license.txt COPYONLY)
+# Keep the historical build-tree filename for downstream consumers.
+foreach (_license IN ITEMS LICENSE LICENSE-CISST license.txt)
+  configure_file ("${CMAKE_CURRENT_SOURCE_DIR}/${_license}"
+                  "${CMAKE_CURRENT_BINARY_DIR}/${_license}" COPYONLY)
+endforeach ()
+install (FILES LICENSE LICENSE-CISST
+         DESTINATION "${CISST_SHARE_INSTALL_SUFFIX}"
+         COMPONENT cisstCommon)
 
 # Copy shared data if git submodule is checked-out properly
 if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/share/CMakeLists.txt")

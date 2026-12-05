@@ -1,6 +1,4 @@
-#
-# (C) Copyright 2011-2025 Johns Hopkins University (JHU), All Rights Reserved.
-#
+# Copyright (c) 2011-2025 Johns Hopkins University
 
 set (@_cacf_component_name@_VERSION_MAJOR "@_cacf_version_major@")
 set (@_cacf_component_name@_VERSION_MINOR "@_cacf_version_minor@")

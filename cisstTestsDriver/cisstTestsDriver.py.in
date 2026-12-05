@@ -1,23 +1,14 @@
 #!/usr/bin/python
-
-# -*- Mode: python; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
-# ex: set filetype=python softtabstop=4 shiftwidth=4 tabstop=4 expandtab:
-
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+#
 # Author: Andy LaMora, Anton Deguet
 # Date: 2005-04-08
-
-# (C) Copyright 2005-2026 Johns Hopkins University (JHU), All Rights Reserved.
+#
+# Copyright (c) 2005-2026 Johns Hopkins University
 
 # This file is processed automatically by CMake, if you need to modify
 # it, modify the .in (input) processed by CMake
 
-# --- begin cisst license - do not edit ---
-#
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-#
-# --- end cisst license ---
 
 import unittest
 import sys

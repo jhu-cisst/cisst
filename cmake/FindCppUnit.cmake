@@ -1,17 +1,10 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 #
 # Author(s): Anton Deguet
 # Created on: 2003-07-31
 #
-# (C) Copyright 2003-2026 Johns Hopkins University (JHU), All Rights Reserved.
-#
-# --- begin cisst license - do not edit ---
-#
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-#
-# --- end cisst license ---
-#
+# Copyright (c) 2003-2026 Johns Hopkins University
+
 # Prefer a package config, then fall back to finding headers and libraries.
 # Provides CppUnit::CppUnit, CppUnit_FOUND and the legacy CPPUNIT_FOUND,
 # CPPUNIT_INCLUDE_DIR, CPPUNIT_LIBRARIES and CPPUNIT_DEBUG_LIBRARIES variables.

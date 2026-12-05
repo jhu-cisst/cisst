@@ -1,20 +1,7 @@
-#
-# $Id: toolchain-QNX-common.cmake 3907 2012-12-10 20:04:49Z adeguet1 $
-#
-# Author(s):  Min Yang Jung
+# Author(s): Min Yang Jung
 # Created on: 2011-09-13
 #
-# (C) Copyright 2011-2014 Johns Hopkins University (JHU), All Rights
-# Reserved.
-#
-# --- begin cisst license - do not edit ---
-#
-# This software is provided "as is" under an open source license, with
-# no warranty.  The complete license can be found in license.txt and
-# http://www.cisst.org/cisst/license.txt.
-#
-# --- end cisst license ---
-#
+# Copyright (c) 2011-2014 Johns Hopkins University
 
 set (CMAKE_SYSTEM_NAME      QNX)
 set (CMAKE_SYSTEM_VERSION   ${QNX_VERSION_STRING})
