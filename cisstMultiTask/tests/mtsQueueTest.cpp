@@ -153,12 +153,14 @@ void mtsQueueTest::TestMailboxNotifiesAfterCommit(void)
 {
     unsigned int notifications = 0;
     unsigned int executions = 0;
+    mtsMailBox * mailboxPointer = nullptr;
     mtsMailBox mailbox("test", 1, [&] {
         ++notifications;
         // Process the queue as soon as the wakeup arrives.
-        CPPUNIT_ASSERT(mailbox.ExecuteNext());
+        CPPUNIT_ASSERT(mailboxPointer->ExecuteNext());
         return mtsExecutionResult::COMMAND_SUCCEEDED;
     });
+    mailboxPointer = &mailbox;
     mtsCommandQueuedVoid command([&] {
         ++executions;
         return mtsExecutionResult::COMMAND_SUCCEEDED;
