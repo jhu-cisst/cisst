@@ -238,7 +238,7 @@ jobs:
           "-DCMAKE_TOOLCHAIN_FILE=${{ env.VCPKG_INSTALLATION_ROOT }}/scripts/buildsystems/vcpkg.cmake" `
           "-DVCPKG_INSTALLED_DIR=${{github.workspace}}/build/vcpkg_installed" `
           -DVCPKG_MANIFEST_INSTALL=OFF `
-          -C "${{github.workspace}}/.github/workflows/cmake-windows-cache.cmake" -DCISST_USE_EXTERNAL=OFF -DCISST_HAS_PYTHON=OFF -DCISST_cisstRobot=OFF
+          -C "${{github.workspace}}/.github/workflows/cmake-windows-cache.cmake" -DCISST_HAS_PYTHON=OFF -DCISST_cisstRobot=OFF
 
     - name: Run Tests
       working-directory: ${{github.workspace}}/build

@@ -330,9 +330,17 @@ if (CISST_HAS_QT)
                        HINTS "@CISST_EIGENQT_DIR_FOR_CONFIG@"
                              "${CISST_BINARY_DIR}/lib/cmake/EigenQt")
     endif ()
-    if (NOT EigenQt_QT_VERSION STREQUAL CISST_QT_VERSION)
-      message (FATAL_ERROR "EigenQt and cisst must use the same Qt major version")
-    endif ()
+    # Fetched targets are visible to sibling SAW directories, but package
+    # variables such as EigenQt_QT_VERSION are local to cisst's directory.
+    get_target_property (_cisst_eigenqt_links EigenQt::Widgets INTERFACE_LINK_LIBRARIES)
+    foreach (_qt_version 5 6)
+      if (NOT _qt_version STREQUAL CISST_QT_VERSION
+          AND "${_cisst_eigenqt_links}" MATCHES "Qt${_qt_version}::")
+        message (FATAL_ERROR "EigenQt and cisst must use the same Qt major version")
+      endif ()
+    endforeach ()
+    unset (_qt_version)
+    unset (_cisst_eigenqt_links)
 
     if (CISST_HAS_QTNODES)
       if (NOT TARGET QtNodes::QtNodes)
