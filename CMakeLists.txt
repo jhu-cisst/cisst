@@ -917,7 +917,7 @@ if (UNIX)
 endif (UNIX)
 
 # Keep the historical build-tree filename for downstream consumers.
-foreach (_license IN ITEMS LICENSE LICENSE-CISST license.txt)
+foreach (_license IN ITEMS LICENSE LICENSE-CISST)
   configure_file ("${CMAKE_CURRENT_SOURCE_DIR}/${_license}"
                   "${CMAKE_CURRENT_BINARY_DIR}/${_license}" COPYONLY)
 endforeach ()
