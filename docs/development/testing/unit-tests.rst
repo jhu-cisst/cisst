@@ -9,7 +9,7 @@ Existing tests
 Compiling the tests
 -------------------
 
-The test programs are in the ``tests`` directory for each library (see for example ``cisstCommon/tests``). They are organized by library, i.e. ``cisstCommon``, ``cisstVector``, ... C++ tests are in the sub-directory ``tests`` and the python tests are in ``testsPython``.
+The test programs are in the ``tests`` directory for each library (see for example ``cisstCommon/tests``). They are organized by library, i.e. ``cisstCommon``, ``cisstOSAbstraction``, ``cisstMultiTask``, ``cisstParameterTypes``, ... C++ tests are in the sub-directory ``tests`` and the Python tests are in ``testsPython``.
 
 To compile the C++ tests, you will need `CppUnit <http://apps.sourceforge.net/mediawiki/cppunit/index.php?title=Main_Page>`__. Make sure you read the :doc:`Download and Installation FAQ </getting-started/faq>` first! Once you made sure you had CppUnit installed, you will need to set the ``CISST_BUILD_TESTS`` flags ``ON`` when configuring the *cisst* with CMake.
 
@@ -20,15 +20,17 @@ Running the test programs
 
 -  Using the *cisst* test driver.
 
-   -  A test program is generated per library (actually, two if some python tests are available). For *cisstCommon*, the tests drivers are ``cisstCommonTests``\ (``.exe``) and ``cisstCommonPython.py``.
-   -  Both C++ and python test drivers use similar command line arguments:
+   -  A test program is generated per library (actually, two if Python tests are available). For *cisstCommon*, the test drivers are ``cisstCommonTests``\ (``.exe``) and ``cisstCommonTests.py``.
+   -  Both C++ and Python test drivers use similar command line arguments:
 
       -  ``cisstCommonTests -r`` runs all tests available
       -  ``cisstCommonTests -l`` lists all the available tests
-      -  ``cisstCommonTests -r -t cmnPathTest`` runs all the tests in the test suite *cmnPathTest*
-      -  ``cisstCommonTests -r -t cmnPathTest::TestAdd`` runs a single test case (i.e. *cmnPathTest::TestAdd*)
+      -  ``cisstCommonTests -r -t cmnSearchPathTest`` runs all the tests in the test suite *cmnSearchPathTest*
+      -  ``cisstCommonTests -r -t cmnSearchPathTest::TestAdd`` runs a single test case (i.e. *cmnSearchPathTest::TestAdd*)
       -  ``-o N`` will create ``N`` instantiation(s) of the test suite. This is a good test for classes with static methods or data members
       -  ``-i N`` will run ``N`` iteration(s) of the test suite. This is a good test for setup/cleanup and some randomization
+
+   -  To run all Python unit tests via CTest (after sourcing ``cisstvars.sh`` or ``cisstvars.ps1``), use ``ctest -R '^Python:' --output-on-failure``.
 
 -  Using CTest. CTest is a utility to start some registered test programs. For the *cisst* libraries, it is important to note that all tests are executed 25 times (5 instantiations times 5 iterations, it uses the *cisst* test driver with the options ``-i 5 -o 5`` ).
 
@@ -53,18 +55,18 @@ Test suites and cases
 Organizing the test cases
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-By convention, we use a test suite per class to be tested and then use as many test cases as needed. A test suite is a set of test cases that can be run together using the ``-t`` option of our test driver. For example, all tests for the class ``cmnPath`` are organized in a single test suite called ``cmnPathTest``. The declaration is placed in the file ``cisstCommon/tests/cmnPathTest.h``. This file uses a few CppUnit macros:
+By convention, we use a test suite per class to be tested and then use as many test cases as needed. A test suite is a set of test cases that can be run together using the ``-t`` option of our test driver. For example, all tests for the class ``cmnSearchPath`` are organized in a single test suite called ``cmnSearchPathTest``. The declaration is placed in the file ``cisstCommon/tests/cmnSearchPathTest.h``. This file uses a few CppUnit macros:
 
 .. code:: c++
 
-   class cmnPathTest : public CppUnit::TestFixture
+   class cmnSearchPathTest : public CppUnit::TestFixture
    {
-       CPPUNIT_TEST_SUITE(cmnPathTest);
+       CPPUNIT_TEST_SUITE(cmnSearchPathTest);
        CPPUNIT_TEST(TestAdd);
        CPPUNIT_TEST(TestFind);
        CPPUNIT_TEST(TestRemove);
        CPPUNIT_TEST_SUITE_END();
-      
+
     public:
        void setUp(void) {}
        void tearDown(void) {}
@@ -74,26 +76,27 @@ By convention, we use a test suite per class to be tested and then use as many t
        void TestRemove(void);
    };
 
-The macros ``CPPUNIT_TEST_SUITE`` and ``CPPUNIT_TEST_SUITE_END`` are used to define a test suite and start/stop listing the test cases. Each test case is registered using the macro ``CPPUNIT_TEST``. This macro requires a method name (e.g. ``TestAdd``). The methods corresponding to test cases have to been declared in the same class scope. Finally, if the same dataset has to be setup for each case, one can use the ``setUp`` and ``tearDown``. Since these methods are defined as pure virtual in the base class ``CppUnit::TestFixture``, the user will have to redefine them.
+The macros ``CPPUNIT_TEST_SUITE`` and ``CPPUNIT_TEST_SUITE_END`` are used to define a test suite and start/stop listing the test cases. Each test case is registered using the macro ``CPPUNIT_TEST``. This macro requires a method name (e.g. ``TestAdd``). The methods corresponding to test cases have to be declared in the same class scope. Finally, if the same dataset has to be setup for each case, one can use the ``setUp`` and ``tearDown``. Since these methods are defined as pure virtual in the base class ``CppUnit::TestFixture``, the user will have to redefine them.
 
 Writing the test cases
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Once the header file describing the test suite is created, we need to work on the corresponding code file (e.g. ``cisstCommon/tests/cmnPathTest.cpp``). This file will contain the methods associated to the test cases. Each test case can contain multiple assertions but it is important to remember that for each test case, the first failed assertion will end the test case execution. Therefore the test case should start with assertions less likely to fail. CppUnit supports a number of assertions. For example, ``cmnPathTest::TestFind`` uses the macro ``CPPUNIT_ASSERT``:
+Once the header file describing the test suite is created, we need to work on the corresponding code file (e.g. ``cisstCommon/tests/cmnSearchPathTest.cpp``). This file will contain the methods associated to the test cases. Each test case can contain multiple assertions but it is important to remember that for each test case, the first failed assertion will end the test case execution. Therefore the test case should start with assertions less likely to fail. CppUnit supports a number of assertions. For example, ``cmnSearchPathTest::TestFind`` uses the macro ``CPPUNIT_ASSERT``:
 
 .. code:: c++
 
-   void cmnPathTest::TestFind(void) {
-       cmnPath path("/this/directory/is/not/valid;/this/one/either/but/it/helps");
-       path.Add(CISST_BUILD_ROOT, cmnPath::TAIL);
+   void cmnSearchPathTest::TestFind(void) {
+       cmnSearchPath path("/this/directory/is/not/valid"s);
+       path.Add("/this/one/either/but/it/helps"s);
+       path.Add(CISST_SOURCE_DIR"cisstCommon"s, cmnSearchPath::Position::TAIL);
        // test a file that should exist
-       std::string fullName(CISST_BUILD_ROOT);
-       fullName += "/libs/include/cisstConfig.h";
-       CPPUNIT_ASSERT(fullName == path.Find("libs/include/cisstConfig.h", cmnPath::READ));
+       std::string fullName(CISST_SOURCE_DIR);
+       fullName += "cisstCommon/cmnSearchPath.h";
+       CPPUNIT_ASSERT(fullName == path.Find("cmnSearchPath.h"s));
        // test with a file that shouldn't exist
        std::string thisFileCantExist = "/aBadPath/QwErTy.hohoho";
-       CPPUNIT_ASSERT("" == path.Find(thisFileCantExist, cmnPath::READ));
-   } 
+       CPPUNIT_ASSERT("" == path.Find(thisFileCantExist));
+   }
 
 Other CppUnit macros can be used to test assertions:
 

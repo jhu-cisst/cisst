@@ -70,7 +70,7 @@ The main methods are define in ``cisstCommon/cmnDataFunctions``, in class ``cmnD
 -  ``size_t DeSerializeBinary(DataType & data, const char * buffer, size_t bufferSize, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)``: binary de-serialization from a buffer
 -  ``std::string ScalarDescription(const DataType & data, const size_t index, const std::string & userDescription = "") throw (std::out_of_range)``: assuming the data object contains number(s), i.e. scalar(s), human readable description of one of the scalars (e.g. "Translation[0]"). Can be used for user interfaces
 -  ``double Scalar(const DataType & data, const size_t index) throw (std::out_of_range)``: assuming the data object contains scalar(s), value of one of the scalar(s)
--  ``size_t ScalarNumber(const DataType & data)``: number of scalars contain in the data object (e.g. 3 for a ``vct3``)
+-  ``size_t ScalarNumber(const DataType & data)``: number of scalars contained in the data object (e.g. 3 for an ``Eigen::Vector3d``)
 -  ``bool ScalarNumberIsFixed(const DataType & data)``: helper function to optimize search of ith scalar in a compound data object
 
 For the JSON, the following two methods are defined within ``cmnDataJSON<>``:
@@ -78,14 +78,14 @@ For the JSON, the following two methods are defined within ``cmnDataJSON<>``:
 -  ``void SerializeText(const DataType & data, Json::Value & jsonValue)``: serialize to JSON
 -  ``void DeSerializeText(DataType & data, const Json::Value & jsonValue) throw (std::runtime_error)``: de-serialize from JSON
 
-``cmnData`` is already instantiated for the C/C++ native types, some of the STL containers (``std::string``, ``std::vector`` of any type supported) and all the ``cisstVector`` types. Some existing helper methods and macros can be used to support additional data types.
+``cmnData`` is already specialized for C/C++ native types, STL containers and types (``std::string``, ``std::vector``, ``std::array``, ``std::list``, ``std::set``, ``std::filesystem::path``), and **Eigen** types (``Eigen::PlainObjectBase`` vectors/matrices/arrays, ``Eigen::Quaternion``, ``Eigen::Transform``, and ``Eigen::Rotation2D`` via ``cmnDataFunctionsEigen.h`` and ``cmnDataFunctionsEigenJSON.h``). Some existing helper methods and macros can be used to support additional data types.
 
 *cisst* implementations
 -----------------------
 
 There are different approaches implemented within the *cisst* libraries, mostly reflecting the history of the libraries.
 
-The oldest code relies on inheritance from a generic base type (``cmnGenericObject`` for *cisstCommon* and ``mtsGenericObject`` for *cisstMultiTask*). The *cisstMultiTask* library also uses type traits and internal proxies. For example, there is a class ``mtsDouble3`` that inherits from ``mtsGenericObject`` and ``vctFixedSizeVector<double,3>`` (this is one of the few places in the cisst libraries where multiple inheritance is used). But, you can also directly use ``vctDouble3`` (and its typedef ``vct3``) because cisstMultiTask defines all the "helper" functions that are needed by the wrapper object, ``mtsGenericObjectProxy<vct3>`` (which is not the same as ``mtsDouble3``).
+The oldest code relies on inheritance from a generic base type (``cmnGenericObject`` for *cisstCommon* and ``mtsGenericObject`` for *cisstMultiTask*). The *cisstMultiTask* library also uses type traits and internal proxies: you can directly pass native types, STL containers, and Eigen types (such as ``Eigen::Vector3d`` or ``Eigen::Isometry3d``) through ``cisstMultiTask`` commands and state tables because ``cisstMultiTask`` wraps them automatically with ``mtsGenericObjectProxy<T>`` using ``cmnData<T>``.
 
 Ultimately, *cisstMultiTask* data types should all be using the type traits approach with ``cmnData`` and internal proxies.
 
@@ -164,22 +164,22 @@ It is important to note that the cisst data generator doesn't force any specific
 
 See examples with inlined comments:
 
--  Classes not used with cisstMultiTask: `demoData.cdg <https://github.com/jhu-cisst/cisst/blob/main/cisstCommon/examples/dataGenerator/demoData.cdg>`__
+-  Classes not used with cisstMultiTask: `demoData.cdg <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstCommon/examples/dataGenerator/demoData.cdg>`__
 -  Classes used with cisstMultiTask:
--  `mtsComponentState.cdg <https://github.com/jhu-cisst/cisst/blob/main/cisstMultiTask/mtsComponentState.cdg>`__ and user implementation for extra code `mtsComponentState.cpp <https://github.com/jhu-cisst/cisst/blob/main/cisstMultiTask/code/mtsComponentState.cpp>`__. This class uses macros to implement the proxy pattern (see the ``mtsGenericObjectProxy`` definition at the end of the ``cdg`` file).
--  `prmPositionCartesianGet.cdg <https://github.com/jhu-cisst/cisst/blob/main/cisstParameterTypes/prmPositionCartesianGet.cdg>`__. This class is derived from ``mtsGenericObject``
--  `prmPositionJointGet.cdg <https://github.com/jhu-cisst/cisst/blob/main/cisstParameterTypes/prmPositionJointGet.cdg>`__. This class is derived from ``mtsGenericObject``
+-  `mtsComponentState.cdg <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstMultiTask/mtsComponentState.cdg>`__ and user implementation for extra code `mtsComponentState.cpp <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstMultiTask/code/mtsComponentState.cpp>`__. This class uses macros to implement the proxy pattern (see the ``mtsGenericObjectProxy`` definition at the end of the ``cdg`` file).
+-  `prmPositionCartesianGet.cdg <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstParameterTypes/prmPositionCartesianGet.cdg>`__. This class is derived from ``mtsGenericObject`` and uses Eigen types.
+-  `prmPositionJointGet.cdg <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstParameterTypes/prmPositionJointGet.cdg>`__. This class is derived from ``mtsGenericObject`` and uses Eigen types.
 
 CMake
 -----
 
-We provide a CMake macro that simplifies the build process. This macro manages the dependencies as well as build rules between the description file, generated header and source files and object files. The macro is defined in ``cisstMacros.cmake`` and is loaded automatically by ``find_package (cisst ...)``; see :ref:`cmake-for-cisst-users`. Here are two examples of use:
+We provide a CMake function (``cisst_data_generator``) that simplifies the build process. This function manages dependencies as well as build rules between the ``.cdg`` description file and the generated C++ header, C++ source, and ``pybind11`` Python binding source (``--python-file``). The function is defined in ``cisstMacros.cmake`` and is loaded automatically by ``find_package (cisst ...)``; see :ref:`cmake-for-cisst-users`. Here are two examples of use:
 
 .. code:: cmake
 
      # create data type using the data generator
      cisst_data_generator (cmnExDataGenerator    # prefix for the CMake variables that will contain the lists of headers/sources
-                           ${CMAKE_CURRENT_BINARY_DIR}    # destination directory where do you want the generated files to go
+                           ${CMAKE_CURRENT_BINARY_DIR}    # destination directory where you want the generated files to go
                            ""    # subdirectory for the header file, see next example.  This will be appended to the destination directory.
                            demoData.cdg)    # one or more cisst data description files
 
@@ -187,26 +187,27 @@ We provide a CMake macro that simplifies the build process. This macro manages t
      include_directories (${CMAKE_CURRENT_BINARY_DIR})
 
      add_executable (cmnExDataGenerator
-                     ${cmnExDataGenerator_CISST_DG_SRCS}   # variable automatically created and populated by cisst_data_generator macro using the provided prefix
+                     ${cmnExDataGenerator_CISST_DG_SRCS}   # variable automatically created and populated by cisst_data_generator using the provided prefix
                      main.cpp)
 
-Another example using the include subdirectory and the list of header files generated:
+Another example using the include subdirectory and the generated file lists (including pybind11 sources):
 
 .. code:: cmake
 
    # create data type using the data generator
    cisst_data_generator (cisstParameterTypes
                          "${cisst_BINARY_DIR}/include" # where to save the files
-                         "cisstParameterTypes/"           # sub directory for include, header files will in "include/cisstParameterTypes"
-                                                                       # and can be included using #include <cisstParameterTypes/prmPositionCartesianGet.h>
-                         prmPositionCartesianGet.cdg  # using multiple data description files
+                         "cisstParameterTypes/"        # sub directory for include, header files will be in "include/cisstParameterTypes"
+                                                       # and can be included using #include <cisstParameterTypes/prmPositionCartesianGet.h>
+                         prmPositionCartesianGet.cdg   # using multiple data description files
                          prmPositionJointGet.cdg)
 
    # to compile cisst generated code, need to find header file
    include_directories (${CMAKE_CURRENT_BINARY_DIR})
 
-   # ${cisstParameterTypes_CISST_DG_SRCS} contains the list of generated source files (absolute paths)
+   # ${cisstParameterTypes_CISST_DG_SRCS} contains the list of generated C++ source files (absolute paths)
    # ${cisstParameterTypes_CISST_DG_HDRS} contains the list of generated header files (absolute paths)
+   # ${cisstParameterTypes_CISST_DG_PYTHON_SRCS} contains the list of generated pybind11 binding source files
 
 Hand written code
 =================
@@ -311,7 +312,8 @@ For all new existing type to support (``externalType``), you will need to declar
 Examples
 --------
 
-The best examples are existing instantiations for the C/C++ native types, STL types and *cisstVector* data types.
+The best examples are existing specializations for C/C++ native types, STL types, and **Eigen** types:
 
--  Native types: these heavily rely on a set of `macros <https://github.com/jhu-cisst/cisst/blob/main/cisstCommon/cmnDataFunctionsMacros.h>`__, see `cmnDataFunctions.h <https://github.com/jhu-cisst/cisst/blob/main/cisstCommon/cmnDataFunctions.h>`__ and `cmnDataFunctions.cpp <https://github.com/jhu-cisst/cisst/blob/main/cisstCommon/code/cmnDataFunctions.cpp>`__
--  ``std::string``: `cmnDataFunctionsString.h <https://github.com/jhu-cisst/cisst/blob/main/cisstCommon/cmnDataFunctionsString.h>`__ and `cmnDataFunctionsStrings.cpp <https://github.com/jhu-cisst/cisst/blob/main/cisstCommon/code/cmnDataFunctionsString.cpp>`__
+-  Native types: these heavily rely on a set of `macros <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstCommon/cmnDataFunctionsMacros.h>`__, see `cmnDataFunctions.h <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstCommon/cmnDataFunctions.h>`__ and `cmnDataFunctions.cpp <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstCommon/code/cmnDataFunctions.cpp>`__
+-  ``std::string``: `cmnDataFunctionsString.h <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstCommon/cmnDataFunctionsString.h>`__ and `cmnDataFunctionsString.cpp <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstCommon/code/cmnDataFunctionsString.cpp>`__
+-  Eigen types: `cmnDataFunctionsEigen.h <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstCommon/cmnDataFunctionsEigen.h>`__ and `cmnDataFunctionsEigenJSON.h <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstCommon/cmnDataFunctionsEigenJSON.h>`__

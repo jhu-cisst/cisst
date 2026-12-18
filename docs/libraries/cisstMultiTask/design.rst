@@ -86,13 +86,13 @@ The Manager Component ("MCS") is a task with its own thread. It is derived from 
      - bool
      - Dynamically load specified library
    * - GetNamesOfComponents
-     - QualifiedRead
-     - std::string
+     - Read
+     -
      - std::vector<std::string>
      - Get names of components
    * - GetDescriptionsOfComponents
-     - QualifiedRead
-     - std::string
+     - Read
+     -
      - std::vector<mtsDescriptionComponent>
      - Get details of components
    * - GetNamesOfInterfaces
@@ -111,8 +111,8 @@ The Manager Component ("MCS") is a task with its own thread. It is derived from 
      - std::vector<mtsDescriptionConnection>
      - Get list of connections
    * - GetListOfComponentClasses
-     - QualifiedRead
-     - std::string
+     - Read
+     -
      - std::vector<mtsDescriptionComponentClass>
      - Get list of available classes
    * - GetInterfaceProvidedDescription
@@ -128,7 +128,7 @@ The Manager Component ("MCS") is a task with its own thread. It is derived from 
 
 In addition, the provided interface generates five events (of type Write), called "AddComponentEvent", "RemoveComponentEvent", "AddConnectionEvent", "RemoveConnectionEvent", and "ChangeState".
 
-Note, however, that users should never need to directly invoke these commands. Instead, there is a wrapper class ``mtsManagerComponentServices`` that provides a more convenient interface. In particular, many of the above commands refer to a process name (again, due to the historical support for multiple processes). Currently, it is sufficient to leave the process name empty (i.e., empty string) and this is handled by the methods in ``mtsManagerComponentServices``.
+Note, however, that users should never need to directly invoke these commands. Instead, there is a wrapper class ``mtsManagerComponentServices`` that provides a more convenient interface. (Historical process-name parameters from the abandoned multi-process design have been removed from both ``mtsManagerComponent`` and ``mtsManagerComponentServices``.)
 
 Since "MCS" makes the component management services available through a provided interface ("InterfaceComponentProvided"), these services can only be accessed by another component with a required interface. There are two ways to access these services:
 
@@ -140,7 +140,7 @@ Since "MCS" makes the component management services available through a provided
 
    b. For components that did not call ``EnableDynamicComponentManager()`` in their constructor, ``GetManagerComponentServices()`` returns ``mtsManagerLocal::GetInstance()->GetManagerComponentServices()`` (i.e., the first case above).
 
-The figure above also shows several user components, where each user component has a provided interface called "InterfaceInternalProvided" (the "LCM" component also has this provided interface, but it has been omitted for simplicity). When the component is added to the Manager Component, the Manager Component dynamically creates a required interface "InterfaceComponentRequiredForXXXX" where "XXXX" is the name of the component being added. Currently, the component interface provides two commands that are used when connecting components:  ``GetEndUserInterface`` and ``AddObserverList``, and two commands that are used when disconnecting components:  ``RemoveEndUserInterface`` and ``RemoveObserverList``. All four of these commands pertain to the provided (or output) interface in the connection.
+The figure above also shows several user components, where each user component has a provided interface called "InterfaceInternalProvided" (the "LCM" component also has this provided interface, but it has been omitted for simplicity). When the component is added to the Manager Component, the Manager Component dynamically creates a required interface "InterfaceComponentRequiredForXXXX" where "XXXX" is the name of the component being added. Currently, the component interface provides two commands that are used when connecting components:  ``GetEndUserInterface`` and ``AddObserverList``, and two commands that are used when disconnecting components:  ``RemoveEndUserInterface`` and ``RemoveObserverList``. All four of these commands pertain to the provided interface in the connection.
 
 Local Manager Singleton
 -----------------------
@@ -157,10 +157,8 @@ As explained above, a cisstMultiTask process has one instance of ``mtsManagerLoc
 
    c. Methods to manage component and interface tags.
 
-3. Access to a global (for the process) time server.
+3. Methods for log management (somewhat obsolete).
 
-4. Methods for log management (somewhat obsolete).
-
-5. Methods to obtain a list of IP addresses on the machine (historical artifact)
+4. Methods to obtain a list of IP addresses on the machine (historical artifact).
 
 There is also a ``DeleteInstance`` method to destroy the Singleton object.

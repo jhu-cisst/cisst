@@ -3,7 +3,7 @@
 Concepts
 ========
 
-This is an introduction to the features of cisstMultiTask, which provides the component-based framework for the cisst package. It replaces the outdated `cisstMultiTask Quick Start <http://unittest.lcsr.jhu.edu/cisst/downloads/cisst/current/doc/latex/multiTask-quickstart.pdf>`__. The code and examples are available as part of the cisst repository http://github.com/jhu-cisst/cisst. The library headers are in ``cisst/cisstMultiTask`` and the code can be found in ``cisst/cisstMultiTask/code``. Examples can be found on ``cisst/cisstMultiTask/examples`` and unit tests are in ``cisst/cisstMultiTask/tests``. To compile your own code, remember to include ``cisstMultiTask.h`` (which includes all public header files) or the required set of individual files (e.g., ``cisstMultiTask/mtsXXXX.h``). Per convention, all the symbols starting with ``mts`` are defined in cisstMultiTask. Symbols prefixed with ``cmn``, ``osa`` and ``vct`` come from cisstCommon, cisstOSAbstraction and cisstVector, respectively.
+This is an introduction to the features of cisstMultiTask, which provides the component-based framework for the cisst package. It replaces the outdated `cisstMultiTask Quick Start <http://unittest.lcsr.jhu.edu/cisst/downloads/cisst/current/doc/latex/multiTask-quickstart.pdf>`__. The code and examples are available as part of the cisst repository http://github.com/jhu-cisst/cisst. The library headers are in ``cisst/cisstMultiTask`` and the code can be found in ``cisst/cisstMultiTask/code``. Examples can be found on ``cisst/cisstMultiTask/examples`` and unit tests are in ``cisst/cisstMultiTask/tests``. To compile your own code, remember to include ``cisstMultiTask.h`` (which includes all public header files) or the required set of individual files (e.g., ``cisstMultiTask/mtsXXXX.h``). Per convention, all the symbols starting with ``mts`` are defined in cisstMultiTask. Symbols prefixed with ``cmn``, ``osa``, ``prm``, and ``rob`` come from cisstCommon, cisstOSAbstraction, cisstParameterTypes, and cisstRobot, respectively.
 
 .. _component-model:
 
@@ -13,7 +13,7 @@ Component Model
 .. image:: images/mtsComponent.png
    :alt: cisstMultiTask component
 
-A cisstMultiTask component can include "provided interfaces", "required interfaces", "input interfaces", and "output interfaces". The base component class ``mtsComponent`` provides all the base implementation to add interfaces but doesn't manage any thread nor thread safety mechanism. If a thread is needed for a given component, this component should be derived from one of the ``mtsTask`` derived classes (``mtsTaskContinuous``, ``mtsTaskPeriodic``, ``mtsTaskFromSignal``, ``mtsTaskFromCallback``, ...). Libraries based on cisstMultiTask can also define their own base component type. Internally, a component may contain "state tables" to manage important component data. The component may have a state associated with it (e.g., initialized, paused, started). Note that every component contains at least two provided interface: (1) an internal interface that is connected to the "component manager", and (2) an ``ExecOut`` interface that can be used to provide the execution thread to other components.
+A cisstMultiTask component can include "provided interfaces" and "required interfaces". The base component class ``mtsComponent`` provides all the base implementation to add interfaces but doesn't manage any thread nor thread safety mechanism. If a thread is needed for a given component, this component should be derived from one of the ``mtsTask`` derived classes (``mtsTaskContinuous``, ``mtsTaskPeriodic``, ``mtsTaskFromSignal``, ``mtsTaskFromCallback``, ...). Libraries based on cisstMultiTask can also define their own base component type. Internally, a component may contain "state tables" to manage important component data. The component may have a state associated with it (e.g., initialized, paused, started). Note that every component contains at least two provided interfaces: (1) an internal interface that is connected to the "component manager", and (2) an ``ExecOut`` interface that can be used to provide the execution thread to other components.
 
 .. _components-in-use:
 
@@ -38,7 +38,7 @@ Provided and Required Interfaces
 All components can have multiple *provided interfaces* (``mtsInterfaceProvided``) and *required interfaces* (``mtsInterfaceRequired``). A component that contains only provided interfaces can be called a *Server*, whereas a component that contains only required interfaces can be called a *Client*. Of course, the more typical case is that a component will have both provided and required interfaces.
 
 Each provided interface can have multiple command objects which encapsulate the available services, as well as event generators that broadcast events with or without payloads. Several command object classes are defined to handle commands with no parameters, one input parameter, one output parameter, or one of each, as described `below <#commands-and-functions>`__. Provided interfaces are created and added to a component using ``AddInterfaceProvided("name")``. Once created, they can be populated with commands and events.
-z
+
 Each required interface has multiple function objects that are bound to command objects to use the services that the connected command objects provide. It may also have event receivers or handlers to respond to events generated by the connected component. As with the command objects, several corresponding function object classes are defined. When two interfaces are connected to each other, all function objects in the required interface are bound to the corresponding command objects in the provided interface, and event handlers/receivers in the required interface become observers of the events generated by the provided interface. Required interfaces are created and added to a component using ``AddInterfaceRequired("name")``. Once created, they can be populated with functions and event handlers/receivers.
 
 It is important to note that during the connection between a required and a provided interface the following rules apply:
@@ -85,7 +85,7 @@ As mentioned in the introduction, cisstMultiTask provides different base compone
 -  ``mtsTask``: this class is not intended to be used directly. It assumes a thread will be used for all derived components and adds mechanisms to ensure thread safety when using commands to communicate between components. It defines a pure virtual ``Run`` method.
 
    -  ``mtsTaskContinuous``: base class for a task running as fast as possible; i.e., the ``Run`` method will be called over and over, as fast as possible.
-   -  ``mtsTaskPeriodic``: base class for a task running at a given periodicity (e.g., the ``Run`` method is called every 100 milliseconds). The jitter (variation between actual and desired period) depends on the operating system. Best performances are achieved using a real time operating system (Linux RTAI, Xenomai, QNX, ...).
+   -  ``mtsTaskPeriodic``: base class for a task running at a given periodicity (e.g., the ``Run`` method is called every 100 milliseconds). The jitter (variation between actual and desired period) depends on the operating system. Best performance is achieved using a real-time operating system or real-time Linux extensions (e.g., Xenomai, QNX, PREEMPT_RT).
    -  ``mtsTaskFromSignal``: base class for a task that should run only upon receipt of a command. This task is appropriate for event based applications -- the ``Run`` method gets called only when a command is queued.
    -  ``mtsTaskFromCallback``: base class for a task using an external trigger to start any computation. The ``Run`` method is used as a callback attached to an external library, driver, ...
 
@@ -245,7 +245,7 @@ To add a command to a provided interface, one must first define the correspondin
 
 .. code:: c++
 
-   class MyServerClass: public mtsTaskContinous
+   class MyServerClass: public mtsTaskContinuous
    {
        ... // add constructor, destructor, ...
    protected:
@@ -322,7 +322,7 @@ Functions in cisstMultiTask are objects added to required interface. These funct
    protected:
        // declaration of function objects
        mtsFunctionVoid FunctionVoid;
-       mtsFunctionVoidReturnMethod FunctionVoidReturn;
+       mtsFunctionVoidReturn FunctionVoidReturn;
        mtsFunctionWrite FunctionWrite;
        mtsFunctionWriteReturn FunctionWriteReturn;
        mtsFunctionRead FunctionRead;
@@ -484,7 +484,7 @@ To add an event to a provided interface it is recommended to use a cisstMultiTas
 
 .. code:: c++
 
-   class MyServerClass: public mtsTaskContinous
+   class MyServerClass: public mtsTaskContinuous
    {
        ... // add constructor, destructor, ...
    protected:
@@ -519,7 +519,7 @@ To add an event handler to a required interface, one must first define the corre
 
 .. code:: c++
 
-   class MyClientClass: public mtsTaskContinous
+   class MyClientClass: public mtsTaskContinuous
    {
        ... // add constructor, destructor, ...
    protected:
@@ -563,7 +563,7 @@ State data and table
 State table
 ~~~~~~~~~~~
 
-Each task owns a default state table (mtsStateTable) which can be used to store the state of the task (the data member is ``mtsTask::StateTable``). The table is a matrix indexed by time. At each iteration, one or more data objects used to define the state (``mtsStateData``) are saved in the table. At any given time, the task can write in the last row while anyone can safely read the previous states (including from other threads/tasks). The state table length is fixed to avoid dynamic re-allocation. Its size is defined by a ``mtsTask`` constructor parameter. The table will not overflow because it is implemented as a circular buffer. The class ``mtsStateData`` provides easy ways to create commands to access the state table.
+Each task owns a default state table (``mtsStateTable``) which can be used to store the state of the task (the data member is ``mtsTask::StateTable``). The table is a matrix indexed by time (timestamps use ``std::chrono::steady_clock``). At each iteration, one or more data objects registered via ``mtsStateTable::AddData`` are saved in the table. At any given time, the task can write in the last row while anyone can safely read the previous states (including from other threads/tasks). The state table length is fixed to avoid dynamic re-allocation. Its size is defined by an ``mtsTask`` constructor parameter. The table will not overflow because it is implemented as a circular buffer, and ``mtsInterfaceProvided::AddCommandReadState`` provides an easy way to create thread-safe read commands backed by the state table.
 
 .. _user-state-tables:
 

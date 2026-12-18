@@ -9,7 +9,7 @@ import subprocess
 # -- Project information -----------------------------------------------------
 
 project = 'cisst'
-copyright = '2004-2025 Johns Hopkins University'
+copyright = '2004-2026 Johns Hopkins University'
 author = 'Anton Deguet, Peter Kazanzides'
 
 # The short X.Y version / release tag
@@ -59,7 +59,7 @@ html_context = {
     'display_github': True,
     'github_user': 'jhu-cisst',
     'github_repo': 'cisst',
-    'github_version': 'devel/docs/',
+    'github_version': 'cisst2/docs/',
 }
 
 html_logo = '_static/cisst-logo.png' if os.path.exists('_static/cisst-logo.png') else None

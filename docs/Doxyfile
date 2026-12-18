@@ -24,10 +24,7 @@ EXCLUDE_PATTERNS       = */code/* \
                          */examples/* \
                          */applications/* \
                          */codePython/* \
-                         */codeQt/* \
-                         */BH/* \
-                         *.i \
-                         *.i.h
+                         */codeQt/*
 
 RECURSIVE              = NO
 FILE_PATTERNS          = *.h

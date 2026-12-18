@@ -10,13 +10,14 @@ Naming conventions
       -  ``cisstInteractive`` uses ``ire``
       -  ``cisstMultiTask`` uses ``mts``
       -  ``cisstParameterTypes`` uses ``prm``
+      -  ``cisstRobot`` uses ``rob``
 
-   -  Global classes and functions use the lower case library prefix (e.g. ``vctFixedSizeVector``) while constants, enums and macros use the upper case prefix (e.g. ``VCT_ROW_MAJOR``).
+   -  Global classes and functions use the lower case library prefix (e.g. ``mtsInterfaceRequired``) while constants, enums and macros use the upper case prefix (e.g. ``CMN_LOG_ALLOW_ALL``).
 
-      -  One significant exception to that rule is for STL compatibility. Many methods and typedefs in ``cisstVector`` use lower case and underscores (e.g. typedef ``value_type``, method ``size()``).
+      -  One exception to that rule is for STL compatibility, where lower case and underscores are used (e.g. typedef ``value_type``, method ``size()``).
 
    -  Within reason, there should be one class per file, one file per class.
-   -  If a class or type (typedef, enum) is specific to a class, define it within the class scope (e.g. ``vctDynamicVector::index_type``). This reduces the number of symbols defined at the global level.
+   -  If a class or type (typedef, enum) is specific to a class, define it within the class scope (e.g. ``cmnSearchPath::Position``). This reduces the number of symbols defined at the global level.
    -  All names should be as explicit as possible and avoid abbreviations as much as possible (e.g. ``mtsInterfaceRequired``, not ``mtsIntReq``)
    -  Class names use FirstLetterUpperCase as do methods and data members
    -  Parameters use firstLetterLowerCase
@@ -30,9 +31,9 @@ Naming conventions
 Header files
 ============
 
--  All header files should have "header guards". As each class definition corresponds to a class name, the header guards should be ``_<className>_h``. For example, the class ``cmnPath`` is declared in the file ``cmnPath.h`` and used the guards ``#ifndef _cmnPath_h``. The guard's end at the end of file should include a comment to easily identify it, i.e. ``#endif // _cmnPath_h``
+-  All header files should have "header guards". As each class definition corresponds to a class name, the header guards should be ``_<className>_h``. For example, the class ``cmnSearchPath`` is declared in the file ``cmnSearchPath.h`` and uses the guards ``#ifndef _cmnSearchPath_h``. The guard's end at the end of file should include a comment to easily identify it, i.e. ``#endif // _cmnSearchPath_h``
 -  All ``#include`` related to *cisst* should use ``<>``, not ``""``. For example, one should use ``#include <cisstCommon/cmnGenericObject.h>``, not ``#include "cmnGenericObject.h"``. The only exception is for private header files which are found in the ``code`` directory.
--  To include the headers of a given library, one can use the convenient ``cisstXyz.h`` header (e.g. ``#include <cisstCommon.h>``). Programmers must be aware that these library headers (automatically generated) include all the library headers and hence greatly increase the compilation time. Therefore, the libraries we distribute should always use targeted headers, e.g. if the only type needed is ``cmnPath``, one should have ``#include <cisstCommon/cmnPath.h>``, NOT ``#include <cisstCommon.h>``.
+-  To include the headers of a given library, one can use the convenient ``cisstXyz.h`` header (e.g. ``#include <cisstCommon.h>``). Programmers must be aware that these library headers (automatically generated) include all the library headers and hence greatly increase the compilation time. Therefore, the libraries we distribute should always use targeted headers, e.g. if the only type needed is ``cmnSearchPath``, one should have ``#include <cisstCommon/cmnSearchPath.h>``, NOT ``#include <cisstCommon.h>``.
 -  As a convention, if a library needs forward declarations, one should create a ``xyzForwardDeclarations.h`` file (e.g. ``mtsForwardDeclarations.h`` for ``cisstMultiTask``). Forward declarations might be needed for circular dependencies but they can also greatly reduce compilation time.
 
 Formatting
@@ -81,7 +82,8 @@ cisst guidelines
 -  The cisst libraries provide a logging mechanism. Please use it instead of custom ``#if debug  std::cerr << "Error message" << std::endl``. See the class ``cmnLogger`` and macros ``CMN_LOG_XXX`` and ``CMN_LOG_CLASS_XXX``, where the ``XXX`` indicates the log message type (e.g., ``INIT_WARNING``, ``RUN_ERROR``, ``RUN_VERBOSE``).
 -  Do not use ``throw``, use the utility ``cmnThrow`` instead. This allows to log and optionally disable exception. Furthermore, one can use this function as a breakpoint and ease the debugging with exceptions.
 -  Do not use ``assert``, use the utility ``CMN_ASSERT`` instead. As for ``cmnThrow``, this allows to customize the behaviors of assertions and provides a trace in the cisst log file.
--  Use the C++ standard dynamic arrays: ``std::vector`` and ``std::string`` when dynamic array allocation is needed. Limit the use of dynamically allocated arrays like ``char * myString = new char[theLength];`` or ``double * coordinates = new double[size];``. For vectors of numerical values, consider the cisstVector containers.
+-  cisst targets **C++17**. Prefer standard C++17 primitives (``std::thread``, ``std::mutex``, ``std::chrono``, ``std::filesystem::path``, ``std::optional``, ``std::unique_ptr`` / ``std::shared_ptr``) over legacy OS or custom wrappers.
+-  Use the C++ standard dynamic arrays: ``std::vector`` and ``std::string`` when dynamic array allocation is needed. Limit the use of dynamically allocated arrays like ``char * myString = new char[theLength];`` or ``double * coordinates = new double[size];``. For vectors, matrices, and spatial transformations, use **Eigen3** types (``Eigen::VectorXd``, ``Eigen::Vector3d``, ``Eigen::Matrix3d``, ``Eigen::Isometry3d``, etc.).
 
 General guidelines
 ------------------

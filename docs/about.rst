@@ -6,7 +6,7 @@ Overview
 
 The *cisst* package is a collection of libraries designed to ease the development of computer assisted intervention systems. The `Surgical Assistant Workstation (SAW) <https://github.com/jhu-saw>`__ is a platform that combines robotics, stereo vision, and intraoperative imaging (e.g., ultrasound) to enhance a surgeon's capabilities. The SAW package therefore consists of implemented components (e.g., interfaces to many of the devices used for computer-integrated surgery) as well as reusable applications.
 
-You may use cisst under either the `MIT License <https://github.com/jhu-cisst/cisst/blob/devel/LICENSE>`__ or the `CISST Software License Agreement <https://github.com/jhu-cisst/cisst/blob/devel/LICENSE-CISST>`__, at your option. Files with their own license notices are governed by those notices. The source code can be obtained from github.com, https://github.com/jhu-cisst and https://github.com/jhu-saw. Most users should check out the main branch.
+You may use cisst under either the `MIT License <https://github.com/jhu-cisst/cisst/blob/cisst2/LICENSE>`__ or the `CISST Software License Agreement <https://github.com/jhu-cisst/cisst/blob/cisst2/LICENSE-CISST>`__, at your option. Files with their own license notices are governed by those notices. The source code can be obtained from github.com, https://github.com/jhu-cisst and https://github.com/jhu-saw. Most users should check out the main branch (or the ``cisst2`` branch for the Eigen/Orocos-KDL/pybind11 modernization).
 
 Documentation
 -------------
@@ -14,6 +14,7 @@ Documentation
 -  :doc:`cisst libraries and SAW components </libraries/overview>`
 -  :doc:`Download </getting-started/download>`
 -  :doc:`Compile </getting-started/compiling>`
+-  :doc:`Migrating to cisst2 </getting-started/migration-cisst2>`
 -  `Reference manual <http://jhu-cisst.github.io/cisst-saw-doxygen/html>`__ (for cisst and main SAW components, Doxygen generated)
 -  Tutorial Video, Sept. 2021: `Part 1 <https://youtu.be/SSo2MPsfBlk>`__ (30 min), `Part 2 <https://youtu.be/XD0S4GzvfM8>`__ (45 min)
 

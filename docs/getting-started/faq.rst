@@ -94,21 +94,24 @@ Python
 
 To wrap the cisst libraries for Python, the following steps are needed:
 
-1. Install Python on your system (Python 3.X is supported).
-2. Install numpy, because the cisst mathematical types (e.g., fixed size and dynamic vectors and matrices) are mapped to numpy arrays.
-3. Install SWIG, which automatically wraps C++ code for Python (as well as other languages)
+1. Install Python 3 (including development headers).
+2. Install NumPy, because Eigen vectors, matrices, and transforms are mapped to NumPy arrays.
+3. Install ``pybind11`` (e.g. ``pybind11-dev`` on Ubuntu, ``brew install pybind11`` on macOS, or ``pip install pybind11``).
+4. Enable ``CISST_HAS_PYTHON=ON`` in CMake (this also enables ``CISST_BUILD_SHARED_LIBS=ON``).
 
 To use the Interactive Research Environment (IRE):
 
-1. Select the ``CISST_cisstInteractive`` CMake option
-2. Install wxPython or iPython
+1. Select the ``CISST_cisstInteractive`` CMake option (this automatically enables ``CISST_HAS_PYTHON``).
+2. Install wxPython, IPython, or Jupyter (``ipykernel``).
 
 XML
 ---
 
-To use XML within cisst, you must turn ON the ``CISST_cisstCommonXML`` option in CMake. There are two options for XML support: LibXML2 or Qt. CMake will attempt to find these packages on its own. If both are present, the default is to use libXML2. This can be changed in CMake by modifying the CISST_XML_LIB variable to be either LibXml2 or QtXML. Note, however, that to use the Qt XML, your code must have a ``QApplication`` (i.e., it is not enough to just link with the Qt libraries). Also, if you are getting linker errors in external projects, be sure that ``cisst::cisstCommonXML`` is added to your ``target_link_libraries``, i.e.:
+To use XML within cisst, you must turn ON the ``CISST_cisstCommonXML`` option in CMake. There are two options for XML support: LibXml2 or Qt5's QtXmlPatterns. CMake will attempt to find these packages on its own. If both are present, the default is to use LibXml2. This can be changed in CMake by modifying the ``CISST_XML_LIB`` variable to be either ``LibXml2`` or ``QtXML`` (note that ``QtXML`` is only available when building against Qt 5; Qt 6 builds require ``LibXml2``). Note also that to use QtXML, your code must have a ``QApplication`` (i.e., it is not enough to just link with the Qt libraries). Also, if you are getting linker errors in external projects, be sure that ``cisst::cisstCommonXML`` is added to your ``target_link_libraries``, i.e.:
 
-``target_link_libraries (yourProgram cisst::cisstCommon cisst::cisstCommonXML)``
+``target_link_libraries (yourProgram PRIVATE cisst::cisstCommon cisst::cisstCommonXML)``
+
+On Windows, the repository provides a ``vcpkg.json`` manifest that installs ``libxml2`` alongside ``jsoncpp``, ``cppunit``, ``eigen3``, and ``orocos-kdl``.
 
 .. _windows-1:
 
@@ -143,12 +146,13 @@ Windows
 -  Remember to recompile CISST afterwards.
 
 
-uDrawGraph
-----------
+Component Viewers (QtNodes and uDrawGraph)
+------------------------------------------
 
-The cisst libraries include a component viewer(mtsComponentViewer class in cisstMultiTask) that displays an interactive graphical visualization of the components in the system, whether a single process or distributed between different processes. This component viewer relies on the uDrawGraph package that can be obtained from http://www.informatik.uni-bremen.de/uDrawGraph/en/home.html
+The cisst libraries include two component viewers in ``cisstMultiTask``:
 
-After installing it, be sure to add the binary directory to your path.
+-  ``mtsComponentViewerQt`` (recommended, enabled via ``CISST_HAS_QTNODES=ON``): a Qt-based graphical component viewer built with QtNodes and Graphviz for automatic layout. When ``CISST_USE_EXTERNAL=ON``, CMake automatically fetches QtNodes via ``FetchContent`` if no installed package is found (Graphviz development libraries such as ``libgraphviz-dev`` must be installed).
+-  ``mtsComponentViewer`` (legacy): displays an interactive graphical visualization of components using the external uDrawGraph package (http://www.informatik.uni-bremen.de/uDrawGraph/en/home.html). After installing uDrawGraph, be sure to add its binary directory to your ``PATH``.
 
 .. _linux-1:
 
@@ -213,4 +217,4 @@ Galil Motion Controller
 CppUnit
 -------
 
-We now use CMake External Project to download and patch CppUnit. This is convenient on computers that don't already have CppUnit. For Linux and Mac OS, we still recommend to use the native package managers to install the development versions of CppUnit (using ``apt-get``, ``port``, ...). On other computers (Windows mostly), you can now use the cisst CMake configuration option ``CISST_USE_EXTERNAL``. When ``CISST_USE_EXTERNAL`` is turned on and you turn on the option to build the cisst unit tests (``CISST_BUILD_TESTS``), CppUnit sources will downloaded and compiled along cisst when you are building cisst. Please note that this requires a network connection for the first build.
+We use CMake ``FetchContent`` to automatically download and build CppUnit when it is not installed on the system. For Linux and macOS, we still recommend using the native package managers to install the development version of CppUnit (e.g., ``libcppunit-dev`` via ``apt``, or ``cppunit`` via Homebrew); on Windows, ``cppunit`` is included in ``vcpkg.json``. When ``CISST_USE_EXTERNAL=ON`` and ``CISST_BUILD_TESTS=ON``, CppUnit sources will be downloaded and compiled automatically along with cisst if no system CppUnit package is found. Please note that this requires a network connection for the first configure.

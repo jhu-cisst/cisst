@@ -2,14 +2,16 @@ cisstParameterTypes API
 =======================
 
 ``cisstParameterTypes`` (``prm``) provides standardized data types for
-robot state (joint positions, Cartesian poses, forces, etc.) used to enable
-"plug and play" component interoperability across cisst/SAW components.
+robot state (joint positions, Cartesian poses, velocities, forces, operating
+states, etc.) built on **Eigen3** types to enable "plug and play" component
+interoperability across cisst/SAW components.
 
 .. note::
-   Some parameter types (e.g. ``prmPositionJointGet``, ``prmPositionCartesianGet``)
-   are typedef specializations of ``mtsGenericObjectProxy`` and do not appear as
-   standalone classes in the Doxygen XML. See the
-   `cisstParameterTypes source headers <https://github.com/jhu-cisst/cisst/tree/main/cisstParameterTypes>`_
+   Many parameter types (e.g. ``prmPositionJointGet``, ``prmPositionCartesianGet``,
+   ``prmStateJoint``, ``prmStateCartesian``) are generated at build time from
+   ``.cdg`` files by ``cisstDataGenerator`` and do not appear as standalone
+   source headers in the Doxygen XML. See the
+   `cisstParameterTypes directory <https://github.com/jhu-cisst/cisst/tree/cisst2/cisstParameterTypes>`_
    for the full list.
 
 Key classes

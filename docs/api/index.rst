@@ -11,3 +11,4 @@ cisst libraries, extracted from source code comments using Doxygen.
    cisstOSAbstraction
    cisstMultiTask
    cisstParameterTypes
+   cisstRobot

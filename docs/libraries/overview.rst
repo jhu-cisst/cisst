@@ -1,21 +1,21 @@
 cisst Libraries overview
 ========================
 
-+----------------------+-----------------------------------------------------------------------------------------------------------------+----------+
-| Library              | Description                                                                                                     | Status   |
-+======================+=================================================================================================================+==========+
-| cisstCommon          | Common infrastructure such as logging, class and object registries, serialization and de-serialization, etc.    | Stable   |
-+----------------------+-----------------------------------------------------------------------------------------------------------------+----------+
-| cisstInteractive     | C++ classes and Python scripts for the Interactive Research Environment (IRE)                                   | Stable   |
-+----------------------+-----------------------------------------------------------------------------------------------------------------+----------+
-| cisstOSAbstraction   | Operating system services (e.g., threads, mutual exclusion, etc.) for Windows, Linux, Mac OS X, ...             | Stable   |
-+----------------------+-----------------------------------------------------------------------------------------------------------------+----------+
-| cisstMultiTask       | Component-based framework for defining tasks and devices, provided and required interfaces, and command objects | Stable   |
-+----------------------+-----------------------------------------------------------------------------------------------------------------+----------+
-| cisstParameterTypes  | Standard data types used by command objects in component-based framework                                        | Stable   |
-+----------------------+-----------------------------------------------------------------------------------------------------------------+----------+
-| cisstRobot           | Small utilities provided along side Orocos KDL                                                                  | Stable   |
-+----------------------+-----------------------------------------------------------------------------------------------------------------+----------+
++----------------------+------------------------------------------------------------------------------------------------------------------+----------+
+| Library              | Description                                                                                                      | Status   |
++======================+==================================================================================================================+==========+
+| cisstCommon          | Common infrastructure such as logging, class and object registries, serialization and de-serialization, etc.     | Stable   |
++----------------------+------------------------------------------------------------------------------------------------------------------+----------+
+| cisstInteractive     | C++ classes and Python scripts for the Interactive Research Environment (IRE)                                    | Stable   |
++----------------------+------------------------------------------------------------------------------------------------------------------+----------+
+| cisstOSAbstraction   | OS utilities (serial ports, sockets, pipes, dynamic loading, timers, thread signals/buddies) for Win/Linux/macOS | Stable   |
++----------------------+------------------------------------------------------------------------------------------------------------------+----------+
+| cisstMultiTask       | Component-based framework for defining tasks and devices, provided and required interfaces, and command objects  | Stable   |
++----------------------+------------------------------------------------------------------------------------------------------------------+----------+
+| cisstParameterTypes  | Standard data types (Eigen-based) used by command objects in the component-based framework                       | Stable   |
++----------------------+------------------------------------------------------------------------------------------------------------------+----------+
+| cisstRobot           | Lightweight robotics utilities provided alongside Eigen3 and Orocos KDL                                          | Stable   |
++----------------------+------------------------------------------------------------------------------------------------------------------+----------+
 
 Most libraries also come with examples and test programs.
 
@@ -135,32 +135,36 @@ Following are descriptions of some of the *cisst* libraries:
 cisstCommon
 -----------
 
-(:doc:`FAQ </libraries/cisstCommon/faq>`) Common infrastructure for the rest of the package such as logging, error and exception handling, class and object registries, serialization and de-serialization, ...
-
-cisstVector
------------
-
-(:doc:`Tutorial </libraries/cisstVector/tutorial>`, :doc:`Concepts </libraries/cisstVector/concepts>`) cisstVector is a library for basic linear algebra and spatial transformations in two dimensions (2D) and three dimensions (3D). It contains classes for vectors and matrices, whose sizes can be pre-specified (fixed size) or dynamic. All containers can be defined as memory allocating or overlaid. The former provide user control over matrix storage order (row-major or column-major). The latter facilitate wrapping any memory block with a vector or matrix interface, as well as defining slices of existing containers, such as row- and column-vectors in a matrix, or submatrices in a large matrix. The library provides a large collection of algebraic operations (e.g., sums, products, etc.) with uniform interfaces across all container types and efficient implementations, such as template metaprogramming. The structure of the library enables rapid extensions (scalability) across container-element types and container sizes through templated classes, and a simple addition of new methods. The spatial transformations, with generic interfaces, includes a diverse collection of rotation representations, with a uniform syntax for converting from one to another. Besides the broad internal API, the cisstVector library can easily and efficiently interface external software packages, such as LAPACK, VNL and OpenGL, and provides the underlying data types used in the cisstNumerical library. The interfaces can also be exported to a Python environment through Swig wrapping -- typemaps are used to convert between cisstVector vector/matrix types and standard Python ``numpy`` arrays.
-
-cisstNumerical
---------------
-
-(:doc:`Tutorial </libraries/cisstNumerical/tutorial>`) cisstNumerical is a library of numerical routines. The majority of cisstNumerical features rely on well established and tested routines, written in Fortran (such as Singular Value Decomposition, LU decomposition, LU based matrix inverse, Hanson and Haskell least squares with or without constraints...). cisstNumerical adds a user-friendly C++ interface based on the cisstVector fixed size and dynamic vectors and matrices. While this interface greatly eases the task of a novice user, it retains the flexibility required for advanced users by allowing them to overlay their input over pre-allocated memory. Furthermore, the cisstNumerical wrappers ensure that the format of the input is correct (size, storage order and compactness), and, whenever possible, enable the use of any storage order (either Fortran-like column major or C-like row major). Finally, since cisstNumerical uses LAPACK3E, it is thread safe as opposed to most libraries based on LAPACK or CLAPACK. Besides the Fortran wrappers, cisstNumerical contains some optimized functions for specific cases (such as Gauss-Jordan inverse of small fixed size matrices) and some basic algebraic utilities (test orthonormality).
+(:doc:`FAQ </libraries/cisstCommon/faq>`, :doc:`Data Generator </libraries/cisstCommon/data-generator>`) Common infrastructure for the rest of the package such as logging, error and exception handling, class and object registries, search paths (``cmnSearchPath``), serialization and de-serialization (including ``cmnData`` / ``cmnDataJSON`` specializations for STL containers and Eigen types), and ``cisstDataGenerator``.
 
 cisstInteractive
 ----------------
 
-C++ classes and Python scripts for the cisst Interactive Research Environment (IRE).
+C++ classes and Python scripts for the cisst Interactive Research Environment (IRE), using the ``pybind11`` Python bindings (supporting wxPython, IPython, and embedded Jupyter kernels).
 
 cisstOSAbstraction
 ------------------
 
-Wrappers for Operating System services such as threads, mutual exclusion, time, dynamic loading, ...
+Cross-platform wrappers for operating system utilities not covered by standard C++17: sockets (``osaSocket``, ``osaSocketServer``), serial ports (``osaSerialPort``), pipes (``osaPipeExec``), dynamic library loading (``osaDynamicLoader``), high-resolution stopwatches and ``std::chrono`` time/sleep helpers (``osaStopwatch``, ``osaTime``, ``osaSleep``), threaded log files, and thread signals/buddies (``osaThreadSignal``, ``osaThreadBuddy``). Standard C++17 primitives (``std::thread``, ``std::mutex``, ``std::chrono``) are used directly for threading, mutual exclusion, and clocks.
 
 cisstMultiTask
 --------------
 
-(:doc:`Tutorial </libraries/cisstMultiTask/tutorial>`, :doc:`Concepts </libraries/cisstMultiTask/concepts>`) cisstMultiTask supports multi-threaded programming with efficient, lock-free, and thread-safe data exchange. The task class contains a (periodic) thread, state table, and mechanisms for interaction. The design utilizes component-based software engineering concepts, where all interaction occur via interfaces. Each interface contains multiple commands that implement the functionalities provided by that interface.
+(:doc:`Tutorial </libraries/cisstMultiTask/tutorial>`, :doc:`Concepts </libraries/cisstMultiTask/concepts>`, :doc:`Design </libraries/cisstMultiTask/design>`) cisstMultiTask supports multi-threaded programming with efficient, lock-free, and thread-safe data exchange. The task class contains a (periodic) thread, state table, and mechanisms for interaction. The design utilizes component-based software engineering concepts, where all interaction occurs via provided and required interfaces. Each provided interface contains commands and events that implement the functionalities provided by that interface.
+
+cisstParameterTypes
+-------------------
+
+Standardized robotics data types (joint and Cartesian positions, velocities, forces/wrenches, operating states, camera/image frames, etc.) built on **Eigen3** types for linear algebra and 3D transforms, together with **EigenQt**-based Qt widgets in ``cisstParameterTypesQt``.
+
+cisstRobot
+----------
+
+(:doc:`Overview </libraries/cisstRobot/index>`) Lightweight robotics utilities provided alongside **Orocos KDL** and **Eigen3**, including Eigen <-> KDL conversion and chain-loading helpers (``kdl_utilities.h``), standard and modified DH link kinematics and dynamics models (``robStandardDH``, ``robModifiedDH``, ``robLinkDynamics``), QR-based Jacobian utilities (``robJacobian``), and Reflexxes Type II trajectory generation (``robReflexxes``).
+
+.. note::
+
+   In ``cisst2``, ``cisstVector``, ``cisstVectorQt``, ``cisstNumerical``, ``cisstStereoVision``, ``cisstMesh``, and ``cisst3DUserInterface`` have been removed. Linear algebra, transforms, and numerical routines are now provided by **Eigen3**, Qt vector/plot widgets by **EigenQt**, and kinematics/dynamics solvers by **Orocos KDL**. See :doc:`Migrating to cisst2 </getting-started/migration-cisst2>` for details.
 
 SAW components description
 ==========================

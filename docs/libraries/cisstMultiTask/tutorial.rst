@@ -15,7 +15,7 @@ Periodic task
 
 For this component, we're using a the base class ``mtsTaskPeriodic``, i.e. the ``Run`` method will be called periodically to perform all user defined computations and the library will attempt to maintain a constant frequency between calls to the ``Run`` method. The amount of jitter depends on the services provided by the Operating System (the *cisstOSAbstraction* library provides an abstraction layer to the different OS features).
 
-One of the parameters provided to the constructor is the desired periodicity provided as a ``double`` representing the time in seconds. To make sure the code is readable, *cisst* has a set of constants used to indicate the units used, e.g. ``5.0 * cmm_ms`` indicates 5 milliseconds.
+One of the parameters provided to the constructor is the desired periodicity provided as a ``double`` representing the time in seconds. To make sure the code is readable, *cisst* has a set of constants used to indicate the units used, e.g. ``5.0 * cmn_ms`` indicates 5 milliseconds.
 
 It is possible to use different types of components: continuous, event based, triggered by an external event, ... See all component and task types in :doc:`cisstMultiTask concepts </libraries/cisstMultiTask/concepts>`.
 
@@ -182,7 +182,7 @@ In the header file:
    :start-after: // [doc-event-handlers-start]
    :end-before: // [doc-event-handlers-end]
 
-Event handlers must be added to an existing provided interface when the component is being constructed or configured:
+Event handlers must be added to an existing required interface when the component is being constructed or configured:
 
 .. literalinclude:: ../../../cisstMultiTask/examples/tutorial/user.cpp
    :language: c++

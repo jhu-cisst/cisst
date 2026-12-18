@@ -3,7 +3,7 @@
 Compiling cisst and SAW
 =======================
 
-The *cisst* libraries and *SAW* components use CMake for their build process, please check `www.cmake.org <http://www.cmake.org>`__. CMake is already available on most Linux distributions and can be installed using MacPort or Brew on Mac OS. A binary installer for Windows is available on CMake’s web site.
+The *cisst* libraries and *SAW* components require a **C++17** compiler and **CMake 3.16 or newer** for their build process; please check `www.cmake.org <http://www.cmake.org>`__. CMake is already available on most Linux distributions and can be installed using Homebrew or MacPorts on macOS. A binary installer for Windows is available on CMake's web site.
 
 If you clone the ``cisst-saw.git`` repository, the main CMakeLists.txt is at the root of the source tree, i.e. at the same level as directories ``cisst`` and ``saw``.
 
@@ -14,22 +14,25 @@ To clone ``cisst`` and most of the ``saw`` components, use: ``sh git clone https
 External packages
 -----------------
 
--  **EigenQt**: Qt builds use `jhu-cisst/eigen-qt <https://github.com/jhu-cisst/eigen-qt>`__.
-   Set ``CISST_USE_EXTERNAL=ON`` to download and build it with CMake ExternalProject
-   when no installed package is found. The bundled build uses cisst's Qt major
-   version and shared/static setting, and is installed alongside cisst. Select an
-   existing package with ``EigenQt_DIR`` or ``CMAKE_PREFIX_PATH``. Advanced options
-   ``CISST_EIGENQT_GIT_REPOSITORY`` and ``CISST_EIGENQT_GIT_TAG`` select the source;
-   the default revision is pinned. Colcon enables external dependencies
-   automatically and does not require a separate EigenQt checkout.
+-  **Eigen3** (required): replaces the removed ``cisstVector`` and ``cisstNumerical`` libraries for linear algebra and 3D transforms. CMake first looks for an installed ``Eigen3`` package; if not found, Eigen 3.4.0 is downloaded automatically via CMake ``FetchContent``.
 
--  **Qt** (recommended): some Qt widgets are provided with the cisst libraries as well as most examples with a GUI. If you don’t already have Qt installed and don’t intend to write a Qt application, you can leave ``CISST_HAS_QT`` as ``OFF``. On Linux, you should use your package manager to install Qt. On Windows and Mac OS, you should download the latest Qt version from their web site (see also :doc:`install FAQ </getting-started/faq>`)). We support both Qt 5 and 6.
+-  **Orocos KDL** (required): required for kinematics and dynamics (``orocos_kdl``). On Ubuntu install ``liborocos-kdl-dev`` (or use the ROS 2 desktop packages), on macOS install ``orocos-kdl`` via Homebrew, and on Windows it is listed in ``vcpkg.json``.
 
--  **Python and numpy**: most features from cisst and SAW can be used from a Python interpreter. If you plan to use Python, you will need SWIG (Python wrapper generator) along with the Python development libraries and numpy. You can change the variable ``CISST_HAS_SWIG_PYTHON`` to set your preference. On Linux, you should use your package manager to install Python, SWIG and numpy. On Mac OS, Python is already installed but you will need SWIG. MacPort provides a package but you should check the different “variants” to avoid re-installing all possible interpreters (include Python). You can alternatively download SWIG’s source and compile it. For Windows, SWIG provides a very convenient binary distribution on their web page (see also :doc:`install FAQ </getting-started/faq>`).
+-  **Qt** (recommended): some Qt widgets are provided with the cisst libraries as well as most examples with a GUI. If you don’t already have Qt installed and don’t intend to write a Qt application, you can leave ``CISST_HAS_QT`` as ``OFF``. On Linux, you should use your package manager to install Qt. On Windows and macOS, you can install Qt from their web site or via Homebrew (see also :doc:`install FAQ </getting-started/faq>`). Both Qt 5 and Qt 6 are supported; leaving ``CISST_QT_VERSION`` empty or ``AUTO`` prefers Qt 6 and falls back to Qt 5, or set ``CISST_QT_VERSION`` to ``6`` or ``5``.
 
--  **XML**: cisst provides an XML wrapper which can rely on either QtXML or LibXml2. LibXml2 is preferred since it supports reads and writes and doesn’t require a QApplication. You can use the variable ``CISST_XML_LIB`` to determine which underlying library to use (QtXML or LibXml2). On Linux, you should use your package manager to install either one. On MacOS, MacPort provides both packages. On Windows, QtXML comes with the Qt binary distribution, LibXml2 is a bit harder to find and compile as it has many external dependencies (see also :doc:`install FAQ </getting-started/faq>`).
+-  **EigenQt** (required when ``CISST_HAS_QT=ON``): Qt builds use `jhu-cisst/eigen-qt <https://github.com/jhu-cisst/eigen-qt>`__, which replaces the removed ``cisstVectorQt`` library.
+   CMake first looks for an installed ``EigenQt`` package (select one with ``EigenQt_DIR`` or ``CMAKE_PREFIX_PATH``).
+   Set ``CISST_USE_EXTERNAL=ON`` to download and build it with CMake ``FetchContent`` when no installed package is found. The source build uses cisst's Qt major version and shared/static setting, and is installed alongside cisst. Advanced options ``CISST_EIGENQT_GIT_REPOSITORY`` and ``CISST_EIGENQT_GIT_TAG`` select the source (the default revision is pinned); for a local checkout, set ``FETCHCONTENT_SOURCE_DIR_EIGENQT`` to its absolute path. Colcon enables external dependencies automatically and does not require a separate EigenQt checkout.
 
--  **CppUnit**: we use CppUnit for our unit tests. If you want to run these tests, you will have to set ``CISST_BUILD_TESTS`` to ``ON``. On Linux you should use your package manager to install CppUnit. On Mac OS, MacPort provides a package. On Windows, you will need to download the source files and compile (http://sourceforge.net/apps/mediawiki/cppunit). Compiling CppUnit on Windows is fairly easy as this library doesn’t have any external dependency and comes with a Visual Studio “solution”. See also the :ref:`cisst install FAQ <getting-started-faq-cppunit>` and how to :doc:`run the tests </development/testing/unit-tests>`.
+-  **QtNodes and Graphviz** (optional, for the Qt component viewer): enabled with ``CISST_HAS_QTNODES=ON`` (default ``ON`` when Qt and Graphviz development libraries are found; e.g. ``libgraphviz-dev`` on Ubuntu or ``graphviz`` on Homebrew). CMake first looks for an installed ``QtNodes`` package; with ``CISST_USE_EXTERNAL=ON``, a missing package is downloaded and added to the build with CMake ``FetchContent`` using the same Qt major version and shared/static setting as cisst. ``CISST_QTNODES_GIT_REPOSITORY`` and ``CISST_QTNODES_GIT_TAG`` select the repository and pinned revision, or set ``FETCHCONTENT_SOURCE_DIR_QTNODES`` for a local checkout.
+
+-  **Python, NumPy, and pybind11** (optional): most features from cisst and SAW can be used from a Python 3 interpreter. Python bindings are built with **pybind11** (replacing SWIG) and require Python 3 development libraries, NumPy, and ``pybind11``. Enable them by setting ``CISST_HAS_PYTHON=ON`` (which automatically enables ``CISST_BUILD_SHARED_LIBS=ON``). On Ubuntu install ``pybind11-dev python3-dev python3-numpy``; on macOS install ``pybind11`` via Homebrew and ``numpy`` via ``pip``; on Windows install ``numpy`` and ``pybind11`` via ``pip`` (see :doc:`Python documentation </development/python>` and :doc:`install FAQ </getting-started/faq>`).
+
+-  **XML** (optional): cisst provides an XML wrapper (``cisstCommonXML``) which can rely on either LibXml2 or Qt5's QtXmlPatterns. LibXml2 is preferred since it supports reads and writes, works with both Qt 5 and Qt 6 (as well as non-Qt builds), and doesn't require a ``QApplication``. QtXML is only available when building with Qt 5. Use ``CISST_XML_LIB`` to select ``LibXml2`` or ``QtXML``. On Linux install ``libxml2-dev``, on macOS LibXml2 is available via the system or Homebrew, and on Windows ``libxml2`` is included in ``vcpkg.json`` (see also :doc:`install FAQ </getting-started/faq>`).
+
+-  **JsonCpp** (enabled by default via ``CISST_HAS_JSON=ON``): used for JSON serialization and configuration files. CMake uses the system ``jsoncpp`` package via ``pkg-config`` when available (e.g. ``libjsoncpp-dev`` on Ubuntu, ``jsoncpp`` on Homebrew, or ``vcpkg.json`` on Windows), and otherwise downloads and builds it automatically.
+
+-  **CppUnit** (optional, for C++ unit tests): we use CppUnit for our unit tests. To build them, set ``CISST_BUILD_TESTS=ON``. On Linux install ``libcppunit-dev``, on macOS install ``cppunit`` via Homebrew, and on Windows ``cppunit`` is listed in ``vcpkg.json``. If CppUnit is not installed, setting ``CISST_USE_EXTERNAL=ON`` downloads and builds CppUnit automatically via CMake ``FetchContent``. See also the :ref:`cisst install FAQ <getting-started-faq-cppunit>` and how to :doc:`run the tests </development/testing/unit-tests>`.
 
 .. _cisst-cmake-options:
 
@@ -83,7 +86,7 @@ You will also need standard Ubuntu and development packages:
 
 .. code:: bash
 
-   sudo apt install libxml2-dev libraw1394-dev libncurses5-dev qtcreator swig sox espeak cmake-curses-gui cmake-qt-gui git subversion gfortran libcppunit-dev libbluetooth-dev libhidapi-dev python3-pyudev
+   sudo apt install libxml2-dev libjsoncpp-dev libeigen3-dev liborocos-kdl-dev libgraphviz-dev pybind11-dev python3-dev python3-numpy libraw1394-dev libncurses5-dev qtcreator sox espeak cmake-curses-gui cmake-qt-gui git subversion libcppunit-dev libbluetooth-dev libhidapi-dev python3-pyudev
 
 Initializing your ROS 2 workspace
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -181,15 +184,16 @@ recommended current workflow.  The examples below provide additional detail
 for projects using cisst libraries.
 
 When building against the cisst libraries, specify the libraries your project
-needs as components (for example, ``cisstCommon``, or ``cisstMultiTash``).
+needs as components (for example, ``cisstCommon`` or ``cisstMultiTask``).
 CMake loads the generated ``cisst-config.cmake``
 configuration file using ``find_package``.  Require cisst 1.5 or newer and use
 the imported ``cisst::`` targets to link your code.
 
-``find_package (cisst 1.5 REQUIRED COMPONENTS cisstCommon cisstVector)``
+``find_package (cisst 1.5 REQUIRED COMPONENTS cisstCommon cisstMultiTask)``
 checks that these components were compiled.  Linking against a ``cisst::``
-target automatically propagates its include directories and nested/external
-library dependencies.
+target automatically propagates its include directories, C++17 compile feature,
+and nested/external library dependencies (such as Eigen3, Orocos KDL, Qt,
+EigenQt, and QtNodes).
 
 .. _cmakeliststxt-examples:
 
@@ -204,14 +208,14 @@ Simple example
    cmake_minimum_required (VERSION 3.16)
    project (myApplication)
 
-   find_package (cisst 1.5 REQUIRED COMPONENTS cisstCommon cisstVector)
+   find_package (cisst 1.5 REQUIRED COMPONENTS cisstCommon cisstMultiTask)
 
    add_library (myLibrary libFile.cpp libFile.h)
    add_executable (myExecutable main.cpp)
    target_link_libraries (myExecutable PRIVATE
      myLibrary
      cisst::cisstCommon
-     cisst::cisstVector)
+     cisst::cisstMultiTask)
 
 Using ``REQUIRED/COMPONENTS``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -221,7 +225,7 @@ In this example we demonstrate how to be a bit more specific and specify which l
 .. code:: cmake
 
    # make a list of libraries and settings we will need
-   set (REQUIRED_CISST_LIBRARIES cisstCommon cisstVector)
+   set (REQUIRED_CISST_LIBRARIES cisstCommon cisstMultiTask)
 
    find_package (cisst 1.5 REQUIRED COMPONENTS ${REQUIRED_CISST_LIBRARIES})
 
@@ -236,8 +240,8 @@ More examples
 
 Please note that all *cisst* examples come with their own ``CMakeLists.txt`` and can be copied to be compiled outside the *cisst* source tree. See more complex examples:
 
--  An example with Qt: `cisstCommon logger Qt example <https://github.com/jhu-cisst/cisst/blob/main/cisstCommon/examples/LoggerQt/CMakeLists.txt>`__
--  An example with SWIG and Python: `cisstInteractive pythonEmbedded example <https://github.com/jhu-cisst/cisst/blob/main/cisstInteractive/examples/pythonEmbedded/CMakeLists.txt>`__ - please note the use of ``cisstPython`` and ``cisst_add_swig_module``
+-  An example with Qt: `cisstCommon logger Qt example <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstCommon/examples/LoggerQt/CMakeLists.txt>`__
+-  An example with pybind11 and Python: `cisstInteractive pythonEmbedded example <https://github.com/jhu-cisst/cisst/blob/cisst2/cisstInteractive/examples/pythonEmbedded/CMakeLists.txt>`__ - please note the use of ``CISST_HAS_PYTHON`` and ``cisst_add_pybind11_module``
 
 .. _compiling-against-the-saw-components:
 
@@ -269,7 +273,7 @@ Environment variables
 
 The following environment variables might be needed to run your *cisst* applications properly:
 
--  ``CISST_ROOT``: this environment variable is required for most *cisst* based application to run properly. It is used in combination with ``cmnPath`` to locate resource files at runtime (e.g. images, configuration files, loadable modules, ...). If you are running your programs against the build tree, this variable should contain the path ``<your_build_tree>/cisst``. If you are running your programs against an installed version of ``cisst``, ``CISST_ROOT`` should be the installation root (e.g. ``/usr/local``, ``c:/program files/cisst-1.0``, ...).
+-  ``CISST_ROOT``: this environment variable is required for most *cisst* based application to run properly. It is used in combination with ``cmnSearchPath`` to locate resource files at runtime (e.g. images, configuration files, loadable modules, ...). If you are running your programs against the build tree, this variable should contain the path ``<your_build_tree>/cisst``. If you are running your programs against an installed version of ``cisst``, ``CISST_ROOT`` should be the installation root (e.g. ``/usr/local``, ``c:/program files/cisst``, ...).
 -  Path to executables: this variable is optional but convenient to start any *cisst* or *SAW* program.
 -  If you are using a *cisst* build tree, it should contain ``<your_build_tree>/cisst/bin``. On Windows, you need to append the configuration name, i.e. ``Debug``, ``Release``, ``RelWithDebInfo`` or ``RelMinSize`` based on the configuration you have compiled and intend to use.
 -  If you are using an installed version of *cisst*, the standard path should work for most Unix systems. For Windows, the path should contains ``<your_install_root>/bin``.
@@ -277,7 +281,7 @@ The following environment variables might be needed to run your *cisst* applicat
 -  Windows uses ``PATH``
 -  Unix in general uses ``LD_LIBRARY_PATH``
 -  Mac OS uses ``DYLD_LIBRARY_PATH``
--  Python path: ``PYTHONPATH``, path to find generated ``.py`` and ``.pyd`` or ``.so`` generated by SWIG.
+-  Python path: ``PYTHONPATH``, path to find the Python extension modules (``.so`` / ``.pyd``) and wrapper ``.py`` files built with pybind11.
 
 .. _available-tools:
 
@@ -299,7 +303,7 @@ Windows
 
 On Windows, we offer two different approaches:
 
--  Using batch scripts, namely ``cisstvars.bat`` and optionally ``visual-studio-<config>.bat``. The first script (``cisstvars.bat``) requires a parameter to indicate which build the user wants to use, i.e. ``Debug``, ``Release``, ... For example, if one plans to use the debug version, use ``cisstvars.bat Debug``. During the configuration, we also generated four scripts if the CMake generator is Visual Studio, ``visual-studio-<config>.bat``. These scripts will do the following:
+-  Using generated shell scripts: ``cisstvars.bat`` (for Command Prompt), ``cisstvars.ps1`` (for PowerShell, invoked as ``. .\cisstvars.ps1 Release``), and optionally ``visual-studio-<config>.bat``. The ``cisstvars`` scripts take a parameter indicating which build configuration to use, i.e. ``Debug``, ``Release``, ... For example, ``cisstvars.bat Debug`` or ``. .\cisstvars.ps1 Release``. During configuration, we also generate four scripts if the CMake generator is Visual Studio, ``visual-studio-<config>.bat``. These scripts will do the following:
 -  Set the environment variables for Visual Studio
 -  Set the environment variables for *cisst* for a given configuration.
 -  Start Visual Studio in this shell. Once Visual Studio is started, it is **important** to set the configuration to match the script name, i.e. if the script used was ``visual-studio-Release.bat``, use the build configuration ``Release``.

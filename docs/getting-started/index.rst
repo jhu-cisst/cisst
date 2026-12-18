@@ -6,4 +6,5 @@ Getting Started
 
    download
    compiling
+   migration-cisst2
    faq
