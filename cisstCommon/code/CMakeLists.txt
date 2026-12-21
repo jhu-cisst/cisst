@@ -18,6 +18,7 @@ set (SOURCE_FILES
      cmnClassServices.cpp
      cmnCommandLineOptions.cpp
      cmnDataFunctions.cpp
+     cmnDataFunctionsJSON.cpp
      cmnDataFunctionsString.cpp
      cmnDataFormat.cpp
      cmnDeSerializer.cpp
@@ -50,6 +51,8 @@ set (HEADER_FILES
      cmnCommandLineOptions.h
      cmnConstants.h
      cmnDataFunctions.h
+     cmnDataFunctionsJSON.h
+     cmnDataFunctionsEigenJSON.h
      cmnDataFunctionsEnumMacros.h
      cmnDataFunctionsMacros.h
      cmnDataFunctionsString.h
@@ -91,16 +94,6 @@ set (HEADER_FILES
      cmnUnits.h
      )
 
-if (CISST_HAS_JSON)
-  set (SOURCE_FILES
-       ${SOURCE_FILES}
-       cmnDataFunctionsJSON.cpp)
-  set (HEADER_FILES
-       ${HEADER_FILES}
-       cmnDataFunctionsJSON.h
-       cmnDataFunctionsEigenJSON.h)
-endif (CISST_HAS_JSON)
-
 cisst_add_library (
   LIBRARY cisstCommon
   FOLDER cisstCommon
@@ -116,22 +109,7 @@ install (
   FILES ${cisstCommon_CISST_DG_HDRS_FULLPATH}
   DESTINATION "include/cisstCommon")
 
-if (CISST_HAS_JSON)
-  target_include_directories (cisstCommon PUBLIC "$<BUILD_INTERFACE:${JSON_INCLUDE_DIR}>")
-  if (TARGET cisstJsonCpp)
-    target_link_libraries (cisstCommon PUBLIC cisstJsonCpp)
-  else ()
-    if (JSON_LIBRARY_DIRS)
-      target_link_directories (cisstCommon PUBLIC "$<BUILD_INTERFACE:${JSON_LIBRARY_DIRS}>")
-    endif ()
-    target_link_libraries (cisstCommon PUBLIC ${JSON_LIBRARIES})
-  endif ()
-  if (NOT JSON_USE_SYSTEM_VERSION)
-    add_dependencies (cisstCommon cisstJSONExternal)
-  endif ()
-endif ()
-
-target_link_libraries(cisstCommon PUBLIC Eigen3::Eigen)
+target_link_libraries (cisstCommon PUBLIC Eigen3::Eigen JsonCpp::JsonCpp)
 
 if (CISST_HAS_LINUX_XENOMAI)
   target_include_directories (cisstCommon PUBLIC ${CISST_XENOMAI_INCLUDE_DIRECTORIES})

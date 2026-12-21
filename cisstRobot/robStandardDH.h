@@ -54,9 +54,7 @@ public:
     // Link frame with respect to previous link when joint position is zero
     Eigen::Isometry3d LinkFrame() const override;
 
-#if CISST_HAS_JSON
     static std::optional<robStandardDH> Read(const Json::Value& config);
-#endif
 };
 
 #endif

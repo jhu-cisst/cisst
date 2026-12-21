@@ -92,7 +92,6 @@ bool prmInputDataConverter::AddProvidedButton(const std::string & interfaceName,
     return false;
 }
 
-#if CISST_HAS_JSON
 bool prmInputDataConverter::ConfigureJSON(const Json::Value & jsonConfig)
 {
     for (unsigned int index = 0; index < jsonConfig.size(); ++index) {
@@ -141,5 +140,3 @@ bool prmInputDataConverter::Update(const prmInputData & inputData)
     }
     return true;
 }
-
-#endif // CISST_HAS_JSON

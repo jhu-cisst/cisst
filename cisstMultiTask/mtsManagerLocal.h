@@ -143,7 +143,6 @@ public:
     mtsComponent * CreateComponentDynamically(const std::string & className,
                                               const mtsGenericObject & constructorArg);
 
-#if CISST_HAS_JSON
     /*! Configure using a JSON file.  This method will automatically
       generate a search path using the current working directory and
       the directory containing the configuration file (filename).  The
@@ -183,7 +182,6 @@ public:
     mtsComponent * CreateComponentDynamicallyJSON(const std::string & sharedLibrary,
                                                   const std::string & className,
                                                   const std::string & constructorArgSerialized);
-#endif
 
     /*! \brief Add a component to the component manager.
         \param component Component instance to be added */

@@ -19,9 +19,7 @@
 #include <cisstCommon/cmnSerializer.h>
 #include <cisstCommon/cmnDeSerializer.h>
 
-#if CISST_HAS_JSON
 #include <cisstCommon/cmnDataFunctionsJSON.h>
-#endif // CISST_HAS_JSON
 
 // Always include last!
 #include <cisstMultiTask/mtsExport.h>
@@ -158,9 +156,7 @@ template <> double CISST_EXPORT cmnData<mtsGenericObject, void>::Scalar(const mt
 
 template <> std::string CISST_EXPORT cmnData<mtsGenericObject>::ScalarDescription(const mtsGenericObject & data, const size_t index, const std::string & userDescription) CISST_THROW(std::out_of_range);
 
-#if CISST_HAS_JSON
 template <> void CISST_EXPORT cmnDataJSON<mtsGenericObject, void>::SerializeText(const mtsGenericObject & data, Json::Value & jsonValue);
 template <> void CISST_EXPORT cmnDataJSON<mtsGenericObject, void>::DeSerializeText(mtsGenericObject & data, const Json::Value & jsonValue) CISST_THROW(std::runtime_error);
-#endif // CISST_HAS_JSON
 
 #endif // _mtsGenericObject_h

@@ -1,8 +1,5 @@
 # Initial CMake cache values for the full Windows CI build.
 
-# Use external projects for dependencies not provided by the Windows runner.
-set (CISST_USE_EXTERNAL ON CACHE BOOL "")
-
 # Compile for shared libraries
 set (CISST_BUILD_SHARED_LIBS ON CACHE BOOL "")
 
@@ -11,9 +8,6 @@ set (CISST_cisstRobot ON CACHE BOOL "")
 
 # XML parsing
 set (CISST_cisstCommonXML OFF CACHE BOOL "")
-
-# JSON
-set (CISST_HAS_JSON ON CACHE BOOL "")
 
 # Unit tests
 set (CISST_BUILD_TESTS ON CACHE BOOL "")

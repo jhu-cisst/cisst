@@ -73,7 +73,6 @@ mtsComponent::~mtsComponent()
 }
 
 
-#if CISST_HAS_JSON
 void mtsComponent::ConfigureJSON(const Json::Value & configuration)
 {
     const Json::Value jsonLog = configuration["log"];
@@ -115,7 +114,6 @@ void mtsComponent::ConfigureJSON(const Json::Value & configuration)
         }
     }
 }
-#endif
 
 
 const std::string & mtsComponent::GetName(void) const

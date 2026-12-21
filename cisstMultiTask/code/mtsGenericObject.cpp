@@ -263,7 +263,6 @@ std::string cmnData<mtsGenericObject>::ScalarDescription(const mtsGenericObject 
     return std::string(userDescription) + "Valid";
 }
 
-#if CISST_HAS_JSON
 template <>
 void cmnDataJSON<mtsGenericObject, void>::SerializeText(const mtsGenericObject & data, Json::Value & jsonValue) {
     cmnDataJSON<double>::SerializeText(data.Timestamp(), jsonValue["Timestamp"]);
@@ -287,5 +286,3 @@ void cmnDataJSON<mtsGenericObject, void>::DeSerializeText(mtsGenericObject & dat
         cmnDataJSON<bool>::DeSerializeText(data.Valid(), field);
     }
 }
-
-#endif // CISST_HAS_JSON

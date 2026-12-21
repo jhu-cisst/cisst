@@ -12,9 +12,7 @@
 
 #include <cisstCommon/cmnSearchPath.h>
 
-#if CISST_HAS_JSON
-  #include <json/json.h>
-#endif
+#include <json/json.h>
 
 class mtsCollectorBaseData
 {
@@ -89,7 +87,7 @@ void mtsCollectorFactory::Configure(const std::string & configuration)
         CMN_LOG_CLASS_INIT_ERROR << "Configure: can't find file \"" << configuration << "\"" << std::endl;
         return;
     }
-#if CISST_HAS_JSON
+
     std::ifstream jsonStream;
     jsonStream.open(config_file);
 
@@ -171,10 +169,6 @@ void mtsCollectorFactory::Configure(const std::string & configuration)
         }
 
     }
-#else
-    CMN_LOG_CLASS_INIT_WARNING << "Configure: cisst has been compiled without JSON support.  Can't check if \""
-                               << configuration << "\" is a JSON configuration file." << std::endl;
-#endif
 }
 
 

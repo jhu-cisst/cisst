@@ -25,7 +25,6 @@ http://www.cisst.org/cisst/license.txt.
 
 #include <Eigen/Core>
 
-#if CISST_HAS_JSON
 template <typename Derived>
 class cmnDataJSON<Derived, typename std::enable_if_t<std::is_base_of_v<Eigen::PlainObjectBase<Derived>, Derived>>>
 {
@@ -168,7 +167,5 @@ public:
         r = Eigen::Rotation2D<Scalar_>(angle);
     }
 };
-
-#endif // CISST_HAS_JSON
 
 #endif // _cmnDataFunctionsEigenJSON_h

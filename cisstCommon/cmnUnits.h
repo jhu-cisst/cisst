@@ -33,9 +33,6 @@
 #ifndef _cmnUnits_h
 #define _cmnUnits_h
 
-// To determine if we are using SI (m) or millimeters by default
-#include <cisstConfig.h>
-
 // Always include last
 #include <cisstCommon/cmnExport.h>
 

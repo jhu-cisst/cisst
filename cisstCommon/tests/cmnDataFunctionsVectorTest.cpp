@@ -46,13 +46,11 @@ void cmnDataFunctionsVectorTest::TestStandardContainers(void)
         cmnDeSerializeRaw(raw, data);
         CPPUNIT_ASSERT(data == source);
 
-#if CISST_HAS_JSON
         Json::Value json;
         cmnDataJSON<std::vector<bool>>::SerializeText(source, json);
         data.clear();
         cmnDataJSON<std::vector<bool>>::DeSerializeText(data, json);
         CPPUNIT_ASSERT(data == source);
-#endif
     }
 
     typedef std::array<double, 3> ArrayType;

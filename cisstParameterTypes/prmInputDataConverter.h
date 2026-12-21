@@ -8,7 +8,6 @@
 #ifndef _prmInputDataConverter_h
 #define _prmInputDataConverter_h
 
-#include <cisstConfig.h> // for CISST_HAS_JSON
 #include <cisstMultiTask/mtsComponent.h>
 #include <cisstParameterTypes/prmInputData.h>
 
@@ -29,9 +28,7 @@ class CISST_EXPORT prmInputDataConverter
  public:
     prmInputDataConverter(mtsComponent & component);
 
-#if CISST_HAS_JSON
     bool ConfigureJSON(const Json::Value & jsonConfig);
-#endif // CISST_HAS_JSON
 
     bool AddProvidedButton(const std::string & interfaceName,
                            const int & indexInput);

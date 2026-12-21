@@ -13,9 +13,7 @@
 
 class CISST_EXPORT mtsCommandLineOptions: public cmnCommandLineOptions {
 public:
-    /*! Add manager ('m') and collector ('c') JSON options when
-        CISST_HAS_JSON is enabled.  Without JSON support, these options
-        are unavailable and Apply rejects nonempty configuration lists. */
+    /*! Add manager ('m') and collector ('c') JSON options. */
     mtsCommandLineOptions(const std::string & options = "mc");
     virtual ~mtsCommandLineOptions() {}
     virtual void Apply(void);

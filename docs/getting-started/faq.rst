@@ -151,7 +151,7 @@ Component Viewers (QtNodes and uDrawGraph)
 
 The cisst libraries include two component viewers in ``cisstMultiTask``:
 
--  ``mtsComponentViewerQt`` (recommended, enabled via ``CISST_HAS_QTNODES=ON``): a Qt-based graphical component viewer built with QtNodes and Graphviz for automatic layout. When ``CISST_USE_EXTERNAL=ON``, CMake automatically fetches QtNodes via ``FetchContent`` if no installed package is found (Graphviz development libraries such as ``libgraphviz-dev`` must be installed).
+-  ``mtsComponentViewerQt`` (recommended, enabled via ``CISST_HAS_QTNODES=ON``): a Qt-based graphical component viewer built with QtNodes and Graphviz for automatic layout. When ``CISST_FETCH_QTNODES=ON``, CMake automatically fetches QtNodes via ``FetchContent`` if no installed package is found (Graphviz development libraries such as ``libgraphviz-dev`` must be installed).
 -  ``mtsComponentViewer`` (legacy): displays an interactive graphical visualization of components using the external uDrawGraph package (http://www.informatik.uni-bremen.de/uDrawGraph/en/home.html). After installing uDrawGraph, be sure to add its binary directory to your ``PATH``.
 
 .. _linux-1:
@@ -217,4 +217,4 @@ Galil Motion Controller
 CppUnit
 -------
 
-We use CMake ``FetchContent`` to automatically download and build CppUnit when it is not installed on the system. For Linux and macOS, we still recommend using the native package managers to install the development version of CppUnit (e.g., ``libcppunit-dev`` via ``apt``, or ``cppunit`` via Homebrew); on Windows, ``cppunit`` is included in ``vcpkg.json``. When ``CISST_USE_EXTERNAL=ON`` and ``CISST_BUILD_TESTS=ON``, CppUnit sources will be downloaded and compiled automatically along with cisst if no system CppUnit package is found. Please note that this requires a network connection for the first configure.
+When ``CISST_BUILD_TESTS=ON``, install CppUnit before configuring cisst. Use ``sudo apt install libcppunit-dev`` on Ubuntu or ``brew install cppunit`` on macOS. On Windows, use the ``cppunit`` port included in ``vcpkg.json``. CMake checks for a CppUnit package configuration, then searches for the headers and libraries directly.

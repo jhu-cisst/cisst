@@ -64,7 +64,6 @@ Eigen::Isometry3d robModifiedDH::LinkFrame() const
     return T_alpha * T_a * T_theta * T_d;
 }
 
-#if CISST_HAS_JSON
 std::optional<robModifiedDH> robModifiedDH::Read(const Json::Value& config)
 {
     const double alpha = fixUpAngle(config.get("alpha", 0.0).asDouble());
@@ -97,4 +96,3 @@ std::optional<robModifiedDH> robModifiedDH::Read(const Json::Value& config)
 
     return robModifiedDH(alpha, a, theta, d, *joint_type, joint_offset, active);
 }
-#endif

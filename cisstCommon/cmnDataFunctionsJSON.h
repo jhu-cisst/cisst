@@ -14,16 +14,12 @@
 #include <limits>
 #include <vector>
 #include <type_traits>
-#include <cisstConfig.h> // for CISST_HAS_JSON
 #include <cisstCommon/cmnDataFunctions.h>
 #include <cisstCommon/cmnThrow.h>
+#include <json/json.h>
 
 // always include last
 #include <cisstCommon/cmnExport.h>
-
-#if CISST_HAS_JSON
-
-#include <json/json.h>
 
 /*
   Note: the extra default-void template parameter is not normally used but
@@ -206,7 +202,5 @@ template <typename _elementType>
 void cmnDataDeSerializeTextJSON(_elementType & data, const Json::Value & jsonValue) {
     cmnDataJSON<_elementType>::DeSerializeText(data, jsonValue);
 }
-
-#endif // CISST_HAS_JSON
 
 #endif // _cmnDataFunctionsJSON_h

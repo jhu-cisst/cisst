@@ -8,8 +8,6 @@
 #include <cisstCommon/cmnDataFunctionsJSON.h>
 #include <cisstCommon/cmnAssert.h>
 
-#if CISST_HAS_JSON
-
 template <>
 void cmnDataJSON<double, void>::SerializeText(const DataType & data, Json::Value & jsonValue) {
     jsonValue = data;
@@ -130,5 +128,3 @@ template <>
 void cmnDataJSON<Json::Value, void>::DeSerializeText(DataType & data, const Json::Value & jsonValue) CISST_THROW(std::runtime_error) {
     data = jsonValue;
 }
-
-#endif // CISST_HAS_JSON

@@ -203,7 +203,6 @@ class CISST_EXPORT mtsComponent: public cmnGenericObject
     /*! Default destructor. Does nothing. */
     virtual ~mtsComponent();
 
-#if CISST_HAS_JSON
     /*! Configure using JSON.  This method can be used to configure
       the logs for the component.  This method looks for:
 
@@ -227,7 +226,6 @@ class CISST_EXPORT mtsComponent: public cmnGenericObject
        All fields are optional.
     */
     virtual void ConfigureJSON(const Json::Value & configuration);
-#endif
 
     /*! Returns the name of the component. */
     const std::string & GetName(void) const;

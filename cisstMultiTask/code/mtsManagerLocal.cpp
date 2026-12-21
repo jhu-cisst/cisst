@@ -363,7 +363,6 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
 }
 
 
-#if CISST_HAS_JSON
 bool mtsManagerLocal::ConfigureJSON(const std::string & filename)
 {
     cmnSearchPath configPath(std::filesystem::current_path());
@@ -678,7 +677,6 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamicallyJSON(const std::string
     // looks like it worked!
     return component;
 }
-#endif
 
 bool mtsManagerLocal::AddComponent(mtsComponent * component)
 {

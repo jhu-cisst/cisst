@@ -114,6 +114,4 @@ CMN_IMPLEMENT_SERVICES(prmInverseKinematicsRequest);
 #include <cisstParameterTypes/prmInverseKinematicsResponse.h>
 CMN_IMPLEMENT_SERVICES(prmInverseKinematicsResponse);
 
-#if CISST_HAS_JSON
 CMN_IMPLEMENT_DATA_FUNCTIONS_JSON_FOR_ENUM(prmBlocking, int);
-#endif

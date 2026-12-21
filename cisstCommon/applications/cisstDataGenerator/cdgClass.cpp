@@ -272,10 +272,8 @@ void cdgClass::GenerateDataMethodsHeader(std::ostream & outputStream) const
                  << "    size_t ScalarNumber(void) const" << overrides << ";" << std::endl
                  << "    double Scalar(const size_t index) const CISST_THROW(std::out_of_range)" << overrides << ";" << std::endl
                  << "    std::string ScalarDescription(const size_t index, const std::string & userDescription = \"\") const CISST_THROW(std::out_of_range)" << overrides << ";" << std::endl
-                 << "#if CISST_HAS_JSON" << std::endl
                  << "    void SerializeTextJSON(Json::Value & jsonValue) const" << overrides << ";" << std::endl
                  << "    void DeSerializeTextJSON(const Json::Value & jsonValue) CISST_THROW(std::runtime_error)" << overrides << ";" << std::endl
-                 << "#endif // CISST_HAS_JSON" << std::endl
                  << std::endl;
 }
 
@@ -552,10 +550,8 @@ void cdgClass::GenerateDataFunctionsHeader(std::ostream & outputStream) const
                  << "    outputStream << cmnData<" << name << " >::HumanReadable(data);" << std::endl
                  << "    return outputStream;" << std::endl
                  << "}" << std::endl
-                 << "#if CISST_HAS_JSON" << std::endl
                  << "template <> void " << attribute << " cmnDataJSON<" << name << " , void>::SerializeText(const " << name << " & data, Json::Value & jsonValue);" << std::endl
-                 << "template <> void " << attribute << " cmnDataJSON<" << name << " , void>::DeSerializeText(" << name << " & data, const Json::Value & jsonValue) CISST_THROW(std::runtime_error);" << std::endl
-                 << "#endif // CISST_HAS_JSON" << std::endl;
+                 << "template <> void " << attribute << " cmnDataJSON<" << name << " , void>::DeSerializeText(" << name << " & data, const Json::Value & jsonValue) CISST_THROW(std::runtime_error);" << std::endl;
 }
 
 
@@ -850,8 +846,7 @@ void cdgClass::GenerateDataFunctionsCode(std::ostream & outputStream) const
 
 
 
-    outputStream << "#if CISST_HAS_JSON" << std::endl
-                 << "template <>" << std::endl
+    outputStream << "template <>" << std::endl
                  << "void cmnDataJSON<" << className << " , void>::SerializeText(const " << className << " & data, Json::Value & jsonValue) {" << std::endl
                  << "    data.SerializeTextJSON(jsonValue);" << std::endl
                  << "}" << std::endl
@@ -903,8 +898,7 @@ void cdgClass::GenerateDataFunctionsCode(std::ostream & outputStream) const
             outputStream << "    };" << std::endl;
         }
     }
-    outputStream << "}" << std::endl
-                 << "#endif // CISST_HAS_JSON" << std::endl;
+    outputStream << "}" << std::endl;
 
     for (index = 0; index < Enums.size(); ++index) {
         Enums[index]->GenerateDataFunctionsCode(outputStream);

@@ -28,7 +28,6 @@ robLinkDynamics::robLinkDynamics(
       center_of_mass(center_of_mass),
       moment_of_inertia(moment_of_inertia) {}
 
-#if CISST_HAS_JSON
 std::optional<robLinkDynamics> robLinkDynamics::Read(
     const Json::Value& link_config
 ) {
@@ -83,4 +82,3 @@ std::optional<robLinkDynamics> robLinkDynamics::Read(
 
     return robLinkDynamics(mass, center_os_mass, inertia);
 }
-#endif

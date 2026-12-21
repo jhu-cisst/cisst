@@ -22,9 +22,7 @@
 #include <string>
 #include <iostream>
 
-#if CISST_HAS_JSON
 #include <json/json.h>
-#endif // CISST_HAS_JSON
 
 // Always include last
 #include <cisstCommon/cmnExport.h>
@@ -142,11 +140,9 @@ public:
         return "index out of range";
     }
 
-#if CISST_HAS_JSON
     virtual void SerializeTextJSON(Json::Value & CMN_UNUSED(jsonValue)) const {};
     virtual void DeSerializeTextJSON(const Json::Value & CMN_UNUSED(jsonValue))
         CISST_THROW(std::runtime_error) {};
-#endif // CISST_HAS_JSON
 };
 
 

@@ -18,10 +18,8 @@ http://www.cisst.org/cisst/license.txt.
 
 #include <Eigen/Core>
 
-#if CISST_HAS_JSON
 #include <json/json.h>
 #include <optional>
-#endif
 
 #include <cisstRobot/robExport.h>
 
@@ -45,9 +43,7 @@ public:
     );
 
     //! Read the DH and body parameters
-#if CISST_HAS_JSON
     static std::optional<robLinkDynamics> Read(const Json::Value& linkConfig);
-#endif
 
     double Mass() const { return mass; }
 

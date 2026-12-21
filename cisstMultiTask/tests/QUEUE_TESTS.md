@@ -42,6 +42,8 @@ transfers per second; timings vary considerably with scheduling and CPU frequenc
 
 Tests should be run under the Address, Undefined Behavior, Memory, and Thread sanitizers. It's recommended to use `clang` to compile the tests as it has the best support for these sanitizers.
 
+Install CppUnit before configuring these test builds.
+
 Build with asan/ubsan:
 ```
 cmake -B build_asan \
@@ -49,7 +51,6 @@ cmake -B build_asan \
   -DCMAKE_CXX_COMPILER=clang++ \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCISST_BUILD_TESTS=ON \
-  -DCISST_USE_EXTERNAL=ON \
   -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
   -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
   -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
@@ -66,7 +67,6 @@ cmake -B build_msan \
   -DCMAKE_CXX_COMPILER=clang++ \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCISST_BUILD_TESTS=ON \
-  -DCISST_USE_EXTERNAL=ON \
   -DCMAKE_C_FLAGS="-fsanitize=memory -fsanitize-memory-track-origins=2 -fno-omit-frame-pointer" \
   -DCMAKE_CXX_FLAGS="-fsanitize=memory -fsanitize-memory-track-origins=2 -fno-omit-frame-pointer"
 ```
@@ -81,7 +81,6 @@ cmake -B build_tsan \
   -DCMAKE_CXX_COMPILER=clang++ \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCISST_BUILD_TESTS=ON \
-  -DCISST_USE_EXTERNAL=ON \
   -DCMAKE_C_FLAGS="-fsanitize=thread -fno-omit-frame-pointer" \
   -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-frame-pointer" \
   -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread" \

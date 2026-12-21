@@ -79,16 +79,6 @@ set (CISST_CMAKE_SOURCE_DIR "${CISST_SOURCE_DIR}/cmake")
 set (CISST_CMAKE_BINARY_DIR "${CISST_BINARY_DIR}/${CISST_CMAKE_INSTALL_SUFFIX}")
 set (CISST_CMAKE_DIRS "${CISST_CMAKE_SOURCE_DIR}" "${CISST_CMAKE_BINARY_DIR}")
 
-# Option to download and build external dependencies when not found automatically.
-# Default to ON on Windows to improve out-of-the-box dependency resolution.
-if (WIN32)
-  set (CISST_USE_EXTERNAL_DEFAULT ON)
-else ()
-  set (CISST_USE_EXTERNAL_DEFAULT OFF)
-endif ()
-option (CISST_USE_EXTERNAL "Try to build dependencies using CMake external projects (download and build along cisst)" ${CISST_USE_EXTERNAL_DEFAULT})
-mark_as_advanced (CISST_USE_EXTERNAL_DEFAULT)
-
 # Add include directories
 set (CISST_INCLUDE_DIR
      ${cisst_BINARY_DIR}/include
@@ -168,7 +158,6 @@ if (CISST_CATKIN_BUILT)
   set (LIBRARY_OUTPUT_PATH    "${CATKIN_DEVEL_PREFIX}/lib")
   # Options defaults
   set (CISST_cisstInteractive  ON  CACHE BOOL "")
-  set (CISST_HAS_JSON          ON  CACHE BOOL "")
   set (CISST_HAS_PYTHON        ON  CACHE BOOL "" FORCE)
   set (CISST_BUILD_SHARED_LIBS ON  CACHE BOOL "" FORCE)
   set (IS_SHARED SHARED)
@@ -212,6 +201,10 @@ endif ()
 set (EIGEN3_FOUND TRUE)
 get_target_property (EIGEN3_INCLUDE_DIR Eigen3::Eigen INTERFACE_INCLUDE_DIRECTORIES)
 
+if (NOT TARGET JsonCpp::JsonCpp)
+  find_package (jsoncpp CONFIG REQUIRED)
+endif ()
+
 # Use a separate directory to find external dependencies, this allows
 # to include some CMake "use" files without polluting the environment
 add_subdirectory (cisst-dependencies)
@@ -220,9 +213,9 @@ if (CISST_HAS_QT)
   find_package (Qt${CISST_QT_VERSION} REQUIRED COMPONENTS ${CISST_QT_COMPONENTS})
   include (cisstEigenQt)
   if (CISST_HAS_QTNODES)
-    include (cisstQtNodes)
     find_package (PkgConfig REQUIRED)
     pkg_check_modules (CISST_GRAPHVIZ REQUIRED IMPORTED_TARGET libgvc libcgraph libcdt)
+    include (cisstQtNodes)
   endif ()
   set (CISST_QT_LIBRARIES)
   foreach (component ${CISST_QT_COMPONENTS})
@@ -325,69 +318,11 @@ endif (UNIX)
 
 
 # Build test driver if needed
-set (CISST_CPPUNIT_BUNDLED OFF)
-set (CISST_CPPUNIT_INCLUDE_DIRS "")
 set (CISST_cisstTestsDriver OFF)
 if (CISST_BUILD_TESTS)
-  if (CISST_USE_EXTERNAL)
-    find_package (CppUnit MODULE QUIET)
-  else ()
-    find_package (CppUnit MODULE REQUIRED)
-  endif ()
-  if (NOT CPPUNIT_FOUND AND CISST_USE_EXTERNAL)
-    include (FetchContent)
-    set (CISST_CPPUNIT_GIT_REPOSITORY https://github.com/jhu-cisst-external/cppunit.git)
-    set (CISST_CPPUNIT_GIT_TAG cppunit-1.15.1-cmake.1)
-    # Normal variables (CMP0077 NEW) configure bundled CppUnit without exposing
-    # internal options in ccmake / cmake-gui.
-    unset (CPPUNIT_BUILD_SHARED_LIBS CACHE)
-    unset (CPPUNIT_INSTALL CACHE)
-    set (CPPUNIT_BUILD_SHARED_LIBS OFF)
-    set (CPPUNIT_INSTALL OFF)
-    FetchContent_Declare (cisstCppUnit
-      GIT_REPOSITORY ${CISST_CPPUNIT_GIT_REPOSITORY}
-      GIT_TAG        ${CISST_CPPUNIT_GIT_TAG}
-    )
-    FetchContent_MakeAvailable (cisstCppUnit)
-    set_property (TARGET cppunit PROPERTY FOLDER "cisstCommon/tests")
-    install (TARGETS cppunit
-             EXPORT cisst-cppunit-targets
-             COMPONENT cisstTestsDriver
-             ARCHIVE DESTINATION lib
-             LIBRARY DESTINATION lib
-             RUNTIME DESTINATION bin)
-    install (DIRECTORY "${cisstcppunit_SOURCE_DIR}/include/cppunit"
-             DESTINATION include
-             COMPONENT cisstTestsDriver
-             FILES_MATCHING PATTERN "*.h")
-    install (FILES "${cisstcppunit_BINARY_DIR}/include/cppunit/config-auto.h"
-             DESTINATION include/cppunit
-             COMPONENT cisstTestsDriver)
-    # Remove stale -NOTFOUND cache entries left by the failed FindCppUnit probe
-    # so ccmake/cmake-gui stays clean and legacy include_directories(${CPPUNIT_INCLUDE_DIR})
-    # calls in cisst or SAW subprojects never evaluate to *-NOTFOUND.
-    foreach (_cppunit_cache_var CppUnit_DIR CPPUNIT_INCLUDE_DIR CPPUNIT_LIBRARY CPPUNIT_DEBUG_LIBRARY)
-      if (NOT ${_cppunit_cache_var})
-        unset (${_cppunit_cache_var} CACHE)
-      endif ()
-    endforeach ()
-    unset (_cppunit_cache_var)
-    set (CISST_CPPUNIT_INCLUDE_DIRS "${cisstcppunit_SOURCE_DIR}/include" "${cisstcppunit_BINARY_DIR}/include")
-    set (CPPUNIT_INCLUDE_DIR ${CISST_CPPUNIT_INCLUDE_DIRS})
-    set (CPPUNIT_LIBRARIES CppUnit::CppUnit)
-    set (CPPUNIT_DEBUG_LIBRARIES CppUnit::CppUnit)
-    set (CISST_CPPUNIT_BUNDLED ON)
-    set (CPPUNIT_FOUND ON)
-    set (CppUnit_FOUND ON)
-  endif ()
-
-  if (CPPUNIT_FOUND)
-    # set variable to confirm that cisstTestsDriver is being built
-    set (CISST_cisstTestsDriver ON)
-  else (CPPUNIT_FOUND)
-    message (SEND_ERROR "CppUnit is needed for CISST_BUILD_TESTS, you can either install it or turn ON the option CISST_USE_EXTERNAL")
-  endif (CPPUNIT_FOUND)
-endif (CISST_BUILD_TESTS)
+  find_package (CppUnit MODULE REQUIRED)
+  set (CISST_cisstTestsDriver ON)
+endif ()
 
 # Find native threads
 if (NOT "${CMAKE_SYSTEM_NAME}" STREQUAL "QNX")
@@ -529,12 +464,6 @@ unset (_cisst_built_libraries)
 unset (_lib)
 unset (_deps)
 
-if (JSON_USE_SYSTEM_VERSION)
-  set (CISST_JSON_USE_SYSTEM_VERSION ON)
-else ()
-  set (CISST_JSON_USE_SYSTEM_VERSION OFF)
-endif ()
-
 # Copy and install CMake helper files and Find*.cmake modules before generating
 # cisst-config.cmake so both in-tree and build-tree consumers see the same layout.
 set (CISST_CMAKE_FILES_TO_COPY
@@ -592,7 +521,6 @@ cisst_add_config_version ("${CISST_PACKAGE_CONFIG_DIRECTORY}/cisst-config-versio
 set (CISST_BINARY_DIR_FOR_CONFIG "")
 set (CISST_INCLUDE_DIR_FOR_CONFIG "")
 set (CISST_CMAKE_DIR_FOR_CONFIG "")
-set (CISST_CPPUNIT_INCLUDE_DIRS "")
 set (CISST_EIGENQT_DIR_FOR_CONFIG "")
 set (CISST_QTNODES_DIR_FOR_CONFIG "")
 configure_file ("${CISST_CMAKE_SOURCE_DIR}/cisst-config.cmake.in"
@@ -622,17 +550,6 @@ endforeach ()
 unset (_cisst_exported_targets)
 unset (_target)
 unset (_export_component)
-
-if (CISST_CPPUNIT_BUNDLED)
-  export (EXPORT cisst-cppunit-targets
-          FILE "${CISST_PACKAGE_CONFIG_DIRECTORY}/targets/cisst-cppunit-targets.cmake"
-          NAMESPACE CppUnit::)
-  install (EXPORT cisst-cppunit-targets
-           FILE cisst-cppunit-targets.cmake
-           NAMESPACE CppUnit::
-           DESTINATION "${CISST_CMAKE_INSTALL_SUFFIX}/targets"
-           COMPONENT cisstTestsDriver)
-endif ()
 
 # Phase 4: In-tree applications and examples (all libraries and cisst-config.cmake exist)
 foreach (lib ${CISST_LIBS})

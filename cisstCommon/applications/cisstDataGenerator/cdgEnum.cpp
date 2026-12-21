@@ -128,9 +128,7 @@ void cdgEnum::GenerateHeader(std::ostream & outputStream) const
         }
         outputStream << "CMN_DATA_SPECIALIZATION_FOR_ENUM_USER_HUMAN_READABLE(" << namespaced
                      << ", int, " << namespaced << "ToString);" << std::endl
-                     << "#if CISST_HAS_JSON" << std::endl
-                     << "  CMN_DECLARE_DATA_FUNCTIONS_JSON_FOR_ENUM_EXPORT(" << namespaced << ");" << std::endl
-                     << "#endif // CISST_HAS_JSON" << std::endl;
+                     << "CMN_DECLARE_DATA_FUNCTIONS_JSON_FOR_ENUM_EXPORT(" << namespaced << ");" << std::endl;
     }
 }
 
@@ -156,9 +154,7 @@ void cdgEnum::GenerateDataFunctionsHeader(std::ostream & outputStream, const std
 
     outputStream << "std::string " << attribute << " cmnDataHumanReadable_" << scopeUnderscore << "_" << name << "(const " << scope << name << " & data);" << std::endl
                  << "CMN_DATA_SPECIALIZATION_FOR_ENUM_USER_HUMAN_READABLE(" << this->ClassName << "::" << name << ", int, cmnDataHumanReadable_" << scopeUnderscore << "_" << name << ");" << std::endl
-                 << "#if CISST_HAS_JSON" << std::endl
-                 << "  CMN_DECLARE_DATA_FUNCTIONS_JSON_FOR_ENUM(" << scope << name << ");" << std::endl
-                 << "#endif // CISST_HAS_JSON" << std::endl;
+                 << "CMN_DECLARE_DATA_FUNCTIONS_JSON_FOR_ENUM(" << scope << name << ");" << std::endl;
     if (_namespace != "") {
         outputStream << "}" << std::endl;
     }
@@ -267,9 +263,7 @@ void cdgEnum::GenerateDataFunctionsCode(std::ostream & outputStream) const
     } else {
         namespaced = _namespace + "::" + scopeName;
     }
-    outputStream << "#if CISST_HAS_JSON" << std::endl
-                 << "  CMN_IMPLEMENT_DATA_FUNCTIONS_JSON_FOR_ENUM_AS_STRING(" << namespaced << ", " << namespaced << "ToString, " << namespaced << "FromString);" << std::endl
-                 << "#endif // CISST_HAS_JSON" << std::endl;
+    outputStream << "CMN_IMPLEMENT_DATA_FUNCTIONS_JSON_FOR_ENUM_AS_STRING(" << namespaced << ", " << namespaced << "ToString, " << namespaced << "FromString);" << std::endl;
 
 }
 

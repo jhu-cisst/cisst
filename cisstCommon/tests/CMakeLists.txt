@@ -28,6 +28,7 @@ set (SOURCE_FILES
      cmnClassRegisterTest.cpp
      cmnCommandLineOptionsTest.cpp
      cmnDataFunctionsTest.cpp
+     cmnDataFunctionsJSONTest.cpp
      cmnDataFunctionsVectorTest.cpp
      cmnDataFunctionsEigenTest.cpp
      cmnDataGeneratorTest.cpp
@@ -46,6 +47,7 @@ set (HEADER_FILES
      cmnClassRegisterTest.h
      cmnCommandLineOptionsTest.h
      cmnDataFunctionsTest.h
+     cmnDataFunctionsJSONTest.h
      cmnDataFunctionsVectorTest.h
      cmnDataFunctionsEigenTest.h
      cmnDataGeneratorTest.h
@@ -70,16 +72,6 @@ if (INCLUDE_XML_TEST)
        cmnXMLPathTest.h)
 endif (INCLUDE_XML_TEST)
 
-# JSON tests
-if (CISST_HAS_JSON)
-  set (SOURCE_FILES
-       ${SOURCE_FILES}
-       cmnDataFunctionsJSONTest.cpp)
-  set (HEADER_FILES
-       ${HEADER_FILES}
-       cmnDataFunctionsJSONTest.h)
-endif (CISST_HAS_JSON)
-
 # Add executable for C++ tests
 add_executable (cisstCommonTests ${SOURCE_FILES} ${HEADER_FILES} ${cisstCommonTests_CISST_DG_SRCS})
 set_property (TARGET cisstCommonTests PROPERTY FOLDER "cisstCommon/tests")
@@ -91,9 +83,6 @@ target_link_libraries (cisstCommonTests
 add_library (cmnClassRegisterTestStatic
              STATIC
              cmnClassRegisterTestStatic.cpp cmnClassRegisterTestStatic.h)
-if (CISST_HAS_JSON AND NOT JSON_USE_SYSTEM_VERSION)
-  add_dependencies (cmnClassRegisterTestStatic cisstJSONExternal)
-endif ()
 set_property (TARGET cmnClassRegisterTestStatic PROPERTY FOLDER "cisstCommon/tests")
 target_link_libraries (cmnClassRegisterTestStatic cisstCommon)
 target_link_libraries (cisstCommonTests cmnClassRegisterTestStatic)

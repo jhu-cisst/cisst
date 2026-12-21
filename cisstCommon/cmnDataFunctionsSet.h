@@ -168,7 +168,6 @@ public:
     }
 };
 
-#if CISST_HAS_JSON
 template <class _elementType>
 class cmnDataJSON<std::set<_elementType> >
 {
@@ -196,6 +195,5 @@ public:
         }
     }
 };
-#endif
 
 #endif // _cmnDataFunctionsSet_h

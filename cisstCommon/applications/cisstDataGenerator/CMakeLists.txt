@@ -13,9 +13,6 @@ include_directories (${CMAKE_CURRENT_SOURCE_DIR})
 # not hunting for a dll or shared library during the build process.
 # Instead we explicitely include the symbols we need.
 
-# to avoid JSON dependency in cmnGenericObject
-add_definitions (-DCISST_SKIP_JSON)
-
 set (SOURCE_FILES_FROM_cisstCommon
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnClassRegister.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnClassServicesBase.cpp
@@ -63,6 +60,7 @@ add_executable (cisstDataGenerator
                 ${SOURCE_FILES_FROM_cisstCommon}
                 )
 target_compile_features(cisstDataGenerator PUBLIC c_std_99 cxx_std_17)
+target_link_libraries (cisstDataGenerator PRIVATE JsonCpp::JsonCpp)
 add_executable (cisst::cisstDataGenerator ALIAS cisstDataGenerator)
 
 add_dependencies (cisstDataGenerator cisstRevision cisstBuildType)

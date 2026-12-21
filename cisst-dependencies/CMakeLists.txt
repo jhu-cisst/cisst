@@ -2,7 +2,7 @@
 #
 # Copyright (c) 2005-2026 Johns Hopkins University
 
-# Support for PkgConfig (used for JSON and Graphviz)
+# Support for PkgConfig (used for Graphviz)
 find_package (PkgConfig QUIET)
 set (CISST_USE_PKG_CONFIG FALSE)
 if (PKG_CONFIG_FOUND AND (NOT WIN32 OR MINGW OR DEFINED VCPKG_TARGET_TRIPLET OR DEFINED VCPKG_TOOLCHAIN_FILE OR DEFINED CMAKE_TOOLCHAIN_FILE OR VCPKG_TOOLCHAIN))
@@ -153,6 +153,8 @@ if (CISST_HAS_QT)
   endif ()
   mark_as_advanced (CISST_FOUND_QT_XML)
 
+  option (CISST_FETCH_EIGENQT "Fetch EigenQt if no installed package is found" ON)
+
   # Optionally enable the QtNodes component viewer if Graphviz is available
   if (CISST_HAS_GRAPHVIZ)
      set (CISST_HAS_QTNODES_DEFAULT ON)
@@ -161,6 +163,7 @@ if (CISST_HAS_QT)
      message (WARNING "CISST_HAS_QTNODES set to OFF by default since libgraphviz is not found. You can install graphviz with: sudo apt install libgraphviz-dev and then set CISST_HAS_QTNODES back to ON.")
   endif ()
   option (CISST_HAS_QTNODES "Build the QtNodes component viewer." ${CISST_HAS_QTNODES_DEFAULT})
+  option (CISST_FETCH_QTNODES "Fetch QtNodes if no installed package is found" ${CISST_HAS_QTNODES_DEFAULT})
 
 else ()
   # XML Qt based
@@ -207,95 +210,6 @@ else (LIBXML2_FOUND)
   set (CISST_FOUND_LIBXML2_XML OFF CACHE BOOL "Is LibXml2 XML available.  CISST_XML_LIB determines which library is actually used." FORCE)
   mark_as_advanced (CISST_FOUND_LIBXML2_XML)
 endif (LIBXML2_FOUND)
-
-
-# Support for JSON
-option (CISST_HAS_JSON "Do you want to compile JsonCpp with cisst?  If not, some examples and utilities won't be compiled" ON)
-
-if (CISST_HAS_JSON)
-
-  if (CISST_USE_PKG_CONFIG)
-    pkg_check_modules(JSONCPP jsoncpp)
-
-    if (JSONCPP_FOUND)
-      set (JSON_INCLUDE_DIR "${JSONCPP_INCLUDE_DIRS}")
-      set (JSON_LIBRARY_DIRS "${JSONCPP_LIBDIR}")
-      set (JSON_LIBRARIES "${JSONCPP_LIBRARIES}")
-      set (JSON_FOUND ON PARENT_SCOPE)
-      set (JSON_USE_SYSTEM_VERSION ON PARENT_SCOPE)
-    endif (JSONCPP_FOUND)
-  endif (CISST_USE_PKG_CONFIG)
-
-  if (NOT JSONCPP_FOUND)
-
-    # otherwise, build as external project
-    include (ExternalProject)
-
-    set (cisstJSON_PREFIX cisstJSONExternal)
-    set (CISST_JSON_GIT_REPOSITORY https://github.com/jhu-cisst-external/jsoncpp.git)
-    set (CISST_JSON_GIT_TAG 1.7.4.2)
-
-    # add fPIC if possible
-    include (CheckCXXCompilerFlag)
-    check_cxx_compiler_flag ("-fPIC" CXX_SUPPORTS_FPIC)
-    if (CXX_SUPPORTS_FPIC)
-      set (JSON_CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC")
-    endif (CXX_SUPPORTS_FPIC)
-
-    ExternalProject_Add (cisstJSONExternal
-                         PREFIX ${cisstJSON_PREFIX}
-                         GIT_REPOSITORY    ${CISST_JSON_GIT_REPOSITORY}
-                         GIT_TAG           ${CISST_JSON_GIT_TAG}
-                         CMAKE_CACHE_ARGS -DCMAKE_OSX_ARCHITECTURES:STRING=${CMAKE_OSX_ARCHITECTURES}
-                                          -DCMAKE_OSX_SYSROOT:STRING=${CMAKE_OSX_SYSROOT}
-                                          -DCMAKE_OSX_DEPLOYMENT_TARGET:STRING=${CMAKE_OSX_DEPLOYMENT_TARGET}
-                                          -DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}
-                                          -DCMAKE_TOOLCHAIN_FILE:FILEPATH=${CMAKE_TOOLCHAIN_FILE}
-                                          -DCMAKE_CXX_FLAGS:STRING=${JSON_CMAKE_CXX_FLAGS}
-                                          -DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
-                                          -DOPTION_BUILD_EXAMPLES:BOOL=OFF
-                                          -DJSONCPP_WITH_TESTS:BOOL=OFF
-                                          -DJSONCPP_WITH_POST_BUILD_UNITTEST:BOOL=OFF
-                                          -DJSONCPP_WITH_STRICT_ISO:BOOL=OFF
-                                          -DCMAKE_INSTALL_PREFIX:FILEPATH=${cisst_BINARY_DIR}/cisstJSON
-                         INSTALL_DIR ${cisst_BINARY_DIR}/cisstJSON
-                         UPDATE_COMMAND ""
-                         )
-
-    # Set all JSON variables based on install directory
-    set (JSON_INCLUDE_DIR "${cisst_BINARY_DIR}/cisstJSON/include")
-    set (JSON_LIBRARY_DIRS "${cisst_BINARY_DIR}/cisstJSON/lib")
-    file (MAKE_DIRECTORY "${JSON_INCLUDE_DIR}")
-    set (JSON_LIBRARIES jsoncpp)
-    set (JSON_FOUND ON PARENT_SCOPE)
-    set (JSON_USE_SYSTEM_VERSION OFF PARENT_SCOPE)
-
-    install (DIRECTORY ${cisst_BINARY_DIR}/cisstJSON/
-             DESTINATION .
-             USE_SOURCE_PERMISSIONS
-             COMPONENT cisstCommon)
-
-  endif (NOT JSONCPP_FOUND)
-
-  # propagate to parent directory
-  set (JSON_INCLUDE_DIR ${JSON_INCLUDE_DIR} PARENT_SCOPE)
-  set (JSON_LIBRARY_DIRS ${JSON_LIBRARY_DIRS} PARENT_SCOPE)
-  set (JSON_LIBRARIES ${JSON_LIBRARIES} PARENT_SCOPE)
-  if (NOT TARGET cisstJsonCpp)
-    add_library (cisstJsonCpp INTERFACE IMPORTED GLOBAL)
-    set_target_properties (cisstJsonCpp PROPERTIES
-                           INTERFACE_INCLUDE_DIRECTORIES "${JSON_INCLUDE_DIR}"
-                           INTERFACE_LINK_LIBRARIES "${JSON_LIBRARIES}")
-    if (JSON_LIBRARY_DIRS)
-      set_target_properties (cisstJsonCpp PROPERTIES
-                             INTERFACE_LINK_DIRECTORIES "${JSON_LIBRARY_DIRS}")
-    endif ()
-  endif ()
-
-endif (CISST_HAS_JSON)
-
-include (FetchContent)
-set (FETCHCONTENT_UPDATES_DISCONNECTED ON CACHE BOOL "Don't check for updates once external project is downloaded")
 
 # Required support for Orocos-KDL
 find_package (orocos_kdl REQUIRED)

@@ -28,9 +28,7 @@ http://www.cisst.org/cisst/license.txt.
 #include <stdexcept>
 #include <type_traits>
 
-#ifdef CISST_HAS_JSON
 #include <cisstCommon/cmnDataFunctionsEigenJSON.h>
-#endif
 
 // always include last
 #include <cisstCommon/cmnExport.h>

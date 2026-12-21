@@ -11,8 +11,9 @@ Build System & Dependencies
 -  **C++17 required**: all cisst libraries now require C++17 (``cxx_std_17``) and CMake 3.16+.
 -  **Eigen3 (required)**: replaces ``cisstVector`` and ``cisstNumerical``. An installed Eigen 3.4 or newer (5.x supported) is required.
 -  **Orocos KDL (required)**: ``orocos_kdl`` is now a required dependency for kinematics and dynamics alongside ``cisstRobot``.
--  **EigenQt replaces ``cisstVectorQt``**: Qt builds use `jhu-cisst/eigen-qt <https://github.com/jhu-cisst/eigen-qt>`__, fetched via ``FetchContent`` when ``CISST_USE_EXTERNAL=ON`` and not installed on the system. ``EigenQt`` and ``cisst`` must use the same Qt major version (Qt 5 or Qt 6).
--  **QtNodes & CppUnit use ``FetchContent``**: when ``CISST_USE_EXTERNAL=ON``, missing ``QtNodes`` (for ``CISST_HAS_QTNODES=ON``) and ``CppUnit`` packages are fetched via ``FetchContent`` instead of ``ExternalProject``.
+-  **EigenQt replaces ``cisstVectorQt``**. Qt builds require `jhu-cisst/eigen-qt <https://github.com/jhu-cisst/eigen-qt>`__ built with the same Qt major version as cisst.
+-  **Qt dependency downloads** now use separate options in place of ``CISST_USE_EXTERNAL``. In Qt builds, ``CISST_FETCH_EIGENQT`` defaults to ``ON`` and ``CISST_FETCH_QTNODES`` defaults to ``ON`` only when ``pkg-config`` detects Graphviz. Set either option to ``OFF`` to require an installed package for that dependency.
+-  **CppUnit** must be installed before configuring with ``CISST_BUILD_TESTS=ON``.
 -  **pybind11 replaces SWIG**:
 
    -  CMake option ``CISST_HAS_SWIG_PYTHON`` is replaced by ``CISST_HAS_PYTHON``.
