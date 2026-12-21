@@ -458,20 +458,8 @@ void mtsComponentViewerQt::RemoveConnectionHandler(
     QMetaObject::invokeMethod(
                               this,
                               [=]() {
-                                  // Locate and remove connection from m_connection_infos
-                                  // Since we don't have a unique ID for connection descriptions, we might need to filter
-                                  // For simplicity, we can rebuild the list or just remove matching entries.
-                                  // Better yet, just remove from m_connection_infos if we can match it.
-                                  // But UpdateGraph rebuilds everything from m_connection_infos, so we must remove it from there.
-
-                                  auto it = std::remove_if(m_connection_infos.begin(), m_connection_infos.end(),
-                                                           [&](const mtsDescriptionConnection &c) {
-                                                               return (c.ConnectionID == connection_description.ConnectionID &&
-                                                                       c.Client.ComponentName == connection_description.Client.ComponentName &&
-                                                                       c.Client.InterfaceName == connection_description.Client.InterfaceName &&
-                                                                       c.Server.ComponentName == connection_description.Server.ComponentName &&
-                                                                       c.Server.InterfaceName == connection_description.Server.InterfaceName);
-                                                           });
+                                  auto it = std::remove(m_connection_infos.begin(), m_connection_infos.end(),
+                                                        connection_description);
                                   if (it != m_connection_infos.end()) {
                                       m_connection_infos.erase(it, m_connection_infos.end());
                                       UpdateGraph();

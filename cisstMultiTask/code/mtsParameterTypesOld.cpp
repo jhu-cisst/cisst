@@ -10,14 +10,12 @@
 
 mtsDescriptionConnection::mtsDescriptionConnection(
     const std::string & clientComponentName, const std::string & clientInterfaceRequiredName,
-    const std::string & serverComponentName, const std::string & serverInterfaceProvidedName,
-    const ConnectionIDType connectionId)
+    const std::string & serverComponentName, const std::string & serverInterfaceProvidedName)
 {
     Client.ComponentName = clientComponentName;
     Client.InterfaceName = clientInterfaceRequiredName;
     Server.ComponentName = serverComponentName;
     Server.InterfaceName = serverInterfaceProvidedName;
-    ConnectionID         = connectionId;
 }
 
 void mtsDescriptionConnection::Init(void)
@@ -26,7 +24,6 @@ void mtsDescriptionConnection::Init(void)
     Client.InterfaceName.clear();
     Server.ComponentName.clear();
     Server.InterfaceName.clear();
-    ConnectionID = InvalidConnectionID;
 }
 
 //-----------------------------------------------------------------------------

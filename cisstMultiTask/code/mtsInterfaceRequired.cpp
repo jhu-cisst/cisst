@@ -31,7 +31,6 @@ mtsInterfaceRequired::mtsInterfaceRequired(const std::string & interfaceName,
     InterfaceProvided(0),
     MailBoxSize(DEFAULT_MAIL_BOX_AND_ARGUMENT_QUEUES_SIZE),
     ArgumentQueuesSize(DEFAULT_MAIL_BOX_AND_ARGUMENT_QUEUES_SIZE),
-    ConnectionID(InvalidConnectionID),
     FunctionsVoid("FunctionsVoid"),
     FunctionsVoidReturn("FunctionsVoidReturn"),
     FunctionsWrite("FunctionsWrite"),
@@ -408,7 +407,7 @@ void mtsInterfaceRequired::BlockingCommandReturnExecutedHandler(void)
 }
 
 
-bool mtsInterfaceRequired::BindCommands(const mtsInterfaceProvided * interfaceProvided)
+bool mtsInterfaceRequired::BindCommands(mtsInterfaceProvided * interfaceProvided)
 {
     bool success = true;
     bool result;

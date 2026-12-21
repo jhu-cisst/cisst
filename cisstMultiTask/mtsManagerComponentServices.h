@@ -159,7 +159,6 @@ public:
         const std::string & clientComponentName, const std::string & clientInterfaceName,
         const std::string & serverComponentName, const std::string & serverInterfaceName) const;
     bool Disconnect(const mtsDescriptionConnection & connection) const;
-    bool Disconnect(ConnectionIDType connectionID) const;
 
     bool ComponentStart(const std::string & componentName, const double delayInSecond) const;
     bool ComponentStart(const std::string & componentName) const

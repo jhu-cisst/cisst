@@ -939,11 +939,6 @@ bool mtsManagerLocal::Connect(const std::string & clientComponentName, const std
                                                   serverComponentName, serverInterfaceName);
 }
 
-bool mtsManagerLocal::Disconnect(const ConnectionIDType connectionID)
-{
-    return GetManagerComponentServices()->Disconnect(connectionID);
-}
-
 bool mtsManagerLocal::Disconnect(const std::string & clientComponentName, const std::string & clientInterfaceName,
                                  const std::string & serverComponentName, const std::string & serverInterfaceName)
 {

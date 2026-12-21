@@ -86,17 +86,13 @@ protected:
     mtsMailBox * MailBox;
 
     /*! Pointer to provided interface that we are connected to. */
-    const mtsInterfaceProvided * InterfaceProvided;
+    mtsInterfaceProvided * InterfaceProvided;
 
     /*! Size to be used for mailboxes */
     size_t MailBoxSize;
 
     /*! Size to be used for argument queues */
     size_t ArgumentQueuesSize;
-
-    /*! Connection ID assigned by manager component. This is not really needed,
-        but is maintained for historical reasons. */
-    ConnectionIDType ConnectionID;
 
     /*! Default constructor. Does nothing, should not be used. */
     mtsInterfaceRequired(void);
@@ -168,9 +164,6 @@ public:
       SetArgumentQueuesSize. */
     bool SetMailBoxAndArgumentQueuesSize(size_t desiredSize);
 
-    ConnectionIDType GetConnectionID(void) const
-    { return ConnectionID; }
-
     /*! Get the description of this interface. */
     mtsInterfaceRequiredDescription GetDescription() const;
 
@@ -231,7 +224,7 @@ private:
     void BlockingCommandExecutedHandler(void);
     void BlockingCommandReturnExecutedHandler(void);
 
-    bool BindCommands(const mtsInterfaceProvided * interfaceProvided);
+    bool BindCommands(mtsInterfaceProvided * interfaceProvided);
     bool DetachCommands(void); // used by mtsManagerComponent
 
     void GetEventList(mtsEventHandlerList & eventList);

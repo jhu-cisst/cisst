@@ -2,6 +2,7 @@
 
 inline-header {
 #include <set>
+#include <tuple>
 #include <cisstMultiTask/mtsParameterTypesOld.h>
 // Always include last
 #include <cisstMultiTask/mtsExport.h>
@@ -190,12 +191,6 @@ class {
         visibility public;
     }
     member {
-        name ConnectionID;
-        type ConnectionIDType;
-        visibility public;
-        default InvalidConnectionID;
-    }
-    member {
         name Requestor;
         type std::string;   // Could instead use mtsDescriptionComponent
         description component requesting connection change;
@@ -204,11 +199,16 @@ class {
     inline-header {
     mtsDescriptionConnection(
         const std::string & clientComponentName, const std::string & clientInterfaceRequiredName,
-        const std::string & serverComponentName, const std::string & serverInterfaceProvidedName,
-        const ConnectionIDType connectionId = InvalidConnectionID);
+        const std::string & serverComponentName, const std::string & serverInterfaceProvidedName);
     void Init(void);
-    // Comparison operator for std::sort
-    bool operator < (const mtsDescriptionConnection& other) const { return ConnectionID < other.ConnectionID; }
+    // Tags and the requestor are metadata, not part of the endpoints.
+    bool operator < (const mtsDescriptionConnection & other) const {
+        return std::tie(Client, Server) < std::tie(other.Client, other.Server);
+    }
+    bool operator == (const mtsDescriptionConnection & other) const {
+        return std::tie(Client.ComponentName, Client.InterfaceName, Server.ComponentName, Server.InterfaceName)
+            == std::tie(other.Client.ComponentName, other.Client.InterfaceName, other.Server.ComponentName, other.Server.InterfaceName);
+    }
     }
 }
 

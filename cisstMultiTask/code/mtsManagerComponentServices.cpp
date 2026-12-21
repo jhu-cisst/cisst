@@ -293,7 +293,6 @@ bool mtsManagerComponentServices::Connect(const mtsDescriptionConnection & conne
 {
     // Make a copy because the parameter is const
     mtsDescriptionConnection conn(connectionDescription);
-    conn.ConnectionID = InvalidConnectionID;
     if (InternalInterfaceRequired)
         conn.Requestor = InternalInterfaceRequired->GetComponentName();
 
@@ -330,7 +329,6 @@ bool mtsManagerComponentServices::Disconnect(
     arg.Client.InterfaceName = clientInterfaceName;
     arg.Server.ComponentName = serverComponentName;
     arg.Server.InterfaceName = serverInterfaceName;
-    arg.ConnectionID = InvalidConnectionID;  // not needed
 
     return Disconnect(arg);
 }
@@ -347,19 +345,6 @@ bool mtsManagerComponentServices::Disconnect(const mtsDescriptionConnection & co
     CMN_LOG_CLASS_RUN_VERBOSE << "ComponentDisconnect: requested component disconnection: " << connection << std::endl;
 
     return result;
-}
-
-bool mtsManagerComponentServices::Disconnect(ConnectionIDType connectionID) const
-{
-    if (!ServiceComponentManagement.Disconnect.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: invalid function - has not been bound to command" << std::endl;
-        return false;
-    }
-
-    mtsDescriptionConnection arg;
-    arg.ConnectionID = connectionID;
-
-    return Disconnect(arg);
 }
 
 bool mtsManagerComponentServices::ComponentStart(

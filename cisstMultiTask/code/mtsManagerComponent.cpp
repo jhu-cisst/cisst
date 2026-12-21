@@ -5,6 +5,7 @@
 //
 // Copyright (c) 2010-2026 Johns Hopkins University
 
+#include <algorithm>
 #include <iterator>
 
 #include <cisstCommon/cmnUnits.h>
@@ -23,7 +24,6 @@ CMN_IMPLEMENT_SERVICES_DERIVED(mtsManagerComponent, mtsManagerComponentBase);
 mtsManagerComponent::mtsManagerComponent()
     : mtsManagerComponentBase(mtsManagerComponentBase::ComponentNames::ManagerComponent),
       ComponentMap("ComponentMap"),
-      ConnectionID(0),
       InterfaceComponentFunctionMap("InterfaceComponentFunctionMap", true)
 {
     this->mTags.clear();
@@ -201,17 +201,6 @@ void mtsManagerComponent::ComponentAdd(const mtsComponentPointer & componentPtr,
         return;
     }
 
-    if (componentName == mtsManagerComponentBase::ComponentNames::ManagerLocal) {
-        // Special case handling: when the LCM is added, we set the Connection ID for the internal
-        // required interface, because the connection was done in mtsManagerLocal rather than by
-        // calling Connect.
-        std::string requiredName = mtsManagerComponentBase::GetNameOfInterfaceInternalRequired();
-        mtsInterfaceRequired *required = component->GetInterfaceRequired(requiredName);
-        if (required && (required->ConnectionID == InvalidConnectionID)) {
-            required->ConnectionID = ConnectionID++;
-        }
-    }
-
     // If dynamic component management is enabled
     if (component->GetInterfaceRequired(mtsManagerComponentBase::GetNameOfInterfaceInternalRequired())) {
         if (!mtsManagerComponentBase::IsManagerComponent(componentName)) {
@@ -323,22 +312,6 @@ void mtsManagerComponent::ComponentConnect(const mtsDescriptionConnection & arg,
 
 void mtsManagerComponent::ComponentDisconnect(const mtsDescriptionConnection & arg, bool & result)
 {
-    if ((arg.Client.ComponentName.empty() || arg.Server.ComponentName.empty())
-        && (arg.ConnectionID != InvalidConnectionID)) {
-        // Disconnect based on ConnectionID (also check that either Client or Server
-        // component name is empty to avoid infinite loop)
-        mtsDescriptionConnection argCopy(arg);
-        if (FindByConnectionID(argCopy)) {
-            ComponentDisconnect(argCopy, result);
-        }
-        else {
-            CMN_LOG_CLASS_RUN_WARNING << "ComponentDisconnect: could not find connection with ID "
-                                      << arg.ConnectionID << std::endl;
-            result = false;
-        }
-        return;
-    }
-
     result = true;
 
     if (!GetComponent(arg.Client.ComponentName)) {
@@ -538,15 +511,14 @@ void mtsManagerComponent::GetListOfConnections(std::vector<mtsDescriptionConnect
             CMN_ASSERT(required);
             const mtsInterfaceProvided * provided = required->GetConnectedInterface();
             if (provided) {
-                provided = provided->GetOriginalInterface();
-                mtsDescriptionConnection conn(itComp->first, *itReq,
-                                              provided->GetComponent()->GetName(), provided->GetName(),
-                                              required->GetConnectionID());
-                listOfConnections.push_back(conn);
+                if (provided->GetOriginalInterface()) {
+                    provided = provided->GetOriginalInterface();
+                }
+                listOfConnections.emplace_back(itComp->first, *itReq,
+                                               provided->GetComponent()->GetName(), provided->GetName());
             }
         }
     }
-    // Sort the list based on ConnectionID (lowest to highest)
     std::sort(listOfConnections.begin(), listOfConnections.end());
 }
 
@@ -806,8 +778,6 @@ bool mtsManagerComponent::ConnectInternal(const std::string & clientComponentNam
                 success = false;
         }
         if (success) {
-            // Assign ConnectionID
-            clientInterfaceRequired->ConnectionID = ConnectionID;
             CMN_LOG_CLASS_INIT_VERBOSE << "ComponentConnect: successfully connected required/provided: "
                                        << clientComponentName << ":" << clientInterfaceName << " - "
                                        << serverComponentName << ":" << serverInterfaceName << std::endl;
@@ -818,19 +788,8 @@ bool mtsManagerComponent::ConnectInternal(const std::string & clientComponentNam
         }
     }
 
-    // Successful connection, now update data structures
-
-    mtsDescriptionConnection description(
-        clientComponentName, clientInterfaceName,
-        serverComponentName, serverInterfaceName,
-        ConnectionID);
-
-    // Increase connection id
-    if (ConnectionID + 1 == InvalidConnectionID) {
-        CMN_LOG_CLASS_INIT_ERROR << "Connect: connection id approached its upper limit: " << InvalidConnectionID << std::endl;
-    } else {
-        ++ConnectionID;
-    }
+    mtsDescriptionConnection description(clientComponentName, clientInterfaceName,
+                                         serverComponentName, serverInterfaceName);
     CMN_LOG_CLASS_RUN_VERBOSE << "ComponentConnect: successfully connected: " << description << std::endl;
     // Generate the event
     InterfaceComponentEvents_AddConnection(description);
@@ -870,7 +829,6 @@ bool mtsManagerComponent::DisconnectInternal(const std::string & clientComponent
     }
 
     // Handle disconnection between required/provided interfaces.
-    ConnectionIDType thisConnectionID = InvalidConnectionID;
     {
         mtsInterfaceRequired *clientInterfaceRequired = clientComponent->GetInterfaceRequired(clientInterfaceName);
         if (!clientInterfaceRequired) {
@@ -889,9 +847,10 @@ bool mtsManagerComponent::DisconnectInternal(const std::string & clientComponent
                                      << ", did not get original interface." << std::endl;
             return false;
         }
-        // Now, get the end-user interface for this client
-        mtsInterfaceProvided *endUserInterface = serverInterfaceProvided->FindEndUserInterfaceByName(clientInterfaceName);
-        if (!endUserInterface) {
+        // Different clients can use the same required interface name on this server.
+        mtsInterfaceProvided * endUserInterface = clientInterfaceRequired->InterfaceProvided;
+        if (!endUserInterface || (endUserInterface != serverInterfaceProvided
+                                  && endUserInterface->GetOriginalInterface() != serverInterfaceProvided)) {
             CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: failed to disconnect interfaces: "
                                      << clientComponentName << ":" << clientInterfaceName << " - "
                                      << serverComponentName << ":" << serverInterfaceName
@@ -973,8 +932,6 @@ bool mtsManagerComponent::DisconnectInternal(const std::string & clientComponent
         }
         clientInterfaceRequired->DetachCommands();
         if (success) {
-            thisConnectionID = clientInterfaceRequired->ConnectionID;
-            clientInterfaceRequired->ConnectionID = InvalidConnectionID;
             CMN_LOG_CLASS_INIT_VERBOSE << "ComponentDisconnect: successfully disconnected required/provided: "
                                        << clientComponentName << ":" << clientInterfaceName << " - "
                                        << serverComponentName << ":" << serverInterfaceName << std::endl;
@@ -988,39 +945,11 @@ bool mtsManagerComponent::DisconnectInternal(const std::string & clientComponent
 
     mtsDescriptionConnection description(
         clientComponentName, clientInterfaceName,
-        serverComponentName, serverInterfaceName,
-        thisConnectionID);
+        serverComponentName, serverInterfaceName);
 
     // Generate the event
     InterfaceComponentEvents_RemoveConnection(description);
     return true;
-}
-
-
-bool mtsManagerComponent::FindByConnectionID(mtsDescriptionConnection & arg) const
-{
-    typename ComponentMapType::const_iterator itComp;
-    for (itComp = ComponentMap.begin(); itComp != ComponentMap.end(); itComp++) {
-        mtsComponent *component = itComp->second;
-        // Get a list of required interfaces
-        std::vector<std::string> interfaceRequiredNames = component->GetNamesOfInterfacesRequired();
-        typename std::vector<std::string>::const_iterator itReq;
-        for (itReq = interfaceRequiredNames.begin(); itReq != interfaceRequiredNames.end(); ++itReq) {
-            const mtsInterfaceRequired * required = component->GetInterfaceRequired(*itReq);
-            if (required && (required->ConnectionID == arg.ConnectionID)) {
-                const mtsInterfaceProvided * provided = required->GetConnectedInterface();
-                if (provided) {
-                    provided = provided->GetOriginalInterface();
-                    arg.Client.ComponentName = itComp->first;
-                    arg.Client.InterfaceName = *itReq;
-                    arg.Server.ComponentName = provided->GetComponent()->GetName();
-                    arg.Server.InterfaceName = provided->GetName();
-                    return true;
-                }
-            }
-        }
-    }
-    return false;
 }
 
 

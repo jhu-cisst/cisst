@@ -131,13 +131,27 @@ void mtsComponentViewer::AddConnectionHandler(const mtsDescriptionConnection &co
     }
 }
 
+// uDraw needs an unambiguous, quoted-string-safe edge name for its callbacks.
+static std::string UDrawEdgeName(const mtsDescriptionConnection & connection)
+{
+    static constexpr char hex[] = "0123456789abcdef";
+    std::string name;
+    for (const auto * part : {&connection.Client.ComponentName, &connection.Client.InterfaceName,
+                              &connection.Server.ComponentName, &connection.Server.InterfaceName}) {
+        name += '_';
+        for (unsigned char byte : *part) {
+            name += hex[byte >> 4];
+            name += hex[byte & 15];
+        }
+    }
+    return name;
+}
+
 void mtsComponentViewer::RemoveConnectionHandler(const mtsDescriptionConnection &connection)
 {
     if (UDrawPipeConnected) {
-        char IDString[20];
         std::string message("graph(update([],[delete_edge(\"");
-        sprintf(IDString, "%d", connection.ConnectionID);
-        message.append(IDString);
+        message.append(UDrawEdgeName(connection));
         message.append("\")]))\n");
         CMN_LOG_CLASS_INIT_VERBOSE << "Sending " << message << std::endl;
         WriteString(UDrawPipe, message);
@@ -212,8 +226,8 @@ void mtsComponentViewer::ReadFromUDrawGraph()
     ReaderThreadFinished = false;
     while (!ReaderThreadFinished) {
         if (UDrawResponse == "") {
-            // Blocking read from pipe
-            UDrawResponse = UDrawPipe.ReadUntil(256, '\n');
+            // Edge callbacks include all four encoded endpoint names.
+            UDrawResponse = UDrawPipe.ReadUntil(4096, '\n');
             // Wake up Component Viewer (mtsTaskFromSignal) to process response
             PostCommandQueuedMethod();
             // Wait until component viewer signals that it is ready for new data
@@ -319,13 +333,12 @@ void mtsComponentViewer::ProcessResponse(void)
             std::string arg1, arg2;
             ParseArgs(args, arg1, arg2);
             if (arg2 == "disconnect") {
-                int connectionID;
-                if (sscanf(arg1.c_str(), "%d", &connectionID) == 1) {
-                    CMN_LOG_CLASS_RUN_VERBOSE << "Disconnecting connection ID " << connectionID << std::endl;
-                    ManagerComponentServices->Disconnect(static_cast<ConnectionIDType>(connectionID));
+                for (const auto & connection : ManagerComponentServices->GetListOfConnections()) {
+                    if (UDrawEdgeName(connection) == arg1) {
+                        ManagerComponentServices->Disconnect(connection);
+                        break;
+                    }
                 }
-                else
-                    CMN_LOG_CLASS_RUN_ERROR << "Could not parse connection ID from: " << arg1 << std::endl;
             }
         }
         else if (command == "popup_selection_node") {
@@ -495,12 +508,10 @@ std::string mtsComponentViewer::GetConnectionInUDrawGraphFormat(const mtsDescrip
         swapped = true;
     }
 
-    char IDString[20];
     std::string message("graph(update([],[new_edge(\"");
-    sprintf(IDString, "%d", connection.ConnectionID);
-    message.append(IDString);
+    message.append(UDrawEdgeName(connection));
     message.append("\", \"CONNECTION\", [a(\"OBJECT\", \"");
-    message.append(IDString);
+    message.append(connection.Client.InterfaceName + " -> " + connection.Server.InterfaceName);
     message.append("\"), a(\"INFO\", \"");
     message.append(connection.Client.InterfaceName + "<->" + connection.Server.InterfaceName);
     message.append("\")");

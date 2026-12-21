@@ -7,6 +7,8 @@
 
 #include "mtsManagerLocalTest.h"
 
+#include <algorithm>
+
 #include <cisstMultiTask/mtsForwardDeclarations.h>
 #include <cisstMultiTask/mtsManagerLocal.h>
 #include <cisstMultiTask/mtsStateTable.h>
@@ -248,11 +250,24 @@ void mtsManagerLocalTest::TestConnectDisconnect(void)
     CPPUNIT_ASSERT(!localManager->Connect(device2->GetName(), "r1", continuous1->GetName(), "p2"));
     CPPUNIT_ASSERT(!localManager->Connect(fromCallback1->GetName(), "r1", continuous1->GetName(), "p2"));
 
-    // Disconnect all current connections
+    // Both clients use "r1" on the same server. Disconnect the later one first.
+    const mtsDescriptionConnection first(device2->GetName(), "r1", continuous1->GetName(), "p2");
+    const mtsDescriptionConnection second(fromCallback1->GetName(), "r1", continuous1->GetName(), "p2");
+    auto connections = localManager->GetListOfConnections();
+    CPPUNIT_ASSERT(std::is_sorted(connections.begin(), connections.end()));
+    CPPUNIT_ASSERT_EQUAL(1, int(std::count(connections.begin(), connections.end(), first)));
+    CPPUNIT_ASSERT_EQUAL(1, int(std::count(connections.begin(), connections.end(), second)));
+
+    // Another client's "r1" is connected to "p1".
+    CPPUNIT_ASSERT(!localManager->Disconnect(fromCallback1->GetName(), "r1", continuous1->GetName(), "p1"));
+    CPPUNIT_ASSERT(localManager->Disconnect(fromCallback1->GetName(), "r1", continuous1->GetName(), "p2"));
+    connections = localManager->GetListOfConnections();
+    CPPUNIT_ASSERT_EQUAL(1, int(std::count(connections.begin(), connections.end(), first)));
+    CPPUNIT_ASSERT_EQUAL(0, int(std::count(connections.begin(), connections.end(), second)));
+
     CPPUNIT_ASSERT(localManager->Disconnect(periodic1->GetName(), "r1", continuous1->GetName(), "p1"));
     CPPUNIT_ASSERT(localManager->Disconnect(periodic1->GetName(), "r2", continuous1->GetName(), "p2"));
     CPPUNIT_ASSERT(localManager->Disconnect(device2->GetName(), "r1", continuous1->GetName(), "p2"));
-    CPPUNIT_ASSERT(localManager->Disconnect(fromCallback1->GetName(), "r1", continuous1->GetName(), "p2"));
 
     // Should succeed: new connections
     CPPUNIT_ASSERT(localManager->Connect(periodic1->GetName(), "r1", continuous1->GetName(), "p1"));

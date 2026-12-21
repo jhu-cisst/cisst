@@ -244,8 +244,6 @@ public:
                  const std::string & serverComponentName, const std::string & serverInterfaceProvidedName);
 
     /*! Disconnect two interfaces */
-    bool Disconnect(const ConnectionIDType connectionID);
-
     bool Disconnect(const std::string & clientComponentName, const std::string & clientInterfaceRequiredName,
                     const std::string & serverComponentName, const std::string & serverInterfaceProvidedName);
 

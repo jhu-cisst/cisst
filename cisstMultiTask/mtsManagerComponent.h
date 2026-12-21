@@ -43,9 +43,6 @@ protected:
     typedef cmnNamedMap<mtsComponent> ComponentMapType;
     ComponentMapType ComponentMap;
 
-    /*! Counter to issue a new connection ID. */
-    ConnectionIDType ConnectionID;
-
     /*! Functions for InterfaceComponent's required interface.  Since one
         manager component client needs to be able to handle multiple user
         components, we keep a list of function objects using named map with
@@ -108,8 +105,6 @@ protected:
     bool DisconnectInternal(const std::string & clientComponentName, const std::string & clientInterfaceName,
                             const std::string & serverComponentName, const std::string & serverInterfaceName,
                             const std::string & requestComponentName);
-
-    bool FindByConnectionID(mtsDescriptionConnection & arg) const;
 
     //*************************************** OTHER METHODS *********************************************
 

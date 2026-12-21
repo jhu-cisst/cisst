@@ -72,6 +72,7 @@ Several OS wrappers were replaced by standard C++17 primitives:
 cisstMultiTask
 ~~~~~~~~~~~~~~
 
+-  **Numeric connection IDs removed**. Call ``Disconnect(clientComponent, requiredInterface, serverComponent, providedInterface)`` or pass an ``mtsDescriptionConnection`` to ``mtsManagerComponentServices::Disconnect``. Connection lists are sorted by client and server endpoint names. Rebuild consumers because the layout and serialized representation of ``mtsDescriptionConnection`` changed.
 -  **Input/output interfaces removed**: ``mtsInterfaceInput`` and ``mtsInterfaceOutput`` have been removed; components use only provided (``mtsInterfaceProvided``) and required (``mtsInterfaceRequired``) interfaces.
 -  **Process names stripped from APIs**: obsolete process-name parameters were removed from ``mtsManagerLocal``, ``mtsManagerComponent``, ``mtsManagerComponentServices``, ``mtsParameterTypes``, and Python bindings. Commands such as ``GetNamesOfComponents``, ``GetDescriptionsOfComponents``, and ``GetListOfComponentClasses`` are now ``Read`` commands without a process-name argument.
 -  **``std::chrono`` timing**: ``mtsStateTable`` ``Tic``/``Toc`` timestamps now use ``std::chrono::steady_clock`` instead of ``osaTimeServer``.
