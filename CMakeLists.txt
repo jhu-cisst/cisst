@@ -201,11 +201,20 @@ if (CISST_cisstInteractive)
   set (CISST_HAS_PYTHON ON CACHE BOOL "Build the Python wrappers for cisst with pybind11." FORCE)
 endif ()
 
+# Required: Eigen 3.4 or newer (5.x supported), provided by the system or a
+# package manager.  Found here, before cisst-dependencies, so the imported
+# target is visible to all subdirectories (including fetched EigenQt).
+find_package (Eigen3 CONFIG REQUIRED)
+if (Eigen3_VERSION VERSION_LESS 3.4)
+  message (FATAL_ERROR "cisst requires Eigen 3.4 or newer (found ${Eigen3_VERSION} in ${Eigen3_DIR})")
+endif ()
+# Eigen 5 no longer sets the legacy variables used by orocos_kdl's config file
+set (EIGEN3_FOUND TRUE)
+get_target_property (EIGEN3_INCLUDE_DIR Eigen3::Eigen INTERFACE_INCLUDE_DIRECTORIES)
+
 # Use a separate directory to find external dependencies, this allows
 # to include some CMake "use" files without polluting the environment
 add_subdirectory (cisst-dependencies)
-
-find_package (Eigen3 CONFIG REQUIRED)
 
 if (CISST_HAS_QT)
   find_package (Qt${CISST_QT_VERSION} REQUIRED COMPONENTS ${CISST_QT_COMPONENTS})

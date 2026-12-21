@@ -9,7 +9,7 @@ Build System & Dependencies
 ---------------------------
 
 -  **C++17 required**: all cisst libraries now require C++17 (``cxx_std_17``) and CMake 3.16+.
--  **Eigen3 (required)**: replaces ``cisstVector`` and ``cisstNumerical``. CMake uses an installed ``Eigen3`` package or fetches Eigen 3.4.0 automatically via ``FetchContent``.
+-  **Eigen3 (required)**: replaces ``cisstVector`` and ``cisstNumerical``. An installed Eigen 3.4 or newer (5.x supported) is required.
 -  **Orocos KDL (required)**: ``orocos_kdl`` is now a required dependency for kinematics and dynamics alongside ``cisstRobot``.
 -  **EigenQt replaces ``cisstVectorQt``**: Qt builds use `jhu-cisst/eigen-qt <https://github.com/jhu-cisst/eigen-qt>`__, fetched via ``FetchContent`` when ``CISST_USE_EXTERNAL=ON`` and not installed on the system. ``EigenQt`` and ``cisst`` must use the same Qt major version (Qt 5 or Qt 6).
 -  **QtNodes & CppUnit use ``FetchContent``**: when ``CISST_USE_EXTERNAL=ON``, missing ``QtNodes`` (for ``CISST_HAS_QTNODES=ON``) and ``CppUnit`` packages are fetched via ``FetchContent`` instead of ``ExternalProject``.

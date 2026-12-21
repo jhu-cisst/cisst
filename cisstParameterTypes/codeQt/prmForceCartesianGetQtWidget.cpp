@@ -7,7 +7,7 @@
 
 #include <cisstParameterTypes/prmForceCartesianGetQtWidget.h>
 
-#include <eigenqt/WrenchWidget.h>
+#include <EigenQt/WrenchWidget.h>
 #include <cisstMultiTask/mtsInterfaceRequired.h>
 
 #include <QVBoxLayout>

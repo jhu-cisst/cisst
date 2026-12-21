@@ -12,7 +12,7 @@
 #include <QGridLayout>
 #include <QLabel>
 #include <QWidget>
-#include <eigenqt/Plot2DWidget.h>
+#include <EigenQt/Plot2DWidget.h>
 
 
 class displayQtWidget: public QWidget

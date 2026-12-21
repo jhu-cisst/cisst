@@ -9,7 +9,7 @@
 #define _prmPositionCartesianArrayGetQtWidget_h
 
 #include <cisstCommon/cmnUnits.h>
-#include <eigenqt/ForwardDeclarations.h>
+#include <EigenQt/ForwardDeclarations.h>
 #include <cisstMultiTask/mtsComponent.h>
 
 #include <QWidget>

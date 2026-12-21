@@ -9,7 +9,7 @@
 #define _prmForceCartesianGetQtWidget_h
 
 #include <cisstCommon/cmnUnits.h>
-#include <eigenqt/FrameWidget.h>
+#include <EigenQt/FrameWidget.h>
 #include <cisstMultiTask/mtsComponent.h>
 #include <cisstParameterTypes/prmForceCartesianGet.h>
 

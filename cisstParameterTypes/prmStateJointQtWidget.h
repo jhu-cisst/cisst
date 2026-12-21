@@ -10,7 +10,7 @@
 
 #include <QWidget>
 
-#include <eigenqt/VectorWidget.h>
+#include <EigenQt/VectorWidget.h>
 #include <cisstMultiTask/mtsComponent.h>
 #include <cisstParameterTypes/prmStateJoint.h>
 #include <cisstParameterTypes/prmConfigurationJoint.h>

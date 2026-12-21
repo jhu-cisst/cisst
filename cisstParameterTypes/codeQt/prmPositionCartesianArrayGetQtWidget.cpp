@@ -15,7 +15,7 @@
 
 // cisst
 #include <cisstCommon/cmnConstants.h>
-#include <eigenqt/PositionsWidget.h>
+#include <EigenQt/PositionsWidget.h>
 #include <cisstMultiTask/mtsInterfaceRequired.h>
 #include <cisstParameterTypes/prmPositionCartesianArrayGet.h>
 #include <cisstParameterTypes/prmPositionCartesianArrayGetQtWidget.h>

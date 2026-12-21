@@ -13,8 +13,8 @@
 #include <cisstCommon/cmnUnits.h>
 #include <cisstMultiTask/mtsComponent.h>
 #include <cisstParameterTypes/prmInputData.h>
-#include <eigenqt/Plot2DWidget.h>
-#include <eigenqt/VectorWidget.h>
+#include <EigenQt/Plot2DWidget.h>
+#include <EigenQt/VectorWidget.h>
 
 // Always include last
 #include <cisstParameterTypes/prmExportQt.h>

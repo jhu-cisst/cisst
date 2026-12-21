@@ -14,7 +14,7 @@ To clone ``cisst`` and most of the ``saw`` components, use: ``sh git clone https
 External packages
 -----------------
 
--  **Eigen3** (required): replaces the removed ``cisstVector`` and ``cisstNumerical`` libraries for linear algebra and 3D transforms. CMake first looks for an installed ``Eigen3`` package; if not found, Eigen 3.4.0 is downloaded automatically via CMake ``FetchContent``.
+-  **Eigen3** (required): replaces the removed ``cisstVector`` and ``cisstNumerical`` libraries for linear algebra and 3D transforms. Eigen 3.4 or newer (5.x supported) must be installed, e.g. ``sudo apt install libeigen3-dev``, ``brew install eigen``, or the vcpkg ``eigen3`` port. Use the same Eigen that Orocos KDL was built against.
 
 -  **Orocos KDL** (required): required for kinematics and dynamics (``orocos_kdl``). On Ubuntu install ``liborocos-kdl-dev`` (or use the ROS 2 desktop packages), on macOS install ``orocos-kdl`` via Homebrew, and on Windows it is listed in ``vcpkg.json``.
 

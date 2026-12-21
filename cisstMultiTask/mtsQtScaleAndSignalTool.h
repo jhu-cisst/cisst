@@ -11,7 +11,7 @@
 #include <QWidget>
 #include <QTreeWidget>
 
-#include <eigenqt/Plot2DWidget.h>
+#include <EigenQt/Plot2DWidget.h>
 
 #include <cisstMultiTask/mtsForwardDeclarations.h>
 #include <cisstMultiTask/mtsManagerLocal.h>

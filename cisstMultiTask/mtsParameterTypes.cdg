@@ -124,6 +124,10 @@ class {
     inline-header {
     public:
        mtsDescriptionInterfaceFullName(const std::string & componentName, const std::string & interfaceName, const std::set<std::string> & tags = std::set<std::string>());
+       bool operator < (const mtsDescriptionInterfaceFullName & other) const {
+           return ((ComponentName < other.ComponentName)
+                   || ((ComponentName == other.ComponentName) && (InterfaceName < other.InterfaceName)));
+       }
     }
 }
 
@@ -163,8 +167,7 @@ namespace std {
         bool operator()(const mtsDescriptionInterfaceFullName & a,
                         const mtsDescriptionInterfaceFullName & b) const
         {
-            return ((a.ComponentName < b.ComponentName)
-                    || ((a.ComponentName == b.ComponentName) && (a.InterfaceName < b.InterfaceName)));
+            return (a < b);
         }
     };
 }

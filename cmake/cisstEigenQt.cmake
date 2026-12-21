@@ -41,7 +41,7 @@ endif ()
 include (FetchContent)
 set (CISST_EIGENQT_GIT_REPOSITORY "https://github.com/jhu-cisst/eigen-qt.git"
      CACHE STRING "Git repository for the EigenQt dependency")
-set (CISST_EIGENQT_GIT_TAG "cd7e355c6f0c0dd621e6ac7cc987df101297fdb8"
+set (CISST_EIGENQT_GIT_TAG "27acb9107ca4a66f84ee5408ea0f55b7c6c83f83"
      CACHE STRING "Git revision for the EigenQt dependency")
 mark_as_advanced (CISST_EIGENQT_GIT_REPOSITORY CISST_EIGENQT_GIT_TAG)
 

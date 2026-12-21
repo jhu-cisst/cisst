@@ -9,7 +9,7 @@
 #define _prmPositionCartesianGetQtWidget_h
 
 #include <QWidget>
-#include <eigenqt/FrameWidget.h>
+#include <EigenQt/FrameWidget.h>
 #include <cisstParameterTypes/prmPositionCartesianGet.h>
 
 // Always include last
