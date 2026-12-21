@@ -35,62 +35,50 @@
 
 CMN_IMPLEMENT_SERVICES(mtsSocketProxyClientConstructorArg);
 
-void mtsSocketProxyClientConstructorArg::SerializeRaw(std::ostream & outputStream) const
+void mtsSocketProxyClientConstructorArg::SerializeBinary(std::ostream & outputStream) const
 {
-    mtsGenericObject::SerializeRaw(outputStream);
-    cmnSerializeRaw(outputStream, Name);
-    cmnSerializeRaw(outputStream, IP);
-    cmnSerializeRaw(outputStream, Port);
+    mtsGenericObject::SerializeBinary(outputStream);
+    cmnData<std::string>::SerializeBinary(Name, outputStream);
+    cmnData<decltype(IP)>::SerializeBinary(IP, outputStream);
+    cmnData<decltype(Port)>::SerializeBinary(Port, outputStream);
 }
 
-void mtsSocketProxyClientConstructorArg::DeSerializeRaw(std::istream & inputStream)
+void mtsSocketProxyClientConstructorArg::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    mtsGenericObject::DeSerializeRaw(inputStream);
-    cmnDeSerializeRaw(inputStream, Name);
-    cmnDeSerializeRaw(inputStream, IP);
-    cmnDeSerializeRaw(inputStream, Port);
+    mtsGenericObject::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+    cmnData<std::string>::DeSerializeBinary(Name, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(IP)>::DeSerializeBinary(IP, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(Port)>::DeSerializeBinary(Port, inputStream, localFormat, remoteFormat);
 }
 
-void mtsSocketProxyClientConstructorArg::ToStream(std::ostream & outputStream) const
+std::string mtsSocketProxyClientConstructorArg::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "Name: " << Name
                  << ", IP: " << IP
                  << ", Port: " << Port << std::endl;
+    return outputStream.str();
 }
 
-void mtsSocketProxyClientConstructorArg::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                                     bool headerOnly, const std::string & headerPrefix) const
+void mtsSocketProxyClientConstructorArg::SerializeText(std::ostream & output, char delimiter) const
 {
-    mtsGenericObject::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-    if (headerOnly) {
-        outputStream << headerPrefix << "-name" << delimiter
-                     << headerPrefix << "-ip" << delimiter
-                     << headerPrefix << "-port";
-    } else {
-        outputStream << this->Name << delimiter
-                     << this->IP << delimiter
-                     << this->Port;
-    }
+    mtsGenericObject::SerializeText(output, delimiter);
+    cmnDataSerializeTextFields(output, delimiter, Name, IP, Port);
 }
 
-bool mtsSocketProxyClientConstructorArg::FromStreamRaw(std::istream & inputStream, const char delimiter)
+std::string mtsSocketProxyClientConstructorArg::SerializeDescription(char delimiter, const std::string & prefix) const
 {
-    mtsGenericObject::FromStreamRaw(inputStream, delimiter);
-    if (inputStream.fail())
-        return false;
-    inputStream >> Name >> IP >> Port;
-    // PK TEMP: cmnData<std::string>::SerializeText adds an escape character ('\') before each space.
-    // Same problem exists in other constructor arg FromStreamRaw methods.
-    size_t len = Name.length();
-    if (Name[len-1] == '\\')
-        Name.erase(len-1);
-    len = IP.length();
-    if (IP[len-1] == '\\')
-        IP.erase(len-1);
-    // END TEMP
-    if (inputStream.fail())
-        return false;
-    return (typeid(*this) == typeid(mtsSocketProxyClientConstructorArg));
+    const std::string name = prefix.empty() ? "" : prefix + ".";
+    return mtsGenericObject::SerializeDescription(delimiter, prefix)
+        + delimiter + name + "Name"
+        + delimiter + name + "IP"
+        + delimiter + name + "Port";
+}
+
+void mtsSocketProxyClientConstructorArg::DeSerializeText(std::istream & input, char delimiter)
+{
+    mtsGenericObject::DeSerializeText(input, delimiter);
+    cmnDataDeSerializeTextFields(input, delimiter, Name, IP, Port);
 }
 
 //********************************* EventReceiverWriteProxy **********************************************

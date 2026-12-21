@@ -12,6 +12,9 @@
 
 #include "mtsTypesTest.h"
 
+#include <memory>
+#include <sstream>
+
 class mtsTypesTestServer: public mtsTaskFromCallback {
     CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_ALL);
 
@@ -129,3 +132,44 @@ void mtsTypesTest::TestBool(void)
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(mtsTypesTest);
+
+void mtsTypesTest::TestSerialization(void)
+{
+    stdDoubleVec values{1.5, 2.5};
+    mtsGenericObjectProxyRef<stdDoubleVec> source(values);
+    source.SetTimestamp(3.5);
+    source.SetAutomaticTimestamp(false);
+    source.SetValid(true);
+    const cmnGenericObject & object = source;
+
+    std::ostringstream readable;
+    readable << object;
+    CPPUNIT_ASSERT_EQUAL(object.HumanReadable(), readable.str());
+
+    std::stringstream text;
+    object.SerializeText(text);
+    CPPUNIT_ASSERT_EQUAL(std::string("3.5,0,1,2,1.5,2.5"), text.str());
+    CPPUNIT_ASSERT_EQUAL(std::string("Timestamp,AutomaticTimestamp,Valid,Data.size,Data[0],Data[1]"),
+                         object.SerializeDescription());
+    CPPUNIT_ASSERT_EQUAL(std::string("v.Timestamp;v.AutomaticTimestamp;v.Valid;v.Data.size;v.Data[0];v.Data[1]"),
+                         object.SerializeDescription(';', "v"));
+    mtsStdDoubleVecProxy restored;
+    restored.DeSerializeText(text);
+    CPPUNIT_ASSERT(restored.GetData() == values);
+    CPPUNIT_ASSERT_EQUAL(source.Timestamp(), restored.Timestamp());
+
+    std::stringstream binary;
+    cmnSerializer writer(binary);
+    writer.Serialize(object);
+    writer.Serialize(object);
+    cmnDeSerializer reader(binary);
+    std::unique_ptr<cmnGenericObject> copy(reader.DeSerialize());
+    const auto * proxy = dynamic_cast<const mtsStdDoubleVecProxy *>(copy.get());
+    CPPUNIT_ASSERT(proxy);
+    CPPUNIT_ASSERT(proxy->GetData() == values);
+    CPPUNIT_ASSERT_EQUAL(source.Valid(), proxy->Valid());
+    CPPUNIT_ASSERT_EQUAL(source.AutomaticTimestamp(), proxy->AutomaticTimestamp());
+    restored.GetData().clear();
+    reader.DeSerialize(restored);
+    CPPUNIT_ASSERT(restored.GetData() == values);
+}

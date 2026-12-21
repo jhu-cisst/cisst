@@ -20,27 +20,26 @@ void prmVelocityJointSet::SetSize(size_type size)
     DecelerationMember.resize(size);
 }
 
-void prmVelocityJointSet::SerializeRaw(std::ostream & outputStream) const
+void prmVelocityJointSet::SerializeBinary(std::ostream & outputStream) const
 {
-    BaseType::SerializeRaw(outputStream);
+    BaseType::SerializeBinary(outputStream);
 
     cmnData<Eigen::ArrayX<bool>>::SerializeBinary(MaskMember, outputStream);
     cmnData<Eigen::VectorXd>::SerializeBinary(GuardMember, outputStream);
     cmnData<Eigen::VectorXd>::SerializeBinary(GoalMember, outputStream);
     cmnData<Eigen::VectorXd>::SerializeBinary(AccelerationMember, outputStream);
     cmnData<Eigen::VectorXd>::SerializeBinary(DecelerationMember, outputStream);
-    cmnSerializeRaw(outputStream, IsPositionGuardedMember);
+    cmnData<decltype(IsPositionGuardedMember)>::SerializeBinary(IsPositionGuardedMember, outputStream);
 }
 
-void prmVelocityJointSet::DeSerializeRaw(std::istream & inputStream)
+void prmVelocityJointSet::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    BaseType::DeSerializeRaw(inputStream);
+    BaseType::DeSerializeBinary(inputStream, localFormat, remoteFormat);
 
-    cmnDataFormat format;
-    cmnData<Eigen::ArrayX<bool>>::DeSerializeBinary(MaskMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(GuardMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(GoalMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(AccelerationMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(DecelerationMember, inputStream, format, format);
-    cmnDeSerializeRaw(inputStream,IsPositionGuardedMember);
+    cmnData<Eigen::ArrayX<bool>>::DeSerializeBinary(MaskMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(GuardMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(GoalMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(AccelerationMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(DecelerationMember, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(IsPositionGuardedMember)>::DeSerializeBinary(IsPositionGuardedMember, inputStream, localFormat, remoteFormat);
 }

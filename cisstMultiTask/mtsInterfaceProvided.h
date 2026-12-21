@@ -576,7 +576,7 @@ class CISST_EXPORT mtsInterfaceProvided: public mtsInterface {
     size_t ProcessMailBoxes(void);
 
     /*! Send a human readable description of the interface. */
-    void ToStream(std::ostream & outputStream) const override;
+    std::string HumanReadable(void) const override;
 
  protected:
 

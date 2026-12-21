@@ -7,7 +7,7 @@
 
 /*!
   \file
-  \brief Declaration of cmnSerializer and functions cmnSerializeRaw
+  \brief Declaration of cmnSerializer
 */
 #pragma once
 
@@ -26,113 +26,8 @@
 #include <fstream>
 #include <cstddef>
 
+#include <cisstCommon/cmnDataFunctionsString.h>
 #include <cisstCommon/cmnExport.h>
-
-
-// Implementation class to provide serialization when _elementType is not derived from cmnGenericObject
-template <class _elementType, bool>
-class cmnSerializeRawImpl
-{
-public:
-    static void SerializeRaw(std::ostream & outputStream, const _elementType & data) CISST_THROW(std::runtime_error)
-    {
-        outputStream.write(reinterpret_cast<const char *>(&data), sizeof(_elementType));
-        if (outputStream.fail()) {
-            cmnThrow("cmnSerializeRaw(_elementType): Error occured with std::ostream::write");
-        }
-    }
-};
-
-// Implementation class to provide serialization when _elementType is derived from cmnGenericObject
-template <class _elementType>
-class cmnSerializeRawImpl<_elementType, true>
-{
-public:
-    static void SerializeRaw(std::ostream & outputStream, const _elementType & data) CISST_THROW(std::runtime_error)
-    {
-        data.SerializeRaw(outputStream);
-    }
-};
-
-/*! Serialization helper function for a basic type.  If the type is derived
-    from cmnGenericObject, it just calls the SerializeRaw member function.
-    Otherwise, it performs a cast to char pointer (<code>char *</code>) using
-    <code>reinterpret_cast</code> and then writes the result to the
-    output stream.  If the write operation fails, an exception is thrown
-    (<code>std::runtime_error</code>). */
-
-template <class _elementType>
-inline void cmnSerializeRaw(std::ostream & outputStream, const _elementType & data)
-    CISST_THROW(std::runtime_error)
-{
-    typedef cmnSerializeRawImpl<_elementType, cmnIsDerivedFrom<_elementType, cmnGenericObject>::IS_DERIVED> impl;
-    impl::SerializeRaw(outputStream, data);
-}
-
-
-/*! Serialization helper function for size object.  This function
-  converts a size_t object to an unsigned long long int before using
-  cmnSerializeRaw.  This operation is required for all size_t as the
-  writer/reader can be both 32 bits or 64 bits programs.
-
-  This function should be use to implement the SerializeRaw method of
-  classes derived from cmnGenericObject. */
-inline void cmnSerializeSizeRaw(std::ostream & outputStream, const size_t & data)
-    CISST_THROW(std::runtime_error)
-{
-    unsigned long long int dataToSend = data;
-    cmnSerializeRaw(outputStream, dataToSend);
-}
-
-
-/*! Serialization helper function for an STL string.  This function
-  first serializes the string size and then writes all the string
-  characters (<code>char</code>) to the output stream.  If the write
-  operation fails, an exception is thrown
-  (<code>std::runtime_error</code>). */
-inline void cmnSerializeRaw(std::ostream & outputStream, const std::string & data)
-    CISST_THROW(std::runtime_error)
-{
-    const std::string::size_type size = data.size();
-    cmnSerializeSizeRaw(outputStream, size);
-    outputStream.write(data.c_str(), size * sizeof(std::string::value_type));
-    if (outputStream.fail()) {
-        cmnThrow("cmnSerializeRaw(std::string): Error occured with std::ostream::write");
-    }
-}
-
-
-template <class _elementType>
-inline void cmnSerializeRaw(std::ostream & outputStream, const std::vector<_elementType> & data)
-    CISST_THROW(std::runtime_error);
-
-/*! Serialize a fixed-size STL array element by element, without a size prefix. */
-template <class _elementType, size_t _size>
-inline void cmnSerializeRaw(std::ostream & outputStream, const std::array<_elementType, _size> & data)
-{
-    for (const auto & value : data) {
-        cmnSerializeRaw(outputStream, value);
-    }
-}
-
-/*! Serialize an STL vector's size followed by each element. */
-template <class _elementType>
-inline void cmnSerializeRaw(std::ostream & outputStream, const std::vector<_elementType> & data)
-    CISST_THROW(std::runtime_error)
-{
-    const typename std::vector<_elementType>::size_type size = data.size();
-    cmnSerializeSizeRaw(outputStream, size);
-    for (size_t i = 0; i < size; i++) {
-        // libc++ can return a proxy even for const vector<bool> elements.
-        const _elementType & value = data[i];
-        cmnSerializeRaw(outputStream, value);
-        if (outputStream.fail()) {
-            cmnThrow("cmnSerializeRaw(std::vector<_elementType>): Error occured with std::ostream::write");
-        }
-    }
-}
-
-
 /*!
   \brief Serialization utility class.
   \ingroup cisstCommon
@@ -190,17 +85,17 @@ public:
       object has been serialized using SerializeServices.  Once this
       is done, it will serialize the class identifier (pointer on the
       class information, see cmnClassServices and cmnClassRegister)
-      and finally call the object's method <code>SerializeRaw</code>.
+      and finally call the object's method <code>SerializeBinary</code>.
 
       \param object An object of a class derived from cmnGenericObject.  The
       class of the object must have the virtual method
-      <code>SerializeRaw</code> re-defined to properly serialize the
+      <code>SerializeBinary</code> re-defined to properly serialize the
       content of the object.
       \param serializeObject If true, object content is serialized.
              If false, only class services is serialized and object
              content is not serialized. True by default.
 
-      \note As this method relies on cmnSerializeRaw, it might throw
+      \note As this method relies on cmnSerializeBinary, it might throw
       an exception.
      */
     void Serialize(const cmnGenericObject & object, const bool serializeObject = true);
@@ -226,7 +121,7 @@ public:
       <code>className::Services()</code> or
       <code>object.Services()</code> to retrieve the correct pointer.
 
-      \note As this method relies on cmnSerializeRaw, it might throw
+      \note As this method relies on cmnSerializeBinary, it might throw
       an exception.
     */
     void SerializeServices(const cmnClassServicesBase * servicesPointer);

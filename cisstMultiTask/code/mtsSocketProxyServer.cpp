@@ -32,58 +32,54 @@
 
 CMN_IMPLEMENT_SERVICES(mtsSocketProxyServerConstructorArg);
 
-void mtsSocketProxyServerConstructorArg::SerializeRaw(std::ostream & outputStream) const
+void mtsSocketProxyServerConstructorArg::SerializeBinary(std::ostream & outputStream) const
 {
-    mtsGenericObject::SerializeRaw(outputStream);
-    cmnSerializeRaw(outputStream, Name);
-    cmnSerializeRaw(outputStream, ComponentName);
-    cmnSerializeRaw(outputStream, ProvidedInterfaceName);
-    cmnSerializeRaw(outputStream, Port);
+    mtsGenericObject::SerializeBinary(outputStream);
+    cmnData<std::string>::SerializeBinary(Name, outputStream);
+    cmnData<decltype(ComponentName)>::SerializeBinary(ComponentName, outputStream);
+    cmnData<decltype(ProvidedInterfaceName)>::SerializeBinary(ProvidedInterfaceName, outputStream);
+    cmnData<decltype(Port)>::SerializeBinary(Port, outputStream);
 }
 
-void mtsSocketProxyServerConstructorArg::DeSerializeRaw(std::istream & inputStream)
+void mtsSocketProxyServerConstructorArg::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    mtsGenericObject::DeSerializeRaw(inputStream);
-    cmnDeSerializeRaw(inputStream, Name);
-    cmnDeSerializeRaw(inputStream, ComponentName);
-    cmnDeSerializeRaw(inputStream, ProvidedInterfaceName);
-    cmnDeSerializeRaw(inputStream, Port);
+    mtsGenericObject::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+    cmnData<std::string>::DeSerializeBinary(Name, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(ComponentName)>::DeSerializeBinary(ComponentName, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(ProvidedInterfaceName)>::DeSerializeBinary(ProvidedInterfaceName, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(Port)>::DeSerializeBinary(Port, inputStream, localFormat, remoteFormat);
 }
 
-void mtsSocketProxyServerConstructorArg::ToStream(std::ostream & outputStream) const
+std::string mtsSocketProxyServerConstructorArg::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "Name: " << Name
                  << ", ComponentName: " << ComponentName
                  << ", ProvidedInterfaceName: " << ProvidedInterfaceName
                  << ", Port: " << Port << std::endl;
+    return outputStream.str();
 }
 
-void mtsSocketProxyServerConstructorArg::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                                bool headerOnly, const std::string & headerPrefix) const
+void mtsSocketProxyServerConstructorArg::SerializeText(std::ostream & output, char delimiter) const
 {
-    mtsGenericObject::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-    if (headerOnly) {
-        outputStream << headerPrefix << "-name" << delimiter
-                     << headerPrefix << "-componentName" << delimiter
-                     << headerPrefix << "-providedInterfaceName" << delimiter
-                     << headerPrefix << "-port";
-    } else {
-        outputStream << this->Name << delimiter
-                     << this->ComponentName << delimiter
-                     << this->ProvidedInterfaceName << delimiter
-                     << this->Port;
-    }
+    mtsGenericObject::SerializeText(output, delimiter);
+    cmnDataSerializeTextFields(output, delimiter, Name, ComponentName, ProvidedInterfaceName, Port);
 }
 
-bool mtsSocketProxyServerConstructorArg::FromStreamRaw(std::istream & inputStream, const char delimiter)
+std::string mtsSocketProxyServerConstructorArg::SerializeDescription(char delimiter, const std::string & prefix) const
 {
-    mtsGenericObject::FromStreamRaw(inputStream, delimiter);
-    if (inputStream.fail())
-        return false;
-    inputStream >> Name >> ComponentName >> ProvidedInterfaceName >> Port;
-    if (inputStream.fail())
-        return false;
-    return (typeid(*this) == typeid(mtsSocketProxyServerConstructorArg));
+    const std::string name = prefix.empty() ? "" : prefix + ".";
+    return mtsGenericObject::SerializeDescription(delimiter, prefix)
+        + delimiter + name + "Name"
+        + delimiter + name + "ComponentName"
+        + delimiter + name + "ProvidedInterfaceName"
+        + delimiter + name + "Port";
+}
+
+void mtsSocketProxyServerConstructorArg::DeSerializeText(std::istream & input, char delimiter)
+{
+    mtsGenericObject::DeSerializeText(input, delimiter);
+    cmnDataDeSerializeTextFields(input, delimiter, Name, ComponentName, ProvidedInterfaceName, Port);
 }
 
 //********************************* Event Senders (Void and Write) ******************************************

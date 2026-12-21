@@ -15,23 +15,23 @@
 CMN_IMPLEMENT_SERVICES(mtsComponentPointer)
 CMN_IMPLEMENT_SERVICES(mtsManagerComponentServices)
 
-void mtsComponentPointer::ToStream(std::ostream & outputStream) const
+std::string mtsComponentPointer::HumanReadable(void) const
 {
-    mtsGenericObject::ToStream(outputStream);
+    std::ostringstream outputStream;
+    outputStream << mtsGenericObject::HumanReadable();
     outputStream << ", " << component << "("
-                 << component->GetName() << ")" << std::endl;
+                 << (component ? component->GetName() : "null") << ")";
+    return outputStream.str();
 }
 
-void mtsComponentPointer::SerializeRaw(std::ostream & outputStream) const
+void mtsComponentPointer::SerializeBinary(std::ostream &) const
 {
-    mtsGenericObject::SerializeRaw(outputStream);
-    cmnSerializeRaw(outputStream, component);
+    cmnThrow("Process-local pointers cannot be serialized");
 }
 
-void mtsComponentPointer::DeSerializeRaw(std::istream & inputStream)
+void mtsComponentPointer::DeSerializeBinary(std::istream &, const cmnDataFormat &, const cmnDataFormat &)
 {
-    mtsGenericObject::DeSerializeRaw(inputStream);
-    cmnDeSerializeRaw(inputStream, component);
+    cmnThrow("Process-local pointers cannot be serialized");
 }
 
 // Constructor

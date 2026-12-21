@@ -161,28 +161,6 @@ std::string cmnDataHumanReadable_size_t(const size_t & data)
     return stringStream.str();
 }
 
-std::string cmnDataScalarDescription_size_t(const size_t & CMN_UNUSED(data), const size_t CMN_UNUSED(index), const std::string & userDescription)
-    CISST_THROW(std::out_of_range)
-{
-    return (userDescription == "" ? "{s_t}" : (userDescription + ":{s_t}"));
-}
-
-double cmnDataScalar_size_t(const size_t & data, const size_t CMN_UNUSED(index))
-    CISST_THROW(std::out_of_range)
-{
-    return static_cast<double>(data);
-}
-
-size_t cmnDataScalarNumber_size_t(const size_t & CMN_UNUSED(data))
-{
-    return 1;
-}
-
-bool cmnDataScalarNumberIsFixed_size_t(const size_t & CMN_UNUSED(data))
-{
-    return true;
-}
-
 void cmnDataDeSerializeTextDelimiter(std::istream & inputStream, const char delimiter, const char * className)
     CISST_THROW(std::runtime_error)
 {

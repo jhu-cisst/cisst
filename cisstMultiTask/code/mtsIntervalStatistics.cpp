@@ -6,6 +6,7 @@
 // Copyright (c) 2004-2019 Johns Hopkins University
 
 #include <cisstMultiTask/mtsIntervalStatistics.h>
+#include <cisstMultiTask/mtsDataFunctionsChrono.h>
 #include <cisstMultiTask/mtsForwardDeclarations.h>
 #include <cisstMultiTask/mtsManagerLocal.h>
 
@@ -31,8 +32,9 @@ mtsIntervalStatistics::mtsIntervalStatistics():
 }
 
 
-void mtsIntervalStatistics::ToStream(std::ostream & outputStream) const
+std::string mtsIntervalStatistics::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "TimeStamp: " << TimestampMember // 1
                  << " PeriodAvg: " << mPeriodAvg
                  << " PeriodStdDev: " << mPeriodStdDev
@@ -45,74 +47,76 @@ void mtsIntervalStatistics::ToStream(std::ostream & outputStream) const
                  << " NumberOfSamples: " << mNumberOfSamples // 10
                  << " NumberOfOverruns: " << mNumberOfOverruns
                  << " StatisticsInterval: " << StatisticsInterval();
+    return outputStream.str();
 }
 
 
-void mtsIntervalStatistics::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                        bool headerOnly, const std::string & headerPrefix) const
+void mtsIntervalStatistics::SerializeText(std::ostream & output, char delimiter) const
 {
-    mtsGenericObject::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-    outputStream << delimiter;
-    if (headerOnly) {
-        outputStream << headerPrefix << "-TimeStamp" << delimiter // 1
-                     << headerPrefix << "-PeriodAvg" << delimiter
-                     << headerPrefix << "-PeriodStdDev" << delimiter
-                     << headerPrefix << "-PeriodMin" << delimiter
-                     << headerPrefix << "-PeriodMax" << delimiter // 5
-                     << headerPrefix << "-ComputeTimeAvg" << delimiter
-                     << headerPrefix << "-ComputeTimeStdDev" << delimiter
-                     << headerPrefix << "-ComputeTimeMin" << delimiter
-                     << headerPrefix << "-ComputeTimeMax" << delimiter
-                     << headerPrefix << "-NumberOfSamples" << delimiter // 10
-                     << headerPrefix << "-NumberOfOverruns" << delimiter
-                     << headerPrefix << "-StatisticsInterval";
-    } else {
-        outputStream << this->TimestampMember << delimiter // 1
-                     << this->mPeriodAvg << delimiter
-                     << this->mPeriodStdDev << delimiter
-                     << this->mPeriodMin << delimiter
-                     << this->mPeriodMax << delimiter // 5
-                     << this->mComputeTimeAvg << delimiter
-                     << this->mComputeTimeStdDev << delimiter
-                     << this->mComputeTimeMin << delimiter
-                     << this->mComputeTimeMax << delimiter
-                     << this->mNumberOfSamples << delimiter // 10
-                     << this->mNumberOfOverruns << delimiter
-                     << StatisticsInterval();
-    }
+    mtsGenericObject::SerializeText(output, delimiter);
+    cmnDataSerializeTextFields(output, delimiter, mPeriodAvg, mPeriodStdDev, mPeriodMin, mPeriodMax,
+        mComputeTimeAvg, mComputeTimeStdDev, mComputeTimeMin, mComputeTimeMax,
+        mNumberOfSamples, mNumberOfOverruns, StatisticsInterval());
+}
+
+std::string mtsIntervalStatistics::SerializeDescription(char delimiter, const std::string & prefix) const
+{
+    const std::string name = prefix.empty() ? "" : prefix + ".";
+    return mtsGenericObject::SerializeDescription(delimiter, prefix)
+        + delimiter + name + "PeriodAvg"
+        + delimiter + name + "PeriodStdDev"
+        + delimiter + name + "PeriodMin"
+        + delimiter + name + "PeriodMax"
+        + delimiter + name + "ComputeTimeAvg"
+        + delimiter + name + "ComputeTimeStdDev"
+        + delimiter + name + "ComputeTimeMin"
+        + delimiter + name + "ComputeTimeMax"
+        + delimiter + name + "NumberOfSamples"
+        + delimiter + name + "NumberOfOverruns"
+        + delimiter + name + "StatisticsInterval";
+}
+
+void mtsIntervalStatistics::DeSerializeText(std::istream & input, char delimiter)
+{
+    mtsGenericObject::DeSerializeText(input, delimiter);
+    double interval;
+    cmnDataDeSerializeTextFields(input, delimiter, mPeriodAvg, mPeriodStdDev, mPeriodMin, mPeriodMax,
+        mComputeTimeAvg, mComputeTimeStdDev, mComputeTimeMin, mComputeTimeMax,
+        mNumberOfSamples, mNumberOfOverruns, interval);
+    SetStatisticsInterval(interval);
 }
 
 
-void mtsIntervalStatistics::SerializeRaw(std::ostream & outputStream) const
+void mtsIntervalStatistics::SerializeBinary(std::ostream & outputStream) const
 {
-    cmnSerializeRaw(outputStream, TimestampMember); // 1
-    cmnSerializeRaw(outputStream, mPeriodAvg);
-    cmnSerializeRaw(outputStream, mPeriodStdDev);
-    cmnSerializeRaw(outputStream, mPeriodMin);
-    cmnSerializeRaw(outputStream, mPeriodMax); // 5
-    cmnSerializeRaw(outputStream, mComputeTimeAvg);
-    cmnSerializeRaw(outputStream, mComputeTimeStdDev);
-    cmnSerializeRaw(outputStream, mComputeTimeMin);
-    cmnSerializeRaw(outputStream, mComputeTimeMax);
-    cmnSerializeRaw(outputStream, mNumberOfSamples); // 10
-    cmnSerializeRaw(outputStream, mNumberOfOverruns);
-    cmnSerializeRaw(outputStream, mStatisticsInterval);
+    mtsGenericObject::SerializeBinary(outputStream);
+    cmnData<decltype(mPeriodAvg)>::SerializeBinary(mPeriodAvg, outputStream);
+    cmnData<decltype(mPeriodStdDev)>::SerializeBinary(mPeriodStdDev, outputStream);
+    cmnData<decltype(mPeriodMin)>::SerializeBinary(mPeriodMin, outputStream);
+    cmnData<decltype(mPeriodMax)>::SerializeBinary(mPeriodMax, outputStream); // 5
+    cmnData<decltype(mComputeTimeAvg)>::SerializeBinary(mComputeTimeAvg, outputStream);
+    cmnData<decltype(mComputeTimeStdDev)>::SerializeBinary(mComputeTimeStdDev, outputStream);
+    cmnData<decltype(mComputeTimeMin)>::SerializeBinary(mComputeTimeMin, outputStream);
+    cmnData<decltype(mComputeTimeMax)>::SerializeBinary(mComputeTimeMax, outputStream);
+    cmnData<decltype(mNumberOfSamples)>::SerializeBinary(mNumberOfSamples, outputStream); // 10
+    cmnData<decltype(mNumberOfOverruns)>::SerializeBinary(mNumberOfOverruns, outputStream);
+    cmnData<decltype(mStatisticsInterval)>::SerializeBinary(mStatisticsInterval, outputStream);
 }
 
-void mtsIntervalStatistics::DeSerializeRaw(std::istream & inputStream)
+void mtsIntervalStatistics::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    cmnDeSerializeRaw(inputStream, TimestampMember); // 1
-    cmnDeSerializeRaw(inputStream, mPeriodAvg);
-    cmnDeSerializeRaw(inputStream, mPeriodStdDev);
-    cmnDeSerializeRaw(inputStream, mPeriodMin);
-    cmnDeSerializeRaw(inputStream, mPeriodMax); // 5
-    cmnDeSerializeRaw(inputStream, mComputeTimeAvg);
-    cmnDeSerializeRaw(inputStream, mComputeTimeStdDev);
-    cmnDeSerializeRaw(inputStream, mComputeTimeMin);
-    cmnDeSerializeRaw(inputStream, mComputeTimeMax);
-    cmnDeSerializeRaw(inputStream, mNumberOfSamples); // 10
-    cmnDeSerializeRaw(inputStream, mNumberOfOverruns);
-    cmnDeSerializeRaw(inputStream, mStatisticsInterval);
+    mtsGenericObject::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+    cmnData<decltype(mPeriodAvg)>::DeSerializeBinary(mPeriodAvg, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(mPeriodStdDev)>::DeSerializeBinary(mPeriodStdDev, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(mPeriodMin)>::DeSerializeBinary(mPeriodMin, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(mPeriodMax)>::DeSerializeBinary(mPeriodMax, inputStream, localFormat, remoteFormat); // 5
+    cmnData<decltype(mComputeTimeAvg)>::DeSerializeBinary(mComputeTimeAvg, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(mComputeTimeStdDev)>::DeSerializeBinary(mComputeTimeStdDev, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(mComputeTimeMin)>::DeSerializeBinary(mComputeTimeMin, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(mComputeTimeMax)>::DeSerializeBinary(mComputeTimeMax, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(mNumberOfSamples)>::DeSerializeBinary(mNumberOfSamples, inputStream, localFormat, remoteFormat); // 10
+    cmnData<decltype(mNumberOfOverruns)>::DeSerializeBinary(mNumberOfOverruns, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(mStatisticsInterval)>::DeSerializeBinary(mStatisticsInterval, inputStream, localFormat, remoteFormat);
 }
 
 void mtsIntervalStatistics::Update(const double period, const double computeTime)

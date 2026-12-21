@@ -12,6 +12,7 @@ set (SOURCE_FILES
      prmVelocityCartesianGetTest.cpp
      prmVelocityJointGetTest.cpp
      prmForceCartesianGetTest.cpp
+     prmForceCartesianSetTest.cpp
      prmOperatingStateTest.cpp
      )
 

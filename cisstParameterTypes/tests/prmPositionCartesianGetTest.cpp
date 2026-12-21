@@ -59,35 +59,3 @@ void prmPositionCartesianGetTest::TestTextSerializationStream(void)
     CPPUNIT_ASSERT(pReference.Position().matrix().isApprox(p2.Position().matrix(), 0.01)); // precision lost in conversion to/from strings
     CPPUNIT_ASSERT_DOUBLES_EQUAL(pReference.Timestamp(), p2.Timestamp(), 0.01);
 }
-
-
-void prmPositionCartesianGetTest::TestScalars(void)
-{
-    prmPositionCartesianGet position;
-    // should have 3 defaults from mtsGenericObject + 16 + 2 for the pose matrix
-    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(21), cmnData<prmPositionCartesianGet>::ScalarNumber(position));
-    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(21), position.ScalarNumber());
-
-    // this should be a general test method for base type mtsGenericObject
-    CPPUNIT_ASSERT_EQUAL(0.0, position.Scalar(0));
-    CPPUNIT_ASSERT_EQUAL(std::string("Timestamp"), position.ScalarDescription(0));
-    CPPUNIT_ASSERT_EQUAL(1.0, position.Scalar(1));
-    CPPUNIT_ASSERT_EQUAL(std::string("AutomaticTimestamp"), position.ScalarDescription(1));
-    CPPUNIT_ASSERT_EQUAL(0.0, position.Scalar(2));
-    CPPUNIT_ASSERT_EQUAL(std::string("Valid"), position.ScalarDescription(2));
-
-    CPPUNIT_ASSERT_EQUAL((double)4, position.Scalar(3));
-    CPPUNIT_ASSERT_EQUAL((double)4, position.Scalar(4));
-
-    for (size_t row = 0; row < 4; row++) {
-        for (size_t col = 0; col < 4; col++) {
-            if (row == col) {
-                CPPUNIT_ASSERT_EQUAL(1.0, position.Scalar(row * 4 + col + 5));
-            } else {
-                CPPUNIT_ASSERT_EQUAL(0.0, position.Scalar(row * 4 + col + 5));
-            }
-            std::stringstream expectedName;
-            expectedName << "Position[" << row << "," << col << "]:{d}";
-        }
-    }
-}

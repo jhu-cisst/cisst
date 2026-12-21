@@ -30,6 +30,7 @@ class CISST_EXPORT prmMotionBase: public mtsGenericObject
     inline prmMotionBase():
         BlockingFlagMember(NO_WAIT),
         BlendingFactorMember(false),
+        TimeLimitMember(0.0),
         IsPreemptableMember(true),
         IsCoordinatedMember(true),
         IsGoalOnlyMember(false)
@@ -77,11 +78,15 @@ class CISST_EXPORT prmMotionBase: public mtsGenericObject
 
 
 
+    void SerializeText(std::ostream & output, char delimiter = ',') const override;
+    std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const override;
+    void DeSerializeText(std::istream & input, char delimiter = ',') override;
+
     /*! Binary serialization */
-    void SerializeRaw(std::ostream & outputStream) const;
+    void SerializeBinary(std::ostream & outputStream) const override;
 
     /*! Binary deserialization */
-    void DeSerializeRaw(std::istream & inputStream);
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override;
 
    
     /*! Set and get methods for blocking flag. */

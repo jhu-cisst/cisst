@@ -19,102 +19,36 @@ bool mtsGenericObject::SetTimestampIfAutomatic(double timestamp) {
 }
 
 
-void mtsGenericObject::ToStream(std::ostream & outputStream) const {
-    outputStream << "Timestamp (";
-    if (this->AutomaticTimestamp()) {
-        outputStream << "auto";
-    } else {
-        outputStream << "manual";
-    }
-    outputStream << "): ";
-
-    std::ios_base::fmtflags flags = outputStream.flags();       // Save old flags
-    outputStream.setf(std::ios::fixed | std::ios::showpoint);
-    outputStream.precision(5);
-
-    outputStream  << this->Timestamp();
-    outputStream.flags(flags);                             // Restore old flags
-
-    if (this->Valid()) {
-        outputStream << " (valid)";
-    } else {
-        outputStream << " (invalid)";
-    }
-}
-
-
-void mtsGenericObject::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                   bool headerOnly, const std::string & headerPrefix) const {
-    if (headerOnly) {
-        outputStream << headerPrefix << "-timestamp" << delimiter
-                     << headerPrefix << "-automatic-timestamp" << delimiter
-                     << headerPrefix << "-valid";
-    } else {
-        outputStream << this->Timestamp() << delimiter
-                     << this->AutomaticTimestamp() << delimiter
-                     << this->Valid();
-    }
-}
-
-
-bool mtsGenericObject::FromStreamRaw(std::istream & inputStream, const char delimiter)
+std::string mtsGenericObject::HumanReadable(void) const
 {
-    // For now, only deal with space delimiters
-    if (!isspace(delimiter)) {
-        inputStream.setstate(std::ios::failbit | std::ios::badbit);
-        return false;
-    }
-    inputStream >> TimestampMember;
-    if (inputStream.fail())
-        return false;
-    inputStream >> AutomaticTimestampMember;
-    if (inputStream.fail())
-        return false;
-    inputStream >> ValidMember;
-    if (inputStream.fail())
-        return false;
-    return (typeid(this) == typeid(mtsGenericObject));
+    return cmnData<mtsGenericObject>::HumanReadable(*this);
 }
 
-void mtsGenericObject::SerializeRaw(std::ostream & outputStream) const {
-    cmnSerializeRaw(outputStream, this->Timestamp());
-    cmnSerializeRaw(outputStream, this->AutomaticTimestamp());
-    cmnSerializeRaw(outputStream, this->Valid());
-}
-
-
-void mtsGenericObject::DeSerializeRaw(std::istream & inputStream) {
-    cmnDeSerializeRaw(inputStream, this->Timestamp());
-    cmnDeSerializeRaw(inputStream, this->AutomaticTimestamp());
-    cmnDeSerializeRaw(inputStream, this->Valid());
-}
-
-
-size_t mtsGenericObject::ScalarNumber(void) const
+void mtsGenericObject::SerializeText(std::ostream & output, char delimiter) const
 {
-    return cmnData<mtsGenericObject>::ScalarNumber(*this);
+    cmnData<mtsGenericObject>::SerializeText(*this, output, delimiter);
 }
 
-
-bool mtsGenericObject::ScalarNumberIsFixed(void) const
+std::string mtsGenericObject::SerializeDescription(char delimiter, const std::string & prefix) const
 {
-    return cmnData<mtsGenericObject>::ScalarNumberIsFixed(*this);
+    return cmnData<mtsGenericObject>::SerializeDescription(*this, delimiter, prefix);
 }
 
-
-double mtsGenericObject::Scalar(const size_t index) const
-    CISST_THROW(std::out_of_range)
+void mtsGenericObject::DeSerializeText(std::istream & input, char delimiter)
 {
-    return cmnData<mtsGenericObject>::Scalar(*this, index);
+    cmnData<mtsGenericObject>::DeSerializeText(*this, input, delimiter);
 }
 
-
-std::string mtsGenericObject::ScalarDescription(const size_t index, const std::string & userDescription) const
-    CISST_THROW(std::out_of_range)
+void mtsGenericObject::SerializeBinary(std::ostream & output) const
 {
-    return cmnData<mtsGenericObject>::ScalarDescription(*this, index, userDescription);
+    cmnData<mtsGenericObject>::SerializeBinary(*this, output);
 }
 
+void mtsGenericObject::DeSerializeBinary(std::istream & input, const cmnDataFormat & localFormat,
+                                         const cmnDataFormat & remoteFormat)
+{
+    cmnData<mtsGenericObject>::DeSerializeBinary(*this, input, localFormat, remoteFormat);
+}
 
 template <>
 void cmnData<mtsGenericObject, void>::Copy(mtsGenericObject & data, const mtsGenericObject & source)
@@ -212,56 +146,6 @@ std::string cmnData<mtsGenericObject>::HumanReadable(const mtsGenericObject & da
     return output.str();
 }
 
-
-template <>
-bool cmnData<mtsGenericObject, void>::ScalarNumberIsFixed(const mtsGenericObject & CMN_UNUSED(data))
-{
-    return true;
-}
-
-
-template <>
-size_t cmnData<mtsGenericObject, void>::ScalarNumber(const mtsGenericObject & CMN_UNUSED(data))
-{
-    return 3;
-}
-
-
-template <>
-double cmnData<mtsGenericObject, void>::Scalar(const mtsGenericObject & data, const size_t index)
-    CISST_THROW(std::out_of_range)
-{
-    if (index >= data.ScalarNumber()) {
-        cmnThrow(std::out_of_range("cmnDataScalar: mtsGenericObject index out of range"));
-        return 1.2345;
-    }
-    if (index == 0) {
-        return data.Timestamp();
-    }
-    if (index == 1) {
-        return static_cast<double>(data.AutomaticTimestamp());
-    }
-    // last case
-    return static_cast<double>(data.Valid());
-}
-
-
-template <>
-std::string cmnData<mtsGenericObject>::ScalarDescription(const mtsGenericObject & data, const size_t index, const std::string & userDescription)
-    CISST_THROW(std::out_of_range)
-{
-    if (index >= data.ScalarNumber()) {
-        return "index out of range";
-    }
-    if (index == 0) {
-        return std::string(userDescription) + "Timestamp";
-    }
-    if (index == 1) {
-        return std::string(userDescription) + "AutomaticTimestamp";
-    }
-    // last case
-    return std::string(userDescription) + "Valid";
-}
 
 template <>
 void cmnDataJSON<mtsGenericObject, void>::SerializeText(const mtsGenericObject & data, Json::Value & jsonValue) {

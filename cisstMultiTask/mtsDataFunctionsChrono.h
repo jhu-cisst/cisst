@@ -110,31 +110,6 @@ public:
         cmnData<Clock_t::rep>::DeSerializeText(value, inputStream, delimiter);
         data = Clock_t::duration{value};
     }
-
-    static bool ScalarNumberIsFixed([[maybe_unused]] const DataType& data) {
-        return true;
-    }
-
-    static size_t ScalarNumber([[maybe_unused]] const DataType& data) {
-        return 0;
-    }
-
-    static std::string ScalarDescription(
-        [[maybe_unused]] const DataType& data,
-        [[maybe_unused]] const size_t index,
-        [[maybe_unused]] const std::string& userDescription
-    ) CISST_THROW(std::out_of_range) {
-        cmnThrow(std::out_of_range("cmnDataScalarDescription: duration has no scalar"));
-        return "n/a";
-    }
-
-    static double Scalar(
-        [[maybe_unused]] const DataType& data,
-        [[maybe_unused]] const size_t index
-    ) CISST_THROW(std::out_of_range) {
-        cmnThrow(std::out_of_range("cmnDataScalar: duration has no scalar"));
-        return 1.234;
-    }
 };
 
 template <>
@@ -214,31 +189,6 @@ public:
         duration_t value;
         cmnData<duration_t>::DeSerializeText(value, inputStream, delimiter);
         data = Clock_t::time_point{value};
-    }
-
-    static bool ScalarNumberIsFixed([[maybe_unused]] const DataType& data) {
-        return true;
-    }
-
-    static size_t ScalarNumber([[maybe_unused]] const DataType& data) {
-        return 0;
-    }
-
-    static std::string ScalarDescription(
-        [[maybe_unused]] const DataType& data,
-        [[maybe_unused]] const size_t index,
-        [[maybe_unused]] const std::string& userDescription
-    ) CISST_THROW(std::out_of_range) {
-        cmnThrow(std::out_of_range("cmnDataScalarDescription: time_point has no scalar"));
-        return "n/a";
-    }
-
-    static double Scalar(
-        [[maybe_unused]] const DataType& data,
-        [[maybe_unused]] const size_t index
-    ) CISST_THROW(std::out_of_range) {
-        cmnThrow(std::out_of_range("cmnDataScalar: time_point has no scalar"));
-        return 1.234;
     }
 };
 

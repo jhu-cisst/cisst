@@ -63,7 +63,7 @@ public:
 
     static void SerializeText(const DataType & data,
                               std::ostream & outputStream,
-                              const char delimiter) CISST_THROW(std::runtime_error)
+                              const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         const size_t rows = data.rows();
         const size_t cols = data.cols();
@@ -88,7 +88,7 @@ public:
 
     static void DeSerializeText(DataType & data,
                                 std::istream & inputStream,
-                                const char delimiter) CISST_THROW(std::runtime_error)
+                                const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         size_t rows, cols;
         cmnData<size_t>::DeSerializeText(rows, inputStream, delimiter);
@@ -123,7 +123,7 @@ public:
     }
 
     static std::string SerializeDescription(const DataType & data,
-                                            const char delimiter,
+                                            const char delimiter = ',',
                                             const std::string & userDescription = "m")
     {
         std::string prefix = userDescription.empty() ? "m" : userDescription;
@@ -138,7 +138,7 @@ public:
             for (size_t col = 0; col < cols; ++col) {
                 description << delimiter;
                 std::stringstream index_suffix;
-                index_suffix << prefix << "[" << row << "," << col << "]";
+                index_suffix << prefix << "[" << row << "][" << col << "]";
                 description << cmnData<typename DataType::Scalar>::SerializeDescription(
                     data.coeff(row, col),
                     delimiter,
@@ -199,63 +199,6 @@ public:
             }
         }
     }
-
-    static bool ScalarNumberIsFixed(const DataType & CMN_UNUSED(data))
-    {
-        bool rows_fixed = DataType::RowsAtCompileTime != Eigen::Dynamic;
-        bool cols_fixed = DataType::ColsAtCompileTime != Eigen::Dynamic;
-        return rows_fixed && cols_fixed;
-    }
-
-    static size_t ScalarNumber(const DataType & data)
-    {
-        // Currently assuming any scalar will have fixed scalar number
-        return data.size() + 2; /* treat nrows, ncols as first two scalars */
-    }
-
-    static std::string ScalarDescription(const DataType & data, const size_t index,
-                                         const std::string & userDescription = "m")
-        CISST_THROW(std::out_of_range)
-    {
-        /* treat nrows, ncols as first two scalars */
-        std::string prefix = userDescription.empty() ? "m" : userDescription;
-        if (index == 0) {
-            return cmnData<size_t>::ScalarDescription(data.rows(), 0, prefix + ".size");
-        } else if (index == 1) {
-            return cmnData<size_t>::ScalarDescription(data.cols(), 0, prefix + ".size");
-        }
-
-        if (index - 2 > (size_t)data.size()) {
-            throw std::out_of_range("ScalarDescription index out of range");
-        }
-
-        std::stringstream suffix;
-        suffix << "[" << data.rows() << "," << data.cols() << "]";
-        return cmnData<typename DataType::Scalar>::ScalarDescription(
-            // reshaped() provides linearly-indexed view
-            data.template reshaped<Eigen::RowMajor>().coeff(index - 2),
-            0,
-            prefix + suffix.str()
-        );
-    }
-
-    static double Scalar(const DataType & data, const size_t index)
-        CISST_THROW(std::out_of_range)
-    {
-        /* treat nrows, ncols as first two scalars */
-        if (index == 0) {
-            return data.rows();
-        } else if (index == 1) {
-            return data.cols();
-        }
-
-        if (index - 2 > (size_t)data.size()) {
-            throw std::out_of_range("Scalar index out of range");
-        }
-
-        // reshaped() provides linearly-indexed view
-        return data.template reshaped<Eigen::RowMajor>().coeff(index - 2);
-    }
 };
 
 // Implement cmnData<Eigen::Transform> in terms of cmnData<Eigen::Transform::MatrixType>.
@@ -283,20 +226,20 @@ public:
 
     static void SerializeText(const DataType & data,
                           std::ostream & outputStream,
-                          const char delimiter) CISST_THROW(std::runtime_error)
+                          const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         cmnData<MatrixType>::SerializeText(data.matrix(), outputStream, delimiter);
     }
 
     static void DeSerializeText(DataType & data,
                                 std::istream & inputStream,
-                                const char delimiter) CISST_THROW(std::runtime_error)
+                                const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         cmnData<MatrixType>::DeSerializeText(data.matrix(), inputStream, delimiter);
     }
 
     static std::string SerializeDescription(const DataType & data,
-                                            const char delimiter,
+                                            const char delimiter = ',',
                                             const std::string & userDescription = "T")
     {
         return cmnData<MatrixType>::SerializeDescription(data.matrix(), delimiter, userDescription);
@@ -315,29 +258,6 @@ public:
         CISST_THROW(std::runtime_error)
     {
         cmnData<MatrixType>::DeSerializeBinary(data.matrix(), inputStream, localFormat, remoteFormat);
-    }
-
-    static bool ScalarNumberIsFixed(const DataType & data)
-    {
-        return cmnData<MatrixType>::ScalarNumberIsFixed(data.matrix());
-    }
-
-    static size_t ScalarNumber(const DataType & data)
-    {
-        return cmnData<MatrixType>::ScalarNumber(data.matrix());
-    }
-
-    static std::string ScalarDescription(const DataType & data, const size_t index,
-                                         const std::string & userDescription = "T")
-        CISST_THROW(std::out_of_range)
-    {
-        return cmnData<MatrixType>::ScalarDescription(data.matrix(), index, userDescription);
-    }
-
-    static double Scalar(const DataType & data, const size_t index)
-        CISST_THROW(std::out_of_range)
-    {
-        return cmnData<MatrixType>::Scalar(data.matrix(), index);
     }
 };
 
@@ -364,35 +284,37 @@ public:
         ss << "qx: " << data.x() << ", "
            << "qy: " << data.y() << ", "
            << "qz: " << data.z() << ", "
-           << "qw: " << data.x();
+           << "qw: " << data.w();
         return ss.str();
     }
 
     static void SerializeText(const DataType & data,
                           std::ostream & outputStream,
-                          const char delimiter) CISST_THROW(std::runtime_error)
+                          const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
-        cmnData<Eigen::Vector4<Scalar_>>::SerializeText(data.coeffs(), outputStream, delimiter);
+        cmnData<Scalar_>::SerializeText(data.x(), outputStream, delimiter);
+        cmnDataSerializeTextFields(outputStream, delimiter, data.y(), data.z(), data.w());
     }
 
     static void DeSerializeText(DataType & data,
                                 std::istream & inputStream,
-                                const char delimiter) CISST_THROW(std::runtime_error)
+                                const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
-        cmnData<Eigen::Vector4<Scalar_>>::DeSerializeText(data.coeffs(), inputStream, delimiter);
+        cmnData<Scalar_>::DeSerializeText(data.x(), inputStream, delimiter);
+        cmnDataDeSerializeTextFields(inputStream, delimiter, data.y(), data.z(), data.w());
     }
 
     static std::string SerializeDescription(const DataType& CMN_UNUSED(data),
-                                            const char delimiter,
+                                            const char delimiter = ',',
                                             const std::string & userDescription = "q")
     {
         std::string prefix = userDescription.empty() ? "q" : userDescription;
 
         std::stringstream ss;
-        ss << userDescription << ".x" << delimiter
-           << userDescription << ".y" << delimiter
-           << userDescription << ".z" << delimiter
-           << userDescription << ".w" << delimiter;
+        ss << prefix << ".x" << delimiter
+           << prefix << ".y" << delimiter
+           << prefix << ".z" << delimiter
+           << prefix << ".w";
         return ss.str();
     }
 
@@ -409,42 +331,6 @@ public:
         CISST_THROW(std::runtime_error)
     {
         cmnData<Eigen::Vector4<Scalar_>>::DeSerializeBinary(data.coeffs(), inputStream, localFormat, remoteFormat);
-    }
-
-    static bool ScalarNumberIsFixed(const DataType & CMN_UNUSED(data))
-    {
-        return true;
-    }
-
-    static size_t ScalarNumber(const DataType & CMN_UNUSED(data))
-    {
-        return 4;
-    }
-
-    static std::string ScalarDescription(const DataType & CMN_UNUSED(data), const size_t index,
-                                         const std::string & userDescription = "q")
-        CISST_THROW(std::out_of_range)
-    {
-        std::string prefix = userDescription.empty() ? "q" : userDescription;
-
-        switch (index) {
-        case 0:
-            return prefix + ".x";
-        case 1:
-            return prefix + ".y";
-        case 2:
-            return prefix + ".z";
-        case 3:
-            return prefix + ".w";
-        default:
-            throw std::out_of_range("ScalarDescription index out of range");
-        }
-    }
-
-    static double Scalar(const DataType & data, const size_t index)
-        CISST_THROW(std::out_of_range)
-    {
-        return cmnData<Eigen::Vector4<Scalar_>>::Scalar(data.coeffs(), index);
     }
 };
 
@@ -477,31 +363,31 @@ public:
 
     static void SerializeText(const DataType & data,
                           std::ostream & outputStream,
-                          const char delimiter) CISST_THROW(std::runtime_error)
+                          const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         cmnData<Scalar_>::SerializeText(data.angle(), outputStream, delimiter);
-        cmnData<Eigen::Vector3<Scalar_>>::SerializeText(data.axis(), outputStream, delimiter);
+        cmnDataSerializeTextFields(outputStream, delimiter, data.axis().x(), data.axis().y(), data.axis().z());
     }
 
     static void DeSerializeText(DataType & data,
                                 std::istream & inputStream,
-                                const char delimiter) CISST_THROW(std::runtime_error)
+                                const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         cmnData<Scalar_>::DeSerializeText(data.angle(), inputStream, delimiter);
-        cmnData<Eigen::Vector3<Scalar_>>::DeSerializeText(data.axis(), inputStream, delimiter);
+        cmnDataDeSerializeTextFields(inputStream, delimiter, data.axis().x(), data.axis().y(), data.axis().z());
     }
 
     static std::string SerializeDescription(const DataType& CMN_UNUSED(data),
-                                            const char delimiter,
+                                            const char delimiter = ',',
                                             const std::string & userDescription = "axang")
     {
         std::string prefix = userDescription.empty() ? "axang" : userDescription;
 
         std::stringstream ss;
-        ss << userDescription << ".theta" << delimiter
-           << userDescription << ".x" << delimiter
-           << userDescription << ".y" << delimiter
-           << userDescription << ".z" << delimiter;
+        ss << prefix << ".theta" << delimiter
+           << prefix << ".x" << delimiter
+           << prefix << ".y" << delimiter
+           << prefix << ".z";
         return ss.str();
     }
 
@@ -520,46 +406,6 @@ public:
     {
         cmnData<Scalar_>::DeSerializeBinary(data.angle(), inputStream, localFormat, remoteFormat);
         cmnData<Eigen::Vector3<Scalar_>>::DeSerializeBinary(data.axis(), inputStream, localFormat, remoteFormat);
-    }
-
-    static bool ScalarNumberIsFixed(const DataType & CMN_UNUSED(data))
-    {
-        return true;
-    }
-
-    static size_t ScalarNumber(const DataType & CMN_UNUSED(data))
-    {
-        return 4;
-    }
-
-    static std::string ScalarDescription(const DataType & CMN_UNUSED(data), const size_t index,
-                                         const std::string & userDescription = "axang")
-        CISST_THROW(std::out_of_range)
-    {
-        std::string prefix = userDescription.empty() ? "axang" : userDescription;
-
-        switch (index) {
-        case 0:
-            return prefix + ".theta";
-        case 1:
-            return prefix + ".x";
-        case 2:
-            return prefix + ".y";
-        case 3:
-            return prefix + ".z";
-        default:
-            throw std::out_of_range("ScalarDescription index out of range");
-        }
-    }
-
-    static double Scalar(const DataType & data, const size_t index)
-        CISST_THROW(std::out_of_range)
-    {
-        if (index == 0) {
-            return data.angle();
-        } else {
-            return cmnData<Eigen::Vector3<Scalar_>>::Scalar(data.axis(), index - 1);
-        }
     }
 };
 
@@ -589,14 +435,14 @@ public:
 
     static void SerializeText(const DataType & data,
                           std::ostream & outputStream,
-                          const char delimiter) CISST_THROW(std::runtime_error)
+                          const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         cmnData<Scalar_>::SerializeText(data.angle(), outputStream, delimiter);
     }
 
     static void DeSerializeText(DataType & data,
                                 std::istream & inputStream,
-                                const char delimiter) CISST_THROW(std::runtime_error)
+                                const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         Scalar_ angle;
         cmnData<Scalar_>::DeSerializeText(angle, inputStream, delimiter);
@@ -604,7 +450,7 @@ public:
     }
 
     static std::string SerializeDescription(const DataType & CMN_UNUSED(data),
-                                            const char CMN_UNUSED(delimiter),
+                                            const char CMN_UNUSED(delimiter) = ',',
                                             const std::string & userDescription = "R")
     {
         std::string prefix = userDescription.empty() ? "R" : userDescription;
@@ -626,38 +472,6 @@ public:
         Scalar_ angle;
         cmnData<Scalar_>::DeSerializeBinary(angle, inputStream, localFormat, remoteFormat);
         data = Eigen::Rotation2D<Scalar_>(angle);
-    }
-
-    static bool ScalarNumberIsFixed(const DataType & CMN_UNUSED(data))
-    {
-        return true;
-    }
-
-    static size_t ScalarNumber(const DataType & CMN_UNUSED(data))
-    {
-        return 1;
-    }
-
-    static std::string ScalarDescription(const DataType & CMN_UNUSED(data), const size_t index,
-                                         const std::string & userDescription = "R")
-        CISST_THROW(std::out_of_range)
-    {
-        if (index == 0) {
-            std::string prefix = userDescription.empty() ? "R" : userDescription;
-            return prefix + ".angle";
-        } else {
-            throw std::out_of_range("ScalarDescription index out of range");
-        }
-    }
-
-    static double Scalar(const DataType & data, const size_t index)
-        CISST_THROW(std::out_of_range)
-    {
-        if (index == 0) {
-            return data.angle();
-        } else {
-            throw std::out_of_range("Scalar index out of range");
-        }
     }
 };
 

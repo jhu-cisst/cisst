@@ -99,3 +99,19 @@ cisstRobot
    -  ``robReflexxes``: Reflexxes Type II trajectory generator ported to Eigen vectors.
 
 -  Removed ``robManipulator``, ``robFunction*`` (``robLinearRn``, ``robQuintic``, ``robLSPB``, ``robSLERP``, ``robCubicSO3``, etc.), ``robDH``, ``robHayati``, ``robJoint``, ``robKinematics``, ``robLink``, ``robMass``, ``robPD``, ``robComputedTorque``, ``robControllerJoints``, and the ``BH`` / ``SAH`` hand models.
+
+Generic objects and data traits
+-------------------------------
+
+-  Replace ``ToStream`` and ``ToString`` with ``HumanReadable()``. Stream insertion calls this method.
+-  Replace ``ToStreamRaw`` with ``SerializeText(stream, delimiter)`` for values and
+   ``SerializeDescription(delimiter, prefix)`` for the corresponding field names.
+   Read values with ``DeSerializeText(stream, delimiter)``. The default delimiter is a comma.
+-  Replace ``SerializeRaw`` and ``DeSerializeRaw`` with ``SerializeBinary`` and ``DeSerializeBinary``.
+   The reader takes the local and remote ``cmnDataFormat`` after the stream.
+   ``cmnSerializer`` and ``cmnDeSerializer`` use binary traits and assume matching native formats.
+-  The indexed ``Scalar`` accessors and their count and description helpers have been removed.
+   Access typed members directly for numerical processing.
+
+Regenerate classes from their ``.cdg`` files and rebuild dependent code. Existing binary
+recordings may be incompatible with the new format.

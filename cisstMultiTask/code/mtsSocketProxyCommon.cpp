@@ -122,11 +122,11 @@ mtsSocketProxyInitData::mtsSocketProxyInitData(unsigned int psize, mtsFunctionRe
     handle.ToString(eventDisable);
 }
 
-void mtsSocketProxyInitData::SerializeRaw(std::ostream & outputStream) const
+void mtsSocketProxyInitData::SerializeBinary(std::ostream & outputStream) const
 {
-    mtsGenericObject::SerializeRaw(outputStream);
-    cmnSerializeRaw(outputStream, version);
-    cmnSerializeRaw(outputStream, packetSize);
+    mtsGenericObject::SerializeBinary(outputStream);
+    cmnData<decltype(version)>::SerializeBinary(version, outputStream);
+    cmnData<decltype(packetSize)>::SerializeBinary(packetSize, outputStream);
     outputStream.write(getInterfaceDescription, sizeof(getInterfaceDescription));
     outputStream.write(getHandleVoid, sizeof(getHandleVoid));
     outputStream.write(getHandleRead, sizeof(getHandleRead));
@@ -138,11 +138,11 @@ void mtsSocketProxyInitData::SerializeRaw(std::ostream & outputStream) const
     outputStream.write(eventDisable, sizeof(eventDisable));
 }
 
-void mtsSocketProxyInitData::DeSerializeRaw(std::istream & inputStream)
+void mtsSocketProxyInitData::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    mtsGenericObject::DeSerializeRaw(inputStream);
-    cmnDeSerializeRaw(inputStream, version);
-    cmnDeSerializeRaw(inputStream, packetSize);
+    mtsGenericObject::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+    cmnData<decltype(version)>::DeSerializeBinary(version, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(packetSize)>::DeSerializeBinary(packetSize, inputStream, localFormat, remoteFormat);
     inputStream.read(getInterfaceDescription, sizeof(getInterfaceDescription));
     inputStream.read(getHandleVoid, sizeof(getHandleVoid));
     inputStream.read(getHandleRead, sizeof(getHandleRead));
@@ -154,32 +154,32 @@ void mtsSocketProxyInitData::DeSerializeRaw(std::istream & inputStream)
     inputStream.read(eventDisable, sizeof(eventDisable));
 }
 
-void mtsSocketProxyInitData::ToStream(std::ostream & outputStream) const
+std::string mtsSocketProxyInitData::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "Version: " << version << ", PacketSize: " << packetSize << std::endl;
+    return outputStream.str();
 }
 
 // Following implementation is incomplete (only handles Version and PacketSize)
-void mtsSocketProxyInitData::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                         bool headerOnly, const std::string & headerPrefix) const
+void mtsSocketProxyInitData::SerializeText(std::ostream & output, char delimiter) const
 {
-    mtsGenericObject::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-    if (headerOnly)
-        outputStream << headerPrefix << "-Version" << delimiter
-                     << headerPrefix << "-PacketSize";
-    else
-        outputStream << this->version << delimiter
-                     << this->packetSize;
+    mtsGenericObject::SerializeText(output, delimiter);
+    cmnDataSerializeTextFields(output, delimiter, version, packetSize);
+}
+
+std::string mtsSocketProxyInitData::SerializeDescription(char delimiter, const std::string & prefix) const
+{
+    const std::string name = prefix.empty() ? "" : prefix + ".";
+    return mtsGenericObject::SerializeDescription(delimiter, prefix)
+        + delimiter + name + "version"
+        + delimiter + name + "packetSize";
+}
+
+void mtsSocketProxyInitData::DeSerializeText(std::istream & input, char delimiter)
+{
+    mtsGenericObject::DeSerializeText(input, delimiter);
+    cmnDataDeSerializeTextFields(input, delimiter, version, packetSize);
 }
 
 // Following implementation is incomplete (only handles Version and PacketSize)
-bool mtsSocketProxyInitData::FromStreamRaw(std::istream & inputStream, const char delimiter)
-{
-    mtsGenericObject::FromStreamRaw(inputStream, delimiter);
-    if (inputStream.fail())
-        return false;
-    inputStream >> version >> packetSize;
-    if (inputStream.fail())
-        return false;
-    return (typeid(*this) == typeid(mtsSocketProxyInitData));
-}

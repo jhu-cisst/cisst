@@ -12,7 +12,7 @@ PATH="${CISST_DIR}/bin:${PATH}"
 CISST_ROOT="${CISST_DIR}"
 
 # Path to dynamic libraries
-if [ "${OS}" == "Darwin" ]
+if [ "${OS}" = "Darwin" ]
 then
     if [ -z "${DYLD_LIBRARY_PATH}" ]
     then
@@ -41,7 +41,7 @@ fi
 export PATH
 export CISST_ROOT
 
-if [ "${OS}" == "Darwin" ]
+if [ "${OS}" = "Darwin" ]
 then
     DYLD_LIBRARY_PATH=${LIBRARY_PATH}
     export DYLD_LIBRARY_PATH

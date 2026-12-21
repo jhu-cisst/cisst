@@ -280,18 +280,19 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
                 baseObject = services->CreateWithArg(tempRef);
             else {
                 // Case 2b: The componentName actually contains the streamed constructor arg (i.e., created
-                //          with ToStreamRaw, rather than with SerializeRaw).
+                //          with SerializeText).
                 tempArg = argServices->Create();
                 if (tempArg) {
                     std::stringstream ss;
-                    tempRef.ToStreamRaw(ss);
-                    if (!tempArg->FromStreamRaw(ss)) {
+                    tempRef.mtsGenericObject::SerializeText(ss);
+                    ss << ',' << componentName;
+                    try {
+                        tempArg->DeSerializeText(ss);
+                        baseObject = services->CreateWithArg(*tempArg);
+                    } catch (const std::runtime_error &) {
                         CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamically: Could not parse \""
                                                  << componentName << "\" for constructor of "
                                                  << className << std::endl;
-                    }
-                    else {
-                        baseObject = services->CreateWithArg(*tempArg);
                     }
                     delete tempArg;
                 }

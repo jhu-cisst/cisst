@@ -73,12 +73,9 @@ public:
     }
     prmGainParameters & operator= (const prmGainParameters &that) { this->Assign(that); return *this; }
 
-    std::string ToString(void) const {
-        std::stringstream outputStream;
-        ToStream(outputStream);
-        return outputStream.str();
-    }
-    void ToStream(std::ostream &out) const override {
+    std::string HumanReadable(void) const override
+    {
+        std::ostringstream out;
         out << AxisNumber
         << ", " << PGain
         << ", " << IGain
@@ -91,45 +88,46 @@ public:
         << ", " << DACLimit
         << ", " << OScale
         << ", " << FrictionFF;
+        return out.str();
     }
 
     /*! Binary serialization */
-    void SerializeRaw(std::ostream & outputStream) const override {
+    void SerializeBinary(std::ostream & outputStream) const override {
 
-        BaseType::SerializeRaw(outputStream);
+        BaseType::SerializeBinary(outputStream);
 
-        cmnSerializeRaw(outputStream,AxisNumber);
-        cmnSerializeRaw(outputStream,PGain);
-        cmnSerializeRaw(outputStream,IGain);
-        cmnSerializeRaw(outputStream,DGain);
-        cmnSerializeRaw(outputStream,AccelerationFF);
-        cmnSerializeRaw(outputStream,VelocityFF);
-        cmnSerializeRaw(outputStream,ILimit);
-        cmnSerializeRaw(outputStream,ErrorLimit);
-        cmnSerializeRaw(outputStream,Offset);
-        cmnSerializeRaw(outputStream,DACLimit);
-        cmnSerializeRaw(outputStream,OScale);
-        cmnSerializeRaw(outputStream,FrictionFF);
+        cmnData<decltype(AxisNumber)>::SerializeBinary(AxisNumber, outputStream);
+        cmnData<decltype(PGain)>::SerializeBinary(PGain, outputStream);
+        cmnData<decltype(IGain)>::SerializeBinary(IGain, outputStream);
+        cmnData<decltype(DGain)>::SerializeBinary(DGain, outputStream);
+        cmnData<decltype(AccelerationFF)>::SerializeBinary(AccelerationFF, outputStream);
+        cmnData<decltype(VelocityFF)>::SerializeBinary(VelocityFF, outputStream);
+        cmnData<decltype(ILimit)>::SerializeBinary(ILimit, outputStream);
+        cmnData<decltype(ErrorLimit)>::SerializeBinary(ErrorLimit, outputStream);
+        cmnData<decltype(Offset)>::SerializeBinary(Offset, outputStream);
+        cmnData<decltype(DACLimit)>::SerializeBinary(DACLimit, outputStream);
+        cmnData<decltype(OScale)>::SerializeBinary(OScale, outputStream);
+        cmnData<decltype(FrictionFF)>::SerializeBinary(FrictionFF, outputStream);
 
     }
 
     /*! Binary deserialization */
-    void DeSerializeRaw(std::istream & inputStream) override {
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override {
 
-        BaseType::DeSerializeRaw(inputStream);
+        BaseType::DeSerializeBinary(inputStream, localFormat, remoteFormat);
 
-        cmnDeSerializeRaw(inputStream,AxisNumber);
-        cmnDeSerializeRaw(inputStream,PGain);
-        cmnDeSerializeRaw(inputStream,IGain);
-        cmnDeSerializeRaw(inputStream,DGain);
-        cmnDeSerializeRaw(inputStream,AccelerationFF);
-        cmnDeSerializeRaw(inputStream,VelocityFF);
-        cmnDeSerializeRaw(inputStream,ILimit);
-        cmnDeSerializeRaw(inputStream,ErrorLimit);
-        cmnDeSerializeRaw(inputStream,Offset);
-        cmnDeSerializeRaw(inputStream,DACLimit);
-        cmnDeSerializeRaw(inputStream,OScale);
-        cmnDeSerializeRaw(inputStream,FrictionFF);
+        cmnData<decltype(AxisNumber)>::DeSerializeBinary(AxisNumber, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(PGain)>::DeSerializeBinary(PGain, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(IGain)>::DeSerializeBinary(IGain, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(DGain)>::DeSerializeBinary(DGain, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(AccelerationFF)>::DeSerializeBinary(AccelerationFF, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(VelocityFF)>::DeSerializeBinary(VelocityFF, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(ILimit)>::DeSerializeBinary(ILimit, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(ErrorLimit)>::DeSerializeBinary(ErrorLimit, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(Offset)>::DeSerializeBinary(Offset, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(DACLimit)>::DeSerializeBinary(DACLimit, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(OScale)>::DeSerializeBinary(OScale, inputStream, localFormat, remoteFormat);
+        cmnData<decltype(FrictionFF)>::DeSerializeBinary(FrictionFF, inputStream, localFormat, remoteFormat);
 
         }
 

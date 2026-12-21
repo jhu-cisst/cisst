@@ -29,7 +29,7 @@
                                             const char CMN_UNUSED(delimiter) = ',', \
                                             const std::string & userDescription = "") \
     {                                                                   \
-        return (userDescription == "" ? "{"#_description"}" : (userDescription + ":{"#_description"}")); \
+        return (userDescription == "" ? "{"#_description"}" : userDescription); \
     }
 
 
@@ -182,35 +182,6 @@
     }
 
 
-/*! Macro to overload the function cmnDataScalarDescription using the type
-  name itself.  For example, for a double it will return the string
-  "double". */
-#define CMN_DATA_SCALAR_DESCRIPTION(_type, _description)                \
-    static std::string ScalarDescription(const _type & CMN_UNUSED(data), \
-                                         const size_t CMN_UNUSED(index), \
-                                         const std::string & userDescription = "") \
-        CISST_THROW(std::out_of_range) {                                \
-        return (userDescription == "" ? "{"#_description"}" : (userDescription + ":{"#_description"}")); \
-    }
-
-/*! Macro to overload the function cmnDataScalar using a static_cast. */
-#define CMN_DATA_SCALAR_USING_STATIC_CAST(_type)                        \
-    static double Scalar(const _type & data, const size_t CMN_UNUSED(index)) \
-        CISST_THROW(std::out_of_range) {                                \
-        return static_cast<double>(data);                               \
-    }
-
-/*! Macro to overload the function cmnDataScalarNumber, returns 1. */
-#define CMN_DATA_SCALAR_NUMBER_IS_ONE(_type)                            \
-    static size_t ScalarNumber(const _type & CMN_UNUSED(data)) {        \
-        return 1;                                                       \
-    }
-
-#define CMN_DATA_SCALAR_NUMBER_IS_FIXED_TRUE(_type)                     \
-    static bool ScalarNumberIsFixed(const _type & CMN_UNUSED(data)) {   \
-        return true;                                                    \
-    }
-
 #define CMN_DATA_IS_SPECIALIZED_TRUE(_type)     \
     enum {IS_SPECIALIZED = 1};
 
@@ -229,10 +200,6 @@ public:                                                                 \
     CMN_DATA_SERIALIZE_TEXT_USING_STREAM_OUT(type)                      \
     CMN_DATA_DE_SERIALIZE_TEXT_USING_STREAM_IN(type)                    \
     CMN_DATA_HUMAN_READABLE_USING_STREAM_OUT(type)                      \
-    CMN_DATA_SCALAR_DESCRIPTION(type, description)                      \
-    CMN_DATA_SCALAR_USING_STATIC_CAST(type)                             \
-    CMN_DATA_SCALAR_NUMBER_IS_ONE(type)                                 \
-    CMN_DATA_SCALAR_NUMBER_IS_FIXED_TRUE(type)                          \
     };
 
 #define CMN_DATA_SPECIALIZE_ALL_BYTE_SWAP(type, description)            \
@@ -250,10 +217,6 @@ public:                                                                 \
     CMN_DATA_SERIALIZE_TEXT_USING_STREAM_OUT(type)                      \
     CMN_DATA_DE_SERIALIZE_TEXT_USING_STREAM_IN(type)                    \
     CMN_DATA_HUMAN_READABLE_USING_STREAM_OUT(type)                      \
-    CMN_DATA_SCALAR_DESCRIPTION(type, description)                      \
-    CMN_DATA_SCALAR_USING_STATIC_CAST(type)                             \
-    CMN_DATA_SCALAR_NUMBER_IS_ONE(type)                                 \
-    CMN_DATA_SCALAR_NUMBER_IS_FIXED_TRUE(type)                          \
     };
 
 #endif // _cmnDataFunctionsMacros_h

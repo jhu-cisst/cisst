@@ -92,23 +92,16 @@ public:
 
     static void Copy(Json::Value & data, const Json::Value & source) { data = source; };
 
-    static std::string SerializeDescription(const Json::Value &, char, const std::string &) { return ""; };
+    static std::string SerializeDescription(const Json::Value &, char = ',', const std::string & = "") { return ""; };
 
-    static void SerializeText(const Json::Value &, std::ostream&, const char) {};
+    static void SerializeText(const Json::Value &, std::ostream&, const char = ',') {};
 
-    static void DeSerializeText(Json::Value &, std::istream &, const char) {};
+    static void DeSerializeText(Json::Value &, std::istream &, const char = ',') {};
 
     static void SerializeBinary(const Json::Value &, std::ostream &) {};
 
     static void DeSerializeBinary(Json::Value &, std::istream &, const cmnDataFormat &, const cmnDataFormat &) {};
 
-    static std::string ScalarDescription(const Json::Value &, size_t, const std::string &) { return ""; };
-
-    static double Scalar(const Json::Value &, size_t) { return 0.0; };
-
-    static size_t ScalarNumber(const Json::Value &) { return 0; };
-
-    static bool ScalarNumberIsFixed(const Json::Value &) { return true; };
 };
 
 template <>

@@ -213,3 +213,4 @@ endif (LIBXML2_FOUND)
 
 # Required support for Orocos-KDL
 find_package (orocos_kdl REQUIRED)
+set (CISST_HAS_KDL ON PARENT_SCOPE)

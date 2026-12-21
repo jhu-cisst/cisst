@@ -117,7 +117,7 @@ public:
     static std::string SerializeDescription(const prmSetpointMode & CMN_UNUSED(data),
                                             const char CMN_UNUSED(delimiter) = ',',
                                             const std::string & userDescription = "") {
-        return (userDescription == "") ? "prmSetpointMode" : (userDescription + "prmSetpointMode");
+        return (userDescription == "") ? "prmSetpointMode" : userDescription;
     }
 
     static void DeSerializeText(prmSetpointMode & data, std::istream & inputStream,
@@ -125,31 +125,6 @@ public:
         uint8_t value;
         inputStream >> value;
         data = static_cast<prmSetpointMode>(value);
-    }
-
-    static bool ScalarNumberIsFixed(const prmSetpointMode & CMN_UNUSED(data)) {
-        return true;
-    }
-
-    static size_t ScalarNumber(const prmSetpointMode & CMN_UNUSED(data)) {
-        return 1;
-    }
-
-    static std::string ScalarDescription(const prmSetpointMode & CMN_UNUSED(data), const size_t index,
-                                        const std::string & userDescription) CISST_THROW(std::out_of_range) {
-        if (index == 0) {
-            return (userDescription == "") ? "prmSetpointMode" : (userDescription + "prmSetpointMode");
-        }
-        cmnThrow(std::out_of_range("cmnDataScalarDescription: prmSetpointMode index out of range"));
-        return "";
-    }
-
-    static double Scalar(const prmSetpointMode & data, const size_t index) CISST_THROW(std::out_of_range) {
-        if (index == 0) {
-            return static_cast<double>(data);
-        }
-        cmnThrow(std::out_of_range("cmnDataScalar: prmSetpointMode index out of range"));
-        return 0.0;
     }
 };
 

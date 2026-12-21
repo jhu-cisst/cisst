@@ -128,7 +128,7 @@ public:
     bool Has(const std::string& directory) const;
 
     /*! Write the path to a stream. */
-    void ToStream(std::ostream & outputStream) const override;
+    std::string HumanReadable(void) const override;
 
     /*! Get CISST_ROOT from the environment variable */
     static bool GetCisstRoot(std::filesystem::path& result);

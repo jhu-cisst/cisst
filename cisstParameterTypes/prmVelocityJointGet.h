@@ -65,17 +65,18 @@ public:
 public:
 
     /*! Human readable output to stream. */
-    void ToStream(std::ostream & outputStream) const override;
+    std::string HumanReadable(void) const override;
 
-    /*! To stream raw data. */
-    void ToStreamRaw(std::ostream & outputStream, const char delimiter = ' ',
-                     bool headerOnly = false, const std::string & headerPrefix = "") const override;
+    /*! Delimited text and column names. */
+    void SerializeText(std::ostream & output, char delimiter = ',') const override;
+    std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const override;
+    void DeSerializeText(std::istream & input, char delimiter = ',') override;
 
     /*! Binary serialization */
-    void SerializeRaw(std::ostream & outputStream) const override;
+    void SerializeBinary(std::ostream & outputStream) const override;
 
     /*! Binary deserialization */
-    void DeSerializeRaw(std::istream & inputStream) override;
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override;
 
 }; // _prmVelocityJointGet_h
 
@@ -84,4 +85,3 @@ CMN_DECLARE_SERVICES_INSTANTIATION(prmVelocityJointGet);
 
 
 #endif // _prmVelocityJointGet_h
-

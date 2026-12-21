@@ -8,6 +8,7 @@
 #include <cisstMultiTask/mtsQtApplication.h>
 #include <cisstMultiTask/mtsInterfaceProvided.h>
 #include <cisstOSAbstraction/osaSleep.h>
+#include <cisstCommon/cmnDataFunctionsVector.h>
 #include <cisstCommon/cmnQt.h>
 
 #include <QApplication>
@@ -52,59 +53,49 @@ void mtsQtApplicationConstructorArg::GetArgv(char ***argvp) const
     }
 }
 
-void mtsQtApplicationConstructorArg::SerializeRaw(std::ostream & outputStream) const
+void mtsQtApplicationConstructorArg::SerializeBinary(std::ostream & outputStream) const
 {
-    mtsGenericObject::SerializeRaw(outputStream);
-    cmnSerializeRaw(outputStream, Name);
-    cmnSerializeRaw(outputStream, Args);
+    mtsGenericObject::SerializeBinary(outputStream);
+    cmnData<std::string>::SerializeBinary(Name, outputStream);
+    cmnData<decltype(Args)>::SerializeBinary(Args, outputStream);
 }
 
-void mtsQtApplicationConstructorArg::DeSerializeRaw(std::istream & inputStream)
+void mtsQtApplicationConstructorArg::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    mtsGenericObject::DeSerializeRaw(inputStream);
-    cmnDeSerializeRaw(inputStream, Name);
-    cmnDeSerializeRaw(inputStream, Args);
+    mtsGenericObject::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+    cmnData<std::string>::DeSerializeBinary(Name, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(Args)>::DeSerializeBinary(Args, inputStream, localFormat, remoteFormat);
 }
 
-void mtsQtApplicationConstructorArg::ToStream(std::ostream & outputStream) const
+std::string mtsQtApplicationConstructorArg::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "Name: " << Name
                  << ", Args:";
     for (size_t i = 0; i < Args.size(); i++)
         outputStream << " " << Args[i];
+    return outputStream.str();
 }
 
 // Only streams out the argument size
-void mtsQtApplicationConstructorArg::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                                bool headerOnly, const std::string & headerPrefix) const
+void mtsQtApplicationConstructorArg::SerializeText(std::ostream & output, char delimiter) const
 {
-    mtsGenericObject::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-    if (headerOnly) {
-        outputStream << headerPrefix << "-name" << delimiter
-                     << headerPrefix << "-argsize" << delimiter;
-    } else {
-        outputStream << this->Name << delimiter
-                     << this->Args.size() << delimiter;
-    }
+    mtsGenericObject::SerializeText(output, delimiter);
+    cmnDataSerializeTextFields(output, delimiter, Name, Args);
 }
 
-bool mtsQtApplicationConstructorArg::FromStreamRaw(std::istream & inputStream, const char delimiter)
+std::string mtsQtApplicationConstructorArg::SerializeDescription(char delimiter, const std::string & prefix) const
 {
-    Args.clear();
-    mtsGenericObject::FromStreamRaw(inputStream, delimiter);
-    if (inputStream.fail())
-        return false;
-    inputStream >> Name;
-    if (inputStream.fail())
-        return false;
-    std::string temp;
-    while (!inputStream.eof()) {
-        temp.clear();
-        inputStream >> temp;
-        if (!temp.empty())
-            Args.push_back(temp);
-    }
-    return (typeid(*this) == typeid(mtsQtApplicationConstructorArg));
+    const std::string name = prefix.empty() ? "" : prefix + ".";
+    return mtsGenericObject::SerializeDescription(delimiter, prefix)
+        + delimiter + name + "Name"
+        + delimiter + cmnData<decltype(Args)>::SerializeDescription(Args, delimiter, name + "Args");
+}
+
+void mtsQtApplicationConstructorArg::DeSerializeText(std::istream & input, char delimiter)
+{
+    mtsGenericObject::DeSerializeText(input, delimiter);
+    cmnDataDeSerializeTextFields(input, delimiter, Name, Args);
 }
 
 class BasicTimerHandler : public QObject {

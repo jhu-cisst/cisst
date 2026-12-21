@@ -29,21 +29,17 @@ void mtsDescriptionConnection::Init(void)
 //-----------------------------------------------------------------------------
 // AddObserverList
 // Shouldn't need to serialize or deserialize this class, or even print it out
-void mtsEventHandlerList::ToStream(std::ostream & outputStream) const
+std::string mtsEventHandlerList::HumanReadable(void) const
 {
-    outputStream << "EventHandlerList (ToStream not implemented)" << std::endl;
+    return "EventHandlerList";
 }
 
-void mtsEventHandlerList::SerializeRaw(std::ostream & outputStream) const
+void mtsEventHandlerList::SerializeBinary(std::ostream &) const
 {
-    mtsGenericObject::SerializeRaw(outputStream);
-    cmnSerializeRaw(outputStream, Provided);
-    CMN_LOG_CLASS_RUN_WARNING << "SerializeRaw not implemented" << std::endl;
+    cmnThrow("Process-local pointers cannot be serialized");
 }
 
-void mtsEventHandlerList::DeSerializeRaw(std::istream & inputStream)
+void mtsEventHandlerList::DeSerializeBinary(std::istream &, const cmnDataFormat &, const cmnDataFormat &)
 {
-    mtsGenericObject::DeSerializeRaw(inputStream);
-    cmnDeSerializeRaw(inputStream, Provided);
-    CMN_LOG_CLASS_RUN_WARNING << "DeSerializeRaw not implemented" << std::endl;
+    cmnThrow("Process-local pointers cannot be serialized");
 }

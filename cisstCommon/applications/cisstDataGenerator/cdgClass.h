@@ -62,14 +62,7 @@ public:
 
 protected:
 
-    void GenerateStandardMethodsHeader(std::ostream & outputStream) const;
     void GenerateConstructorsCode(std::ostream & outputStream) const;
-    void GenerateMethodSerializeRawCode(std::ostream & outputStream) const;
-    void GenerateMethodDeSerializeRawCode(std::ostream & outputStream) const;
-    void GenerateMethodToStreamCode(std::ostream & outputStream) const;
-    void GenerateMethodToStreamRawCode(std::ostream & outputStream) const;
-    void GenerateStandardFunctionsHeader(std::ostream & outputStream) const;
-    void GenerateStandardFunctionsCode(std::ostream & outputStream) const;
 
     void GenerateDataMethodsHeader(std::ostream & outputStream) const;
     void GenerateDataFunctionsHeader(std::ostream & outputStream) const;

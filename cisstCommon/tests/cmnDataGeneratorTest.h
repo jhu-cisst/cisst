@@ -19,7 +19,6 @@ class cmnDataGeneratorTest : public CppUnit::TestFixture
         CPPUNIT_TEST(TestCopy);
         CPPUNIT_TEST(TestBinarySerialization);
         CPPUNIT_TEST(TestTextSerialization);
-        CPPUNIT_TEST(TestScalars);
     }
     CPPUNIT_TEST_SUITE_END();
 
@@ -35,7 +34,6 @@ class cmnDataGeneratorTest : public CppUnit::TestFixture
     void TestCopy(void);
     void TestBinarySerialization(void);
     void TestTextSerialization(void);
-    void TestScalars(void);
 };
 
 

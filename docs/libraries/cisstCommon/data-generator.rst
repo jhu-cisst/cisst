@@ -56,11 +56,15 @@ The later is preferred because it doesn't leave any room for interpretation or i
 
 For all generic operations, *cisst* uses the templated class ``cmnData<>``. For operations requiring external dependencies a separate class should be created. For example methods to read and write in `JSON <http://en.wikipedia.org/wiki/JSON>`__ format are defined within ``cmnDataJSON``.
 
-The main methods are define in ``cisstCommon/cmnDataFunctions``, in class ``cmnData<>``:
+The ``cmnData<>`` traits in ``cisstCommon/cmnDataFunctions.h`` provide the following operations.
+Use the same object and delimiter for ``SerializeDescription`` and ``SerializeText`` to produce
+a header and a row with matching field order. Both default to a comma. Pass a name in
+``userDescription`` to prefix the fields of a compound object. Regenerate the header
+when the size of a dynamic member changes.
 
 -  ``std::string HumanReadable(const DataType & data)``: human readable for user interfaces
 -  ``void Copy(DataType & data, const DataType & source)``: efficient copy, can rely on copy constructor or user implementation to reduce memory allocations
--  ``std::string SerializeDescription(const DataType & data, const char delimiter, const std::string & userDescription = "")``: string used to create a description of data being serialized, the output can be processed
+-  ``std::string SerializeDescription(const DataType & data, const char delimiter = ',', const std::string & userDescription = "")``: field names in serialization order
 -  ``void SerializeText(const DataType & data, std::ostream & outputStream, const char delimiter = ',') throw (std::runtime_error)``: text serialization to a C++ stream
 -  ``void DeSerializeText(DataType & data, std::istream & inputStream, const char delimiter = ',') throw (std::runtime_error)``: text de-serialization from a C++ stream
 -  ``void SerializeBinary(const DataType & data, std::ostream & outputStream) throw (std::runtime_error)``: binary serialization to a C++ stream
@@ -68,10 +72,6 @@ The main methods are define in ``cisstCommon/cmnDataFunctions``, in class ``cmnD
 -  ``size_t SerializeBinaryByteSize(const DataType & data)``: size in bytes required to store a binary version of the object. Serialization to stream doesn't use the size, serialization to buffer requires it
 -  ``size_t SerializeBinary(const DataType & data, char * buffer, size_t bufferSize)``: binary serialization to a buffer
 -  ``size_t DeSerializeBinary(DataType & data, const char * buffer, size_t bufferSize, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)``: binary de-serialization from a buffer
--  ``std::string ScalarDescription(const DataType & data, const size_t index, const std::string & userDescription = "") throw (std::out_of_range)``: assuming the data object contains number(s), i.e. scalar(s), human readable description of one of the scalars (e.g. "Translation[0]"). Can be used for user interfaces
--  ``double Scalar(const DataType & data, const size_t index) throw (std::out_of_range)``: assuming the data object contains scalar(s), value of one of the scalar(s)
--  ``size_t ScalarNumber(const DataType & data)``: number of scalars contained in the data object (e.g. 3 for an ``Eigen::Vector3d``)
--  ``bool ScalarNumberIsFixed(const DataType & data)``: helper function to optimize search of ith scalar in a compound data object
 
 For the JSON, the following two methods are defined within ``cmnDataJSON<>``:
 
@@ -231,7 +231,7 @@ For all new existing type to support (``externalType``), you will need to declar
        CMN_DATA_COPY_USING_ASSIGN(externalType); // assuming the most efficient to copy is to use "="
        CMN_DATA_SERIALIZE_DESCRIPTION(externalType, exType); // for human description, short name
 
-       static std::string HumanReadable(const std::string & data) {
+       static std::string HumanReadable(const DataType & data) {
            ...
        }
 
@@ -269,7 +269,7 @@ For all new existing type to support (``externalType``), you will need to declar
 
        static void SerializeText(const DataType & data,
                                  std::ostream & outputStream,
-                                 const char delimiter)
+                                 const char delimiter = ',')
            throw (std::runtime_error)
        {
            ...
@@ -277,33 +277,10 @@ For all new existing type to support (``externalType``), you will need to declar
 
        static void DeSerializeText(DataType & data,
                                    std::istream & inputStream,
-                                   const char delimiter)
+                                   const char delimiter = ',')
            throw (std::runtime_error)
        {
            ...
-       }
-
-       static bool ScalarNumberIsFixed(const std::string & CMN_UNUSED(data)) {
-           return true; // true is size never changes
-       }
-
-       static size_t ScalarNumber(const std::string & data) {
-           ... // could vary, for std::vector<double>, should return size()
-       }
-
-       static std::string ScalarDescription(const std::string & data, const size_t CMN_UNUSED(index),
-                                            const std::string & userDescription) throw (std::out_of_range) {
-           ... ideally return a string for the given scalar ...
-           ... other wise throw exception.  The return value is just to avoid compiler warnings ...
-           cmnThrow(std::out_of_range("cmnDataScalarDescription: std::string has no scalar"));
-           return "n/a";
-       }
-
-       static double Scalar(const std::string & data, const size_t index) throw (std::out_of_range) {
-           ... ideally return a value for the given scalar ...
-           ... other wise throw exception.  The return value is just to avoid compiler warnings ...
-           cmnThrow(std::out_of_range("cmnDataScalar: std::string has no scalar"));
-           return 1.234;
        }
    };
 

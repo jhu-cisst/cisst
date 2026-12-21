@@ -17,6 +17,9 @@ set (SOURCE_FILES_FROM_cisstCommon
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnClassRegister.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnClassServicesBase.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnCommandLineOptions.cpp
+     ${cisstCommonLibs_SOURCE_DIR}/code/cmnDataFormat.cpp
+     ${cisstCommonLibs_SOURCE_DIR}/code/cmnDataFunctions.cpp
+     ${cisstCommonLibs_SOURCE_DIR}/code/cmnDataFunctionsString.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnGenericObject.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnLogger.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnLogLoD.cpp

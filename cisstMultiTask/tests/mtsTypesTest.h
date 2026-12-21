@@ -16,6 +16,7 @@ class mtsTypesTest: public CppUnit::TestFixture
     CPPUNIT_TEST_SUITE(mtsTypesTest);
 	{
         CPPUNIT_TEST(TestSetup);
+        CPPUNIT_TEST(TestSerialization);
         CPPUNIT_TEST(TestInt);
         CPPUNIT_TEST(TestDouble);
         CPPUNIT_TEST(TestBool);
@@ -28,6 +29,7 @@ public:
     void tearDown(void);
 
     void TestSetup(void);
+    void TestSerialization(void);
     void TestInt(void);
     void TestDouble(void);
     void TestBool(void);

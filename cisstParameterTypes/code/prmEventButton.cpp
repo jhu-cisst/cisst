@@ -6,14 +6,18 @@
 // Copyright (c) 2008-2025 Johns Hopkins University
 
 #include <cisstParameterTypes/prmEventButton.h>
+#include <cisstCommon/cmnDataFunctionsEnumMacros.h>
+
+CMN_DATA_SPECIALIZATION_FOR_ENUM(prmEventButton::EventType, int)
 
 prmEventButton::~prmEventButton()
 {
 }
 
-void prmEventButton::ToStream(std::ostream & outputStream) const
+std::string prmEventButton::HumanReadable(void) const
 {
-    BaseType::ToStream(outputStream);
+    std::ostringstream outputStream;
+    outputStream << BaseType::HumanReadable();
     switch (this->Type()) {
         case prmEventButton::PRESSED:
             outputStream << " EventButton PRESSED";
@@ -30,27 +34,36 @@ void prmEventButton::ToStream(std::ostream & outputStream) const
         default:
             outputStream << " EventButton of unknown type, probably not yet set." << std::endl;
     }
+    return outputStream.str();
 }
 
-void prmEventButton::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                 bool headerOnly, const std::string & headerPrefix) const {
-    BaseType::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-    outputStream << delimiter;
-    if (headerOnly) {
-        outputStream << headerPrefix << "-type";
-    } else {
-        outputStream << this->Type();
-    }
-}
-
-void prmEventButton::SerializeRaw(std::ostream & outputStream) const 
+void prmEventButton::SerializeText(std::ostream & output, char delimiter) const
 {
-    BaseType::SerializeRaw(outputStream);
-    cmnSerializeRaw(outputStream, this->TypeMember);
+    mtsGenericObject::SerializeText(output, delimiter);
+    cmnDataSerializeTextFields(output, delimiter, TypeMember);
 }
 
-void prmEventButton::DeSerializeRaw(std::istream & inputStream) 
+std::string prmEventButton::SerializeDescription(char delimiter, const std::string & prefix) const
 {
-    BaseType::DeSerializeRaw(inputStream);
-    cmnDeSerializeRaw(inputStream, this->TypeMember);
+    const std::string name = prefix.empty() ? "" : prefix + ".";
+    return mtsGenericObject::SerializeDescription(delimiter, prefix)
+        + delimiter + name + "Type";
+}
+
+void prmEventButton::DeSerializeText(std::istream & input, char delimiter)
+{
+    mtsGenericObject::DeSerializeText(input, delimiter);
+    cmnDataDeSerializeTextFields(input, delimiter, TypeMember);
+}
+
+void prmEventButton::SerializeBinary(std::ostream & outputStream) const
+{
+    BaseType::SerializeBinary(outputStream);
+    cmnData<decltype(TypeMember)>::SerializeBinary(TypeMember, outputStream);
+}
+
+void prmEventButton::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
+{
+    BaseType::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+    cmnData<decltype(TypeMember)>::DeSerializeBinary(TypeMember, inputStream, localFormat, remoteFormat);
 }

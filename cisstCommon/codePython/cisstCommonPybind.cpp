@@ -41,9 +41,9 @@ PYBIND11_MODULE(cisstCommonPython, m)
 
     py::class_<cmnGenericObject>(m, "cmnGenericObject")
         .def("Services", &cmnGenericObject::Services, py::return_value_policy::reference)
-        .def("ToString", &cmnGenericObject::ToString)
-        .def("__str__", &cmnGenericObject::ToString)
-        .def("__repr__", &cmnGenericObject::ToString);
+        .def("HumanReadable", &cmnGenericObject::HumanReadable)
+        .def("__str__", &cmnGenericObject::HumanReadable)
+        .def("__repr__", &cmnGenericObject::HumanReadable);
 
     py::class_<cmnClassServicesBase>(m, "cmnClassServicesBase")
         .def("GetName", &cmnClassServicesBase::GetName)

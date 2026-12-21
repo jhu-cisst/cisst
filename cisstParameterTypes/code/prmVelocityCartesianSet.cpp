@@ -11,9 +11,9 @@
 
 prmVelocityCartesianSet::~prmVelocityCartesianSet() {}
 
-void prmVelocityCartesianSet::SerializeRaw(std::ostream & outputStream) const
+void prmVelocityCartesianSet::SerializeBinary(std::ostream & outputStream) const
 {
-    BaseType::SerializeRaw(outputStream);
+    BaseType::SerializeBinary(outputStream);
     cmnData<Eigen::Vector3d>::SerializeBinary(Velocity, outputStream);
     cmnData<Eigen::Vector3d>::SerializeBinary(VelocityAngular, outputStream);
     cmnData<Eigen::Vector3d>::SerializeBinary(Acceleration, outputStream);
@@ -21,13 +21,12 @@ void prmVelocityCartesianSet::SerializeRaw(std::ostream & outputStream) const
     cmnData<Eigen::Array<bool, 6, 1>>::SerializeBinary(Mask, outputStream);
 }
 
-void prmVelocityCartesianSet::DeSerializeRaw(std::istream & inputStream)
+void prmVelocityCartesianSet::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    BaseType::DeSerializeRaw(inputStream);
-    cmnDataFormat format;
-    cmnData<Eigen::Vector3d>::DeSerializeBinary(Velocity, inputStream, format, format);
-    cmnData<Eigen::Vector3d>::DeSerializeBinary(VelocityAngular, inputStream, format, format);
-    cmnData<Eigen::Vector3d>::DeSerializeBinary(Acceleration, inputStream, format, format);
-    cmnData<Eigen::Vector3d>::DeSerializeBinary(AccelerationAngular, inputStream, format, format);
-    cmnData<Eigen::Array<bool, 6, 1>>::DeSerializeBinary(Mask, inputStream, format, format);
+    BaseType::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::Vector3d>::DeSerializeBinary(Velocity, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::Vector3d>::DeSerializeBinary(VelocityAngular, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::Vector3d>::DeSerializeBinary(Acceleration, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::Vector3d>::DeSerializeBinary(AccelerationAngular, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::Array<bool, 6, 1>>::DeSerializeBinary(Mask, inputStream, localFormat, remoteFormat);
 }

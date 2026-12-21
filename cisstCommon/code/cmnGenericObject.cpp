@@ -30,40 +30,35 @@ bool cmnGenericObject::ReconstructFrom(const cmnGenericObject & other) {
 }
 
 
-std::string cmnGenericObject::ToString(void) const {
-    std::stringstream outputStream;
-    ToStream(outputStream);
-    return outputStream.str();
+std::string cmnGenericObject::HumanReadable(void) const
+{
+    return Services()->GetName();
 }
 
-
-void cmnGenericObject::ToStream(std::ostream & outputStream) const {
-    outputStream << "Default output for class: " << Services()->GetName();
-}
-
-
-void cmnGenericObject::ToStreamRaw(std::ostream & outputStream, const char CMN_UNUSED(delimiter),
-                                   bool CMN_UNUSED(headerOnly), const std::string & CMN_UNUSED(headerPrefix)) const {
+void cmnGenericObject::SerializeText(std::ostream & outputStream, char) const
+{
     outputStream << Services()->GetName();
 }
 
-
-bool cmnGenericObject::FromStreamRaw(std::istream & CMN_UNUSED(inputStream),
-                                     const char CMN_UNUSED(delimiter))
+std::string cmnGenericObject::SerializeDescription(char, const std::string & prefix) const
 {
-    return false;
+    return prefix.empty() ? Services()->GetName() : prefix;
 }
 
-
-void cmnGenericObject::SerializeRaw(std::ostream & CMN_UNUSED(outputStream)) const {
-    CMN_LOG_CLASS_RUN_ERROR << "No serialization implemented for: " << Services()->GetName();
+void cmnGenericObject::DeSerializeText(std::istream &, char)
+{
+    cmnThrow("DeSerializeText not implemented for " + Services()->GetName());
 }
 
-
-void cmnGenericObject::DeSerializeRaw(std::istream & CMN_UNUSED(inputStream)) {
-    CMN_LOG_CLASS_RUN_ERROR << "No de-serialization implemented for: " << Services()->GetName();
+void cmnGenericObject::SerializeBinary(std::ostream &) const
+{
+    cmnThrow("SerializeBinary not implemented for " + Services()->GetName());
 }
 
+void cmnGenericObject::DeSerializeBinary(std::istream &, const cmnDataFormat &, const cmnDataFormat &)
+{
+    cmnThrow("DeSerializeBinary not implemented for " + Services()->GetName());
+}
 
 cmnLogger::StreamBufType * cmnGenericObject::GetLogMultiplexer(void) const
 {

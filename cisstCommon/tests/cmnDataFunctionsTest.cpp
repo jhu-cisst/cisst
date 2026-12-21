@@ -232,8 +232,8 @@ void cmnDataFunctionsTest::TestByteSwapMacros(void)
 void cmnDataFunctionsTest::TestDescriptions(void)
 {
     double d1 = 0.0;
-    CPPUNIT_ASSERT_EQUAL(std::string("{d}"), cmnData<double>::ScalarDescription(d1, 0));
+    CPPUNIT_ASSERT_EQUAL(std::string("{d}"), cmnData<double>::SerializeDescription(d1));
 
     unsigned long long int ulli1 = 0;
-    CPPUNIT_ASSERT_EQUAL(std::string("{ulli}"), cmnData<unsigned long long int>::ScalarDescription(ulli1, 0));
+    CPPUNIT_ASSERT_EQUAL(std::string("{ulli}"), cmnData<unsigned long long int>::SerializeDescription(ulli1));
 }

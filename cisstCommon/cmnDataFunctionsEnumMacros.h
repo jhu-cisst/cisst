@@ -46,7 +46,7 @@ public:                                                                 \
  static std::string SerializeDescription(const DataType & CMN_UNUSED(data), \
                                          const char CMN_UNUSED(delimiter) = ',', \
                                          const std::string & userDescription = "") { \
-     return (userDescription == "") ? #_enum : (userDescription + #_enum); \
+     return (userDescription == "") ? #_enum : userDescription; \
  }                                                                      \
  static void DeSerializeText(DataType & data, std::istream & inputStream, \
                              const char CMN_UNUSED(delimiter) = ',') CISST_THROW(std::runtime_error) { \
@@ -54,27 +54,6 @@ public:                                                                 \
      _promotedType dataPromoted;                                        \
      inputStream >> dataPromoted;                                       \
      data = static_cast<DataType>(dataPromoted);                        \
- }                                                                      \
- static bool ScalarNumberIsFixed(const DataType & CMN_UNUSED(data)) {   \
-     return true;                                                       \
- }                                                                      \
- static size_t ScalarNumber(const DataType & CMN_UNUSED(data)) {        \
-     return 1;                                                          \
- }                                                                      \
- static std::string ScalarDescription(const DataType & CMN_UNUSED(data), const size_t index, \
-                                      const std::string & userDescription) CISST_THROW(std::out_of_range) { \
-     if (index == 0) {                                                  \
-         return (userDescription == "") ? #_enum : (userDescription + #_enum); \
-     }                                                                  \
-     cmnThrow(std::out_of_range("cmnDataScalarDescription: " #_enum " index out of range")); \
-     return "";                                                         \
- }                                                                      \
- static double Scalar(const DataType & data, const size_t index) CISST_THROW(std::out_of_range) { \
-     if (index == 0) {                                                  \
-         return static_cast<double>(data);                              \
-     }                                                                  \
-     cmnThrow(std::out_of_range("cmnDataScalar: " #_enum " index out of range")); \
-     return 1.2345;                                                     \
  }                                                                      \
 };
 

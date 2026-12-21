@@ -20,14 +20,30 @@
 
 using namespace std::chrono_literals;
 
-void mtsStateTable::IndexRange::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                            bool headerOnly, const std::string & headerPrefix) const
+void mtsStateTable::IndexRange::SerializeText(std::ostream & output, char delimiter) const
 {
-    mtsGenericObject::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-    outputStream << delimiter;
-    First.ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix + "first-");
-    outputStream << delimiter;
-    Last.ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix + "last-");
+    mtsGenericObject::SerializeText(output, delimiter);
+    output << delimiter;
+    First.SerializeText(output, delimiter);
+    output << delimiter;
+    Last.SerializeText(output, delimiter);
+}
+
+std::string mtsStateTable::IndexRange::SerializeDescription(char delimiter, const std::string & prefix) const
+{
+    const std::string name = prefix.empty() ? "" : prefix + ".";
+    return mtsGenericObject::SerializeDescription(delimiter, prefix)
+        + delimiter + First.SerializeDescription(delimiter, name + "First")
+        + delimiter + Last.SerializeDescription(delimiter, name + "Last");
+}
+
+void mtsStateTable::IndexRange::DeSerializeText(std::istream & input, char delimiter)
+{
+    mtsGenericObject::DeSerializeText(input, delimiter);
+    cmnDataDeSerializeTextDelimiter(input, delimiter, "IndexRange");
+    First.DeSerializeText(input, delimiter);
+    cmnDataDeSerializeTextDelimiter(input, delimiter, "IndexRange");
+    Last.DeSerializeText(input, delimiter);
 }
 
 
@@ -356,7 +372,9 @@ void mtsStateTable::Cleanup(void) {
 }
 
 
-void mtsStateTable::ToStream(std::ostream & outputStream) const {
+std::string mtsStateTable::HumanReadable(void) const
+{
+    std::ostringstream outputStream;
     outputStream << "State Table: " << this->GetName() << std::endl;
     size_t i;
     outputStream << "Ticks : ";
@@ -367,25 +385,7 @@ void mtsStateTable::ToStream(std::ostream & outputStream) const {
     }
     outputStream << "[" << i << "]"
                  << StateVectorDataNames[i].c_str() << std::endl;
-#if 0
-    // the following is a data dump, it should go in ToStreamRaw
-    for (i = 0; i < HistoryLength; i++) {
-        out << i << ": ";
-        out << Ticks[i] << ": ";
-        for (unsigned int j = 0; j < StateVector.size(); j++)  {
-            if (StateVector[j]) {
-                out << " [" << j << "] "
-                    << (*StateVector[j])[i]
-                    << " : ";
-            }
-        }
-        if (i == IndexReader)
-            out << "<-- Index for Reader";
-        if (i == IndexWriter)
-            out << "<== Index for Writer";
-        out << std::endl;
-    }
-#endif
+    return outputStream.str();
 }
 
 

@@ -99,25 +99,6 @@ public:
     {
         cmnDataDeSerializeText(data, inputStream, delimiter);
     }
-
-    static bool ScalarNumberIsFixed(const std::string & CMN_UNUSED(data)) {
-        return true;
-    }
-
-    static size_t ScalarNumber(const std::string & CMN_UNUSED(data)) {
-        return 0;
-    }
-
-    static std::string ScalarDescription(const std::string & CMN_UNUSED(data), const size_t CMN_UNUSED(index),
-                                         const std::string & CMN_UNUSED(userDescription)) CISST_THROW(std::out_of_range) {
-        cmnThrow(std::out_of_range("cmnDataScalarDescription: std::string has no scalar"));
-        return "n/a";
-    }
-
-    static double Scalar(const std::string & CMN_UNUSED(data), const size_t CMN_UNUSED(index)) CISST_THROW(std::out_of_range) {
-        cmnThrow(std::out_of_range("cmnDataScalar: std::string has no scalar"));
-        return 1.234;
-    }
 };
 
 #endif // _cmnDataFunctionsString_h

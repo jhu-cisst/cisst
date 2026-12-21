@@ -50,7 +50,7 @@ public:
 
     static void SerializeText(const_pointer data,
                               std::ostream & outputStream,
-                              const char delimiter) CISST_THROW(std::runtime_error)
+                              const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         const_pointer ptr = data;
         for (size_t index = 0; index < _size; ++index, ++ptr) {
@@ -63,7 +63,7 @@ public:
 
     static void DeSerializeText(pointer data,
                                 std::istream & inputStream,
-                                const char delimiter) CISST_THROW(std::runtime_error)
+                                const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         pointer ptr = data;
         for (size_t index = 0; index < _size; ++index, ++ptr) {
@@ -75,7 +75,7 @@ public:
     }
 
     static std::string SerializeDescription(const_pointer data,
-                                            const char delimiter,
+                                            const char delimiter = ',',
                                             const std::string & userDescription = "v")
     {
         std::string prefix = (userDescription == "") ? "v[" : (userDescription + "[");
@@ -114,54 +114,6 @@ public:
             cmnData<_elementType>::DeSerializeBinary(*ptr, inputStream, localFormat, remoteFormat);
         }
     }
-
-    static bool ScalarNumberIsFixed(const_pointer data)
-    {
-        return cmnData<_elementType>::ScalarNumberIsFixed(data[0]);
-    }
-
-    static size_t ScalarNumber(const_pointer data)
-    {
-        if (cmnData<_elementType>::ScalarNumberIsFixed(data[0])) {
-            return _size * cmnData<_elementType>::ScalarNumber(data[0]);
-        }
-        size_t result = 0;
-        const_pointer ptr = data;
-        for (size_t index = 0; index < _size; ++index, ++ptr) {
-            result += cmnData<_elementType>::ScalarNumber(*ptr);
-        }
-        return result;
-    }
-
-    static std::string ScalarDescription(const_pointer data, const size_t index,
-                                         const std::string & userDescription = "v")
-        CISST_THROW(std::out_of_range)
-    {
-        size_t elementIndex, inElementIndex;
-        std::stringstream suffix;
-        const size_t scalarNumber = cmnData<_elementType[_size]>::ScalarNumber(data);
-        if (cmnDataVectorScalarFindInVectorIndex<const _elementType *, _elementType>(data, _size, scalarNumber,
-                                                                                     index, elementIndex, inElementIndex)) {
-            suffix << "[" << index << "]";
-            return cmnData<_elementType>::ScalarDescription(data[elementIndex], inElementIndex, userDescription + suffix.str());
-        }
-        cmnThrow(std::out_of_range("cmnDataScalarDescription: C array index out of range"));
-        return "";
-    }
-
-    static double Scalar(const_pointer data, const size_t index)
-        CISST_THROW(std::out_of_range)
-    {
-        size_t elementIndex, inElementIndex;
-        const size_t scalarNumber = cmnData<_elementType[_size]>::ScalarNumber(data);
-        if (cmnDataVectorScalarFindInVectorIndex<const _elementType *, _elementType>(data, _size, scalarNumber,
-                                                                                     index, elementIndex, inElementIndex)) {
-            return cmnData<_elementType>::Scalar(data[elementIndex], inElementIndex);
-        } else {
-            cmnThrow(std::out_of_range("cmnDataScalar: C array index out of range"));
-        }
-        return 0.123456789; // unreachable, just to avoid compiler warnings
-    }
 };
 
 template <class _elementType, size_t _size>
@@ -184,18 +136,18 @@ public:
     }
 
     static void SerializeText(const DataType & data, std::ostream & outputStream,
-                              const char delimiter)
+                              const char delimiter = ',')
     {
         cmnDataVectorSerializeText(data, outputStream, delimiter);
     }
 
     static void DeSerializeText(DataType & data, std::istream & inputStream,
-                                const char delimiter)
+                                const char delimiter = ',')
     {
         cmnDataVectorDeSerializeText(data, inputStream, delimiter);
     }
 
-    static std::string SerializeDescription(const DataType & data, const char delimiter,
+    static std::string SerializeDescription(const DataType & data, const char delimiter = ',',
                                             const std::string & userDescription = "v")
     {
         return cmnDataVectorSerializeDescription(data, delimiter, userDescription, false);
@@ -211,33 +163,6 @@ public:
                                   const cmnDataFormat & remoteFormat)
     {
         cmnDataVectorDeSerializeBinary(data, inputStream, localFormat, remoteFormat);
-    }
-
-    static bool ScalarNumberIsFixed(const DataType & data)
-    {
-        return data.empty() || cmnData<_elementType>::ScalarNumberIsFixed(data[0]);
-    }
-
-    static size_t ScalarNumber(const DataType & data)
-    {
-        return cmnDataVectorScalarNumber(data);
-    }
-
-    static std::string ScalarDescription(const DataType & data, const size_t index,
-                                         const std::string & userDescription = "v")
-    {
-        if (index >= ScalarNumber(data)) {
-            cmnThrow(std::out_of_range("cmnDataScalarDescription: std::array index out of range"));
-        }
-        return cmnDataVectorScalarDescription(data, index, userDescription);
-    }
-
-    static double Scalar(const DataType & data, const size_t index)
-    {
-        if (index >= ScalarNumber(data)) {
-            cmnThrow(std::out_of_range("cmnDataScalar: std::array index out of range"));
-        }
-        return cmnDataVectorScalar(data, index);
     }
 };
 

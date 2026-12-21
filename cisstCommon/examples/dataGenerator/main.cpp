@@ -23,13 +23,8 @@ void show(const _elementType & value, const std::string & name)
     DataType::SerializeText(value, std::cout, ',');
     std::cout << std::endl
               << "human readable: " << DataType::HumanReadable(value) << std::endl;
-    size_t numberOfScalars = DataType::ScalarNumber(value);
-    std::cout << "number of scalars: " << numberOfScalars << std::endl;
-    for (size_t index = 0; index < numberOfScalars; ++index) {
-        std::cout << "scalar[" << index << "]"
-                  << " - description: " << DataType::ScalarDescription(value, index, name) << std::endl
-                  << " - value      : " << DataType::Scalar(value, index) << std::endl;
-    }
+    std::cout << DataType::SerializeDescription(value, ',', name) << std::endl;
+    DataType::SerializeText(value, std::cout, ',');
     std::cout << std::endl;
 }
 

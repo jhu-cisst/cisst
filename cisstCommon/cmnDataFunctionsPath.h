@@ -97,31 +97,6 @@ public:
         cmnData<std::string>::DeSerializeText(output, inputStream, delimiter);
         data = pathFromUTF8(output);
     }
-
-    static bool ScalarNumberIsFixed([[maybe_unused]] const std::filesystem::path& data) {
-        return true;
-    }
-
-    static size_t ScalarNumber([[maybe_unused]] const std::filesystem::path& data) {
-        return 0;
-    }
-
-    static std::string ScalarDescription(
-        [[maybe_unused]] const std::filesystem::path& data,
-        [[maybe_unused]] const size_t index,
-        [[maybe_unused]] const std::string& userDescription
-    ) CISST_THROW(std::out_of_range) {
-        cmnThrow(std::out_of_range("cmnDataScalarDescription: std::filesystem has no scalar"));
-        return "n/a";
-    }
-
-    static double Scalar(
-        [[maybe_unused]] const std::filesystem::path& data,
-        [[maybe_unused]] const size_t index
-    ) CISST_THROW(std::out_of_range) {
-        cmnThrow(std::out_of_range("cmnDataScalar: std::filesystem has no scalar"));
-        return 1.234;
-    }
 };
 
 #endif // _cmnDataFunctionsPath_h

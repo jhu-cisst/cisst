@@ -16,34 +16,41 @@ void prmVelocityJointGet::SetSize(size_type size)
     VelocityMember.resize(size);
 }
 
-void prmVelocityJointGet::ToStream(std::ostream & outputStream) const
+std::string prmVelocityJointGet::HumanReadable(void) const
 {
-    BaseType::ToStream(outputStream);
+    std::ostringstream outputStream;
+    outputStream << BaseType::HumanReadable();
     outputStream << " Velocity: " << VelocityMember;
+    return outputStream.str();
 }
 
-void prmVelocityJointGet::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                      bool headerOnly, const std::string & headerPrefix) const
+void prmVelocityJointGet::SerializeText(std::ostream & output, char delimiter) const
 {
-    BaseType::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-    outputStream << delimiter;
-    
-    if (headerOnly) {
-        outputStream << cmnData<Eigen::VectorXd>::SerializeDescription(VelocityMember, delimiter, headerPrefix);
-    } else {
-        cmnData<Eigen::VectorXd>::SerializeText(VelocityMember, outputStream, delimiter);
-    }
+    mtsGenericObject::SerializeText(output, delimiter);
+    cmnDataSerializeTextFields(output, delimiter, VelocityMember);
 }
 
-void prmVelocityJointGet::SerializeRaw(std::ostream & outputStream) const 
+std::string prmVelocityJointGet::SerializeDescription(char delimiter, const std::string & prefix) const
 {
-    BaseType::SerializeRaw(outputStream);
+    const std::string name = prefix.empty() ? "" : prefix + ".";
+    return mtsGenericObject::SerializeDescription(delimiter, prefix)
+        + delimiter + cmnData<decltype(VelocityMember)>::SerializeDescription(VelocityMember, delimiter, name + "Velocity");
+}
+
+void prmVelocityJointGet::DeSerializeText(std::istream & input, char delimiter)
+{
+    mtsGenericObject::DeSerializeText(input, delimiter);
+    cmnDataDeSerializeTextFields(input, delimiter, VelocityMember);
+}
+
+void prmVelocityJointGet::SerializeBinary(std::ostream & outputStream) const
+{
+    BaseType::SerializeBinary(outputStream);
     cmnData<Eigen::VectorXd>::SerializeBinary(VelocityMember, outputStream);
 }
 
-void prmVelocityJointGet::DeSerializeRaw(std::istream & inputStream) 
+void prmVelocityJointGet::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    BaseType::DeSerializeRaw(inputStream);
-    cmnDataFormat format;
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(VelocityMember, inputStream, format, format);
+    BaseType::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(VelocityMember, inputStream, localFormat, remoteFormat);
 }

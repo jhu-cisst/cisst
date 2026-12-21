@@ -50,7 +50,7 @@ public:
     void SetSize(size_type size);
 
     /*! Human readable output to stream. */
-    void ToStream(std::ostream & outputStream) const override;
+    std::string HumanReadable(void) const override;
 
     ///*! constructor with all possible parameters */
     //inline prmRobotState(const prmPosition & position,
@@ -63,10 +63,10 @@ public:
     virtual ~prmRobotState() {};
 
     /*! Binary serialization */
-    void SerializeRaw(std::ostream & outputStream) const override;
+    void SerializeBinary(std::ostream & outputStream) const override;
 
     /*! Binary deserialization */
-    void DeSerializeRaw(std::istream & inputStream) override;
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override;
 
     /*! Set and Get methods for the Joint position. */
     //@{

@@ -39,18 +39,16 @@ public:
         Name(other.Name), IP(other.IP), Port(other.Port) {}
     ~mtsSocketProxyClientConstructorArg() {}
 
-    void SerializeRaw(std::ostream & outputStream) const override;
-    void DeSerializeRaw(std::istream & inputStream) override;
+    void SerializeBinary(std::ostream & outputStream) const override;
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override;
 
-    void ToStream(std::ostream & outputStream) const override;
+    std::string HumanReadable(void) const override;
 
-    /*! Raw text output to stream */
-    void ToStreamRaw(std::ostream & outputStream, const char delimiter = ' ',
-                     bool headerOnly = false, const std::string & headerPrefix = "") const override;
+    /*! Delimited text output */
+    void SerializeText(std::ostream & output, char delimiter = ',') const override;
+    std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const override;
+    void DeSerializeText(std::istream & input, char delimiter = ',') override;
 
-    /*! Read from an unformatted text input (e.g., one created by ToStreamRaw).
-      Returns true if successful. */
-    bool FromStreamRaw(std::istream & inputStream, const char delimiter = ' ') override;
 };
 
 CMN_DECLARE_SERVICES_INSTANTIATION(mtsSocketProxyClientConstructorArg);

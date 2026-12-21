@@ -18,6 +18,7 @@
 #include <cisstCommon/cmnForwardDeclarations.h>
 #include <cisstCommon/cmnLogger.h>
 #include <cisstCommon/cmnThrow.h>
+#include <cisstCommon/cmnDataFormat.h>
 
 #include <string>
 #include <iostream>
@@ -69,76 +70,23 @@ public:
     */
     bool ReconstructFrom(const cmnGenericObject & other);
 
-    /*! Formatted IO to a string.  This method relies on ToStream
-      which should be overloaded for each class. */
-    std::string ToString(void) const;
+    virtual std::string HumanReadable(void) const;
 
-    /*! The default ToStream method returns the name of the class.
-      This method must be overloaded to provide a useful message. */
-    virtual void ToStream(std::ostream & outputStream) const;
+    /*! Write delimited values, or return their corresponding column names. */
+    virtual void SerializeText(std::ostream & outputStream, char delimiter = ',') const;
+    virtual std::string SerializeDescription(char delimiter = ',',
+                                             const std::string & prefix = "") const;
+    virtual void DeSerializeText(std::istream & inputStream, char delimiter = ',');
 
-    /*! Unformatted text output.  Delimiter can be used to create CSV
-      data files if the object requires multiple values (e.g. vector,
-      matrix, ).  When headerOnly is set to true, the method should
-      create a label for each value (e.g. v1, v2, v3).  The prefix can
-      be used to generated a more useful label (e.g. position-v1) */
-    virtual void ToStreamRaw(std::ostream & outputStream, const char delimiter = ' ',
-                             bool headerOnly = false, const std::string & headerPrefix = "") const;
-
-    /*! Read from an unformatted text input (e.g., one created by
-      ToStreamRaw).  Returns true if successful. */
-    virtual bool FromStreamRaw(std::istream & inputStream, const char delimiter = ' ');
-
-    /*! Serialize the content of the object without any extra
-        information, i.e. no class type nor format version.  The
-        "receiver" is supposed to already know what to expect. */
-    virtual void SerializeRaw(std::ostream & outputStream) const;
-
-    /*! De-serialize the content of the object without any extra
-      information, i.e. no class type nor format version. */
-    virtual void DeSerializeRaw(std::istream & inputStream);
+    virtual void SerializeBinary(std::ostream & outputStream) const;
+    virtual void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat,
+                                   const cmnDataFormat & remoteFormat);
 
     /*! Get the multiplexer to use for logging.  This is used by the
       macro CMN_LOG_CLASS to determine the log destination.  By
       default, it uses cmnLogger.  This method can be overloaded to
       define a log file/stream per object. */
     virtual cmnLogger::StreamBufType * GetLogMultiplexer(void) const;
-
-    /*! Methods for data visualization.  Derived classes should override
-        the following methods in order to be properly processed by the data
-        visualizer of the global component manager. */
-
-    /*! Return a number of data (which can be visualized, i.e., type-casted
-        to double) */
-    virtual size_t ScalarNumber(void) const {
-        return 0;
-    }
-
-    /*! Indicates if this object has a fixed number of scalars.  This
-      is used for arrays of object in order to optimize random access
-      for a given scalar.  When defining an object with a fixed number
-      of scalars, overloading this method to return true allows some
-      optimizations. */
-    virtual bool ScalarNumberIsFixed(void) const {
-        return false;
-    }
-
-    /*! Return the index-th (zero-based) value of data typecasted to
-      double.  Note that this method will throw an exception of type
-      std::outputStream if the index exceeds the number of scalars. */
-    virtual double Scalar(const size_t CMN_UNUSED(index)) const CISST_THROW(std::out_of_range) {
-        cmnThrow(std::out_of_range("cmnGenericObject::Scalar base method called, no scalar"));
-        return 0.0;
-    }
-
-    /*! Return the name of index-th (zero-based) data typecasted to
-      double.  As for the Scalar, this method will throw an
-      exception of type std::out_of_range if the index exceeds the
-      number of scalar. */
-    virtual std::string ScalarDescription(const size_t CMN_UNUSED(index), const std::string & CMN_UNUSED(userDescription)) const {
-        cmnThrow(std::out_of_range("cmnGenericObject::ScalarDescription base method called, no scalar"));
-        return "index out of range";
-    }
 
     virtual void SerializeTextJSON(Json::Value & CMN_UNUSED(jsonValue)) const {};
     virtual void DeSerializeTextJSON(const Json::Value & CMN_UNUSED(jsonValue))
@@ -150,7 +98,7 @@ public:
 inline
 std::ostream & operator << (std::ostream & output,
                             const cmnGenericObject & object) {
-    object.ToStream(output);
+    output << object.HumanReadable();
     return output;
 }
 

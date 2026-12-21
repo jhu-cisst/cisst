@@ -56,7 +56,7 @@ void cmnSearchPath::Add(const std::filesystem::path& path, Position position) {
                                << ((position == Position::HEAD) ? "beginning" : "end") << std::endl;
     const_iterator iter = (position == Position::HEAD) ? Paths.begin() : Paths.end();
     Paths.insert(iter, path);
-    CMN_LOG_CLASS_INIT_VERBOSE << "Path is now set to: " << ToString() << std::endl;
+    CMN_LOG_CLASS_INIT_VERBOSE << "Path is now set to: " << HumanReadable() << std::endl;
 }
 
 
@@ -183,11 +183,11 @@ std::filesystem::path cmnSearchPath::FindWithSubdirectory(
     }
 
     if (!found) {
-        CMN_LOG_CLASS_RUN_WARNING << "Couldn't find file \"" << filename << "\" in path " << ToString() << std::endl;
+        CMN_LOG_CLASS_RUN_WARNING << "Couldn't find file \"" << filename << "\" in path " << HumanReadable() << std::endl;
         return "";
     }
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "Found \"" << fullName << "\" in path " << ToString() << std::endl;
+    CMN_LOG_CLASS_RUN_VERBOSE << "Found \"" << fullName << "\" in path " << HumanReadable() << std::endl;
     return fullName;
 }
 
@@ -198,7 +198,7 @@ bool cmnSearchPath::Remove(const std::filesystem::path& directory) {
     if (iter != Paths.end()) {
         Paths.erase(iter);
         CMN_LOG_CLASS_INIT_VERBOSE << "Directory " << directory << " found and removed from current path. "
-                                   << "Path is now set to: " << ToString() << std::endl;
+                                   << "Path is now set to: " << HumanReadable() << std::endl;
         return true;
     }
     CMN_LOG_CLASS_INIT_VERBOSE << "Directory " << directory << " not found in current path." << std::endl;
@@ -224,7 +224,8 @@ bool cmnSearchPath::Has(const std::string& directory) const {
     return Has(pathFromUTF8(directory));
 }
 
-void cmnSearchPath::ToStream(std::ostream& outputStream) const {
+std::string cmnSearchPath::HumanReadable(void) const {
+    std::ostringstream outputStream;
     const size_t size = Paths.size();
     const_iterator iter = Paths.begin();
     for (size_t index = 0; index < size; index++) {
@@ -234,6 +235,7 @@ void cmnSearchPath::ToStream(std::ostream& outputStream) const {
         }
         iter++;
     }
+    return outputStream.str();
 }
 
 

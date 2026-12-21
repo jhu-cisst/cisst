@@ -82,31 +82,28 @@ public:
     inline ~prmMaskedVector() {}
 
     /*! To stream human readable output */
-    virtual std::string ToString(void) const {
-        std::stringstream outputStream;
-        ToStream(outputStream);
+
+    /*! To stream human readable output */
+    std::string HumanReadable(void) const override
+    {
+        std::ostringstream outputStream;
+        outputStream << mtsGenericObject::HumanReadable();
+        outputStream << ", " << DataMember << ", " << MaskMember;
         return outputStream.str();
     }
 
-    /*! To stream human readable output */
-    void ToStream(std::ostream & outputStream) const override {
-        mtsGenericObject::ToStream(outputStream);
-        outputStream << ", " << DataMember << ", " << MaskMember;
-    }
-
     /*! Binary serialization */
-    void SerializeRaw(std::ostream & outputStream) const override {
-        BaseType::SerializeRaw(outputStream);
+    void SerializeBinary(std::ostream & outputStream) const override {
+        BaseType::SerializeBinary(outputStream);
         cmnData<MaskType>::SerializeBinary(MaskMember, outputStream);
         cmnData<DataType>::SerializeBinary(DataMember, outputStream);
     }
 
     /*! Binary deserialization */
-    void DeSerializeRaw(std::istream & inputStream) override {
-        BaseType::DeSerializeRaw(inputStream);
-        cmnDataFormat local, remote;
-        cmnData<MaskType>::DeSerializeBinary(MaskMember, inputStream, local, remote);
-        cmnData<DataType>::DeSerializeBinary(DataMember, inputStream, local, remote);
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override {
+        BaseType::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+        cmnData<MaskType>::DeSerializeBinary(MaskMember, inputStream, localFormat, remoteFormat);
+        cmnData<DataType>::DeSerializeBinary(DataMember, inputStream, localFormat, remoteFormat);
     }
 };
 

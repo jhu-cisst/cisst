@@ -59,9 +59,9 @@ public:
     std::vector<InfoWrite> WriteEvents;
 #endif
 
-    void ToStream(std::ostream & outputStream) const override;
-    void SerializeRaw(std::ostream & outputStream) const override;
-    void DeSerializeRaw(std::istream & inputStream) override;
+    std::string HumanReadable(void) const override;
+    void SerializeBinary(std::ostream & outputStream) const override;
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override;
 };
 
 CMN_DECLARE_SERVICES_INSTANTIATION(mtsEventHandlerList);

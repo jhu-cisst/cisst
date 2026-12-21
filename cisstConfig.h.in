@@ -71,9 +71,6 @@
 // Using IOS or not
 #cmakedefine01 CISST_HAS_IOS
 
-// Compatibility for downstream code. JsonCpp is always required.
-#define CISST_HAS_JSON 1
-
 #cmakedefine01 CISST_HAS_KDL
 
 #endif // _cisstConfig_h

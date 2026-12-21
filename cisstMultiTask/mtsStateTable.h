@@ -73,8 +73,9 @@ class CISST_EXPORT mtsStateTable: public cmnGenericObject {
         mtsStateIndex First;
         mtsStateIndex Last;
 
-        void ToStreamRaw(std::ostream & outputStream, const char delimiter = ' ',
-                         bool headerOnly = false, const std::string & headerPrefix = "") const override;
+        void SerializeText(std::ostream & output, char delimiter = ',') const override;
+        std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const override;
+        void DeSerializeText(std::istream & input, char delimiter = ',') override;
     };
 
     /*! Data structure used for state table data collection.  Stores
@@ -166,7 +167,7 @@ public:
             AccessorBase(table, id), History(*history), Current(data) {}
 
         void ToStream(std::ostream & outputStream, const mtsStateIndex & when) const {
-            History.Element(when.Index()).ToStream(outputStream);
+            outputStream << History.Element(when.Index()).HumanReadable();
         }
 
         bool Get(const mtsStateIndex & when, value_type & data) const {
@@ -451,7 +452,7 @@ public:
     }
 
     /*! For debugging, dumps the current data table to output stream. */
-    void ToStream(std::ostream & out) const override;
+    std::string HumanReadable(void) const override;
 
     /*! For debugging, dumps some values of the current data table to
       output stream. */

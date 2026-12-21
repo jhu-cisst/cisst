@@ -34,29 +34,41 @@ public:
     static void ResetAllCounters(void);
 
     /*! To stream human readable output */
-    virtual void ToStream(std::ostream & outputStream) const override {
+    std::string HumanReadable(void) const override
+    {
+        std::ostringstream outputStream;
         outputStream << Value() << std::endl;
+        return outputStream.str();
     }
 
     /*! Print in machine processable format */
-    void ToStreamRaw(std::ostream & outputStream, const char CMN_UNUSED(delimiter) = ' ',
-                     bool headerOnly = false, const std::string & headerPrefix = "") const override
+    void SerializeText(std::ostream & output, char delimiter = ',') const override
     {
-        if (headerOnly) {
-            outputStream << headerPrefix << "value";
-        } else {
-            outputStream << Value();
-        }
+        mtsGenericObject::SerializeText(output, delimiter);
+        cmnDataSerializeTextFields(output, delimiter, Value());
     }
 
-    void SerializeRaw(std::ostream & outputStream) const override
+    std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const override
     {
-        cmnSerializeRaw(outputStream, Value());
+        const std::string name = prefix.empty() ? "" : prefix + ".";
+        return mtsGenericObject::SerializeDescription(delimiter, prefix)
+            + delimiter + name + "Value";
     }
 
-    void DeSerializeRaw(std::istream & inputStream) override
+    void DeSerializeText(std::istream & input, char delimiter = ',') override
     {
-        cmnDeSerializeRaw(inputStream, Value());
+        mtsGenericObject::DeSerializeText(input, delimiter);
+        cmnDataDeSerializeTextFields(input, delimiter, Value());
+    }
+
+    void SerializeBinary(std::ostream & outputStream) const override
+    {
+        cmnData<double>::SerializeBinary(Value(), outputStream);
+    }
+
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override
+    {
+        cmnData<double>::DeSerializeBinary(Value(), inputStream, localFormat, remoteFormat);
     }
 
 };

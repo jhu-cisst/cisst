@@ -138,9 +138,9 @@ std::string cmnDataMatrixSerializeDescription(const _matrixType & data,
     const size_t rows = data.rows();
     const size_t cols = data.cols();
     if (serializeSize) {
-        description << cmnData<size_t>::SerializeDescription(rows, delimiter, (userDescription == "") ? "v.rows" : (userDescription + ".rows"))
+        description << cmnData<size_t>::SerializeDescription(rows, delimiter, (userDescription == "") ? "m.rows" : (userDescription + ".rows"))
                     << delimiter
-                    << cmnData<size_t>::SerializeDescription(cols, delimiter, (userDescription == "") ? "v.cols" : (userDescription + ".cols"));
+                    << cmnData<size_t>::SerializeDescription(cols, delimiter, (userDescription == "") ? "m.cols" : (userDescription + ".cols"));
     }
     size_t row, col;
     for (row = 0; row < rows; ++row) {
@@ -150,7 +150,7 @@ std::string cmnDataMatrixSerializeDescription(const _matrixType & data,
             }
             indexSuffix.clear();
             indexSuffix.str(std::string());
-            indexSuffix << row << "," << col << "]";
+            indexSuffix << row << "][" << col << "]";
             description << cmnData<typename _matrixType::value_type>::SerializeDescription(data.Element(row, col), delimiter, prefix + indexSuffix.str());
         }
     }
@@ -218,120 +218,6 @@ void cmnDataMatrixDeSerializeBinaryCheckSize(_matrixType & data,
         return;
     }
     cmnDataMatrixDeSerializeBinary(data, inputStream, localFormat, remoteFormat);
-}
-
-template <class _matrixType>
-size_t cmnDataMatrixScalarNumber(const _matrixType & data, const bool includeSize)
-{
-    size_t result = includeSize ? 2 : 0;
-    typedef typename _matrixType::value_type value_type;
-    if (cmnData<value_type>::ScalarNumberIsFixed(data.Element(0, 0))) {
-        return result + data.size() * cmnData<value_type>::ScalarNumber(data.Element(0, 0));
-    }
-    typedef typename _matrixType::const_iterator const_iterator;
-    const const_iterator end = data.end();
-    const_iterator iter = data.begin();
-    for (; iter != end; ++iter) {
-        result += cmnData<value_type>::ScalarNumber(*iter);
-    }
-    return result;
-}
-
-template <class _matrixType>
-bool cmnDataMatrixScalarFindInMatrixIndex(const _matrixType & data, const size_t index,
-                                          size_t & elementRow, size_t & elementCol, size_t & inElementIndex)
-{
-    typedef typename _matrixType::value_type value_type;
-    size_t elementIndex;
-    const size_t scalarNumber = cmnDataMatrixScalarNumber(data, false);
-    if (cmnData<value_type>::ScalarNumberIsFixed(data.Element(0, 0))) {
-        const size_t scalarNumberPerElement = cmnData<value_type>::ScalarNumber(data.Element(0, 0));
-        if (scalarNumberPerElement == 0) {
-            return false;
-        }
-        if (index < scalarNumber) {
-            elementIndex = index / scalarNumberPerElement;
-            inElementIndex = index % scalarNumberPerElement;
-            elementRow = elementIndex / data.cols();
-            elementCol = elementIndex % data.cols();
-            return true;
-        }
-        return false;
-    }
-
-    bool indexFound = false;
-    size_t scalarCounter = 0;
-    size_t lastScalarInElement = 0;
-    size_t firstScalarInElement = 0;
-    size_t numberOfScalarsInElement = 0;
-    elementIndex = 0;
-    do {
-        elementRow = elementIndex / data.cols();
-        elementCol = elementIndex % data.cols(); ;
-        numberOfScalarsInElement = cmnData<value_type>::ScalarNumber(data.Element(elementRow, elementCol));
-        firstScalarInElement = scalarCounter;
-        lastScalarInElement = scalarCounter + numberOfScalarsInElement - 1;
-        scalarCounter = lastScalarInElement + 1;
-        elementIndex++;
-        indexFound = ((index >= firstScalarInElement) && (index <= lastScalarInElement));
-    } while ((!indexFound)
-             && (elementIndex < data.size()));
-    if (indexFound) {
-        elementIndex--;
-        inElementIndex = index - firstScalarInElement;
-        return true;
-    }
-    return false;
-}
-
-template <class _matrixType>
-std::string cmnDataMatrixScalarDescription(const _matrixType & data,
-                                           const size_t index,
-                                           const std::string & userDescription,
-                                           const bool includeSize)
-    CISST_THROW(std::out_of_range)
-{
-    size_t elementRow, elementCol, inElementIndex;
-    size_t realIndex = index;
-    std::stringstream suffix;
-    if (includeSize) {
-        if (index == 0) {
-            return cmnData<size_t>::ScalarDescription(data.rows(), 0, userDescription + ".rows");
-        }
-        if (index == 1) {
-            return cmnData<size_t>::ScalarDescription(data.cols(), 0, userDescription + ".cols");
-        }
-        realIndex -= 2;
-    }
-    if (cmnDataMatrixScalarFindInMatrixIndex(data, realIndex, elementRow, elementCol, inElementIndex)) {
-        suffix << "[" << elementRow << ',' << elementCol << "]";
-        return cmnData<typename _matrixType::value_type>::ScalarDescription(data.Element(elementRow, elementCol), inElementIndex, userDescription + suffix.str());
-    }
-    cmnThrow(std::out_of_range("cmnDataScalarDescription: matrix index out of range"));
-    return "";
-}
-
-template <class _matrixType>
-double cmnDataMatrixScalar(const _matrixType & data, const size_t index, const bool includeSize)
-    CISST_THROW(std::out_of_range)
-{
-    size_t elementRow, elementCol, inElementIndex;
-    size_t realIndex = index;
-    if (includeSize) {
-        if (index == 0) {
-            return static_cast<double>(data.rows());
-        }
-        if (index == 1) {
-            return static_cast<double>(data.cols());
-        }
-        realIndex -= 2;
-    }
-    if (cmnDataMatrixScalarFindInMatrixIndex(data, realIndex, elementRow, elementCol, inElementIndex)) {
-        return cmnData<typename _matrixType::value_type>::Scalar(data.Element(elementRow, elementCol), inElementIndex);
-    } else {
-        cmnThrow(std::out_of_range("cmnDataScalar: matrix index out of range"));
-    }
-    return 0.123456789; // unreachable, just to avoid compiler warnings
 }
 
 #endif // _cmnDataFunctionsMatrixHelpers_h

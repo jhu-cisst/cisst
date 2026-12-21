@@ -7,7 +7,7 @@
 
 /*!
   \file
-  \brief Declaration of cmnDeSerializer and functions cmnDeSerializeRaw
+  \brief Declaration of cmnDeSerializer
 */
 #pragma once
 
@@ -29,137 +29,8 @@
 #include <array>
 #include <type_traits>
 
+#include <cisstCommon/cmnDataFunctionsString.h>
 #include <cisstCommon/cmnExport.h>
-
-
-// Implementation class to provide deserialization when _elementType is not derived from cmnGenericObject
-template <class _elementType, bool>
-class cmnDeSerializeRawImpl
-{
-public:
-    static void DeSerializeRaw(std::istream & inputStream, _elementType & data) CISST_THROW(std::runtime_error)
-    {
-        inputStream.read(reinterpret_cast<char *>(&data), sizeof(_elementType));
-        if (inputStream.fail()) {
-            std::string message("cmnDeSerializeRaw(_elementType): Error occured with std::istream::read, _elementType = ");
-            message += typeid(_elementType).name();
-            cmnThrow(message);
-        }
-    }
-};
-
-// Implementation class to provide deserialization when _elementType is derived from cmnGenericObject
-template <class _elementType>
-class cmnDeSerializeRawImpl<_elementType, true>
-{
-public:
-    static void DeSerializeRaw(std::istream & inputStream, _elementType & data) CISST_THROW(std::runtime_error)
-    {
-        data.DeSerializeRaw(inputStream);
-    }
-};
-
-/*! De-serialization helper function for a basic type.  If the type is derived
-    from cmnGenericObject, it just calls the DeSerializeRaw member function.
-    Otherwise, it performs a cast to char pointer (<code>char *</code>) using
-    <code>reinterpret_cast</code> and then replaces the data with the
-    result of <code>read</code> from the input stream.  If the read
-    operation fails, an exception is thrown
-    (<code>std::runtime_error</code>). */
-
-template <class _elementType>
-inline void cmnDeSerializeRaw(std::istream & inputStream, _elementType & data)
-    CISST_THROW(std::runtime_error)
-{
-    typedef cmnDeSerializeRawImpl<_elementType, cmnIsDerivedFrom<_elementType, cmnGenericObject>::IS_DERIVED> impl;
-    impl::DeSerializeRaw(inputStream, data);
-}
-
-/*! De-serialization helper function for STL size object.  This
-  function converts a serialized size (unsigned long long int) to the
-  host size_t object.  This operation is required for all size_t as
-  the writer/reader can be both 32 bits or 64 bits programs.
-
-  This function should be use to implement the DeSerializeRaw method of
-  classes derived from cmnGenericObject. */
-inline void cmnDeSerializeSizeRaw(std::istream & inputStream, size_t & data)
-    CISST_THROW(std::runtime_error)
-{
-    unsigned long long int dataToRead;
-    cmnDeSerializeRaw(inputStream, dataToRead);
-    if (dataToRead <= cmnTypeTraits<size_t>::MaxPositiveValue()) {
-        data = static_cast<size_t>(dataToRead);
-    } else {
-        cmnThrow("cmnDeSerializeSizeRaw: received size greater than maximum supported on this configuration");
-    }
-}
-
-
-/*! De-serialization helper function for an STL string.  This function
-  first de-serializes the string size, resize the string and then
-  replaces its content with the result of <code>read</code> from the
-  input stream.  If the read operation fails, an exception is thrown
-  (<code>std::runtime_error</code>). */
-inline void cmnDeSerializeRaw(std::istream & inputStream, std::string & data)
-    CISST_THROW(std::runtime_error)
-{
-    std::string::size_type size = 0;
-    cmnDeSerializeSizeRaw(inputStream, size);
-    data.resize(size);
-    // The following seems to work fine, but may not be valid for all implementations of std::string
-    // because it is not guaranteed that c_str(), or data(), returns a pointer to the internal buffer;
-    // it could create a copy and then return a pointer to the copy.
-    //
-    // inputStream.read(const_cast<char *>(data.c_str()), size * sizeof(std::string::value_type));
-    //
-    // So, even though it is less efficient, the data is first deserialized to a buffer and then
-    // assigned to the string.
-    std::string::value_type *buffer = new std::string::value_type[size];
-    inputStream.read(static_cast<char *>(buffer), size * sizeof(std::string::value_type));
-    data.assign(buffer, size);
-    delete [] buffer;
-    if (inputStream.fail()) {
-        cmnThrow("cmnDeSerializeRaw(std::string): Error occured with std::istream::read");
-    }
-}
-
-
-template <class _elementType>
-inline void cmnDeSerializeRaw(std::istream & inputStream, std::vector<_elementType> & data)
-    CISST_THROW(std::runtime_error);
-
-/*! Deserialize each element of a fixed-size STL array. */
-template <class _elementType, size_t _size>
-inline void cmnDeSerializeRaw(std::istream & inputStream, std::array<_elementType, _size> & data)
-{
-    for (auto & value : data) {
-        cmnDeSerializeRaw(inputStream, value);
-    }
-}
-
-/*! Deserialize an STL vector's size followed by each element. */
-template <class _elementType>
-inline void cmnDeSerializeRaw(std::istream & inputStream, std::vector<_elementType> & data)
-    CISST_THROW(std::runtime_error)
-{
-    typename std::vector<_elementType>::size_type size = 0;
-    cmnDeSerializeSizeRaw(inputStream, size);
-    data.resize(size);
-    for (size_t i = 0; i < size; i++) {
-        if constexpr (std::is_same_v<_elementType, bool>) {
-            bool value;
-            cmnDeSerializeRaw(inputStream, value);
-            data[i] = value;
-        } else {
-            cmnDeSerializeRaw(inputStream, data[i]);
-        }
-        if (inputStream.fail()) {
-            cmnThrow("cmnDeSerializeRaw(std::vector<_elementType>): Error occured with std::istream::read");
-        }
-    }
-}
-
-
 /*!
   \brief De-serialization utility class.
   \ingroup cisstCommon
@@ -184,7 +55,7 @@ public:
     /*! Type used to identify objects over the network.  It uses the
       services pointer but as the sender or receiver could be a 32
       or 64 bits OS, we use a data type that can handle both. */
-    typedef long long int TypeId;
+    typedef unsigned long long int TypeId;
 
     /*! Constructor.
 
@@ -215,7 +86,7 @@ public:
              If false, only class services is serialized and object
              content is not serialized. True by default.
 
-      \note As this method relies on cmnDeSerializeRaw, it might throw
+      \note As this method relies on binary deserialization, it might throw
       an exception.
     */
     cmnGenericObject * DeSerialize(const bool serializeObject = true);
@@ -229,14 +100,14 @@ public:
       contains some class identifiers (pair of class name, remote
       class identifer) it will read them all until an object is found.
 
-      \note As this method relies on cmnDeSerializeRaw, it might throw
+      \note As this method relies on binary deserialization, it might throw
       an exception.
     */
     template <class _elementType>
     inline void DeSerialize(_elementType & object, const bool serializeObject = true) {
         // get object services
         TypeId typeId;
-        cmnDeSerializeRaw(this->InputStream, typeId);
+        cmnData<TypeId>::DeSerializeBinary(typeId, this->InputStream, Format, Format);
         if (typeId == 0) {
             this->DeSerializeServices();
             // read again to deserialize coming object
@@ -257,7 +128,7 @@ public:
                     cmnThrow("DeSerialize: Object types don't match");
                 } else {
                     if (serializeObject) {
-                        object.DeSerializeRaw(this->InputStream);
+                        object.DeSerializeBinary(this->InputStream, Format, Format);
                     }
                 }
             }
@@ -282,6 +153,7 @@ public:
     void DeSerializeServices(void) CISST_THROW(std::runtime_error);
 
     std::istream & InputStream;
+    const cmnDataFormat Format;
 
     typedef std::map<TypeId, cmnClassServicesBase *> ServicesContainerType;
     typedef ServicesContainerType::value_type EntryType;

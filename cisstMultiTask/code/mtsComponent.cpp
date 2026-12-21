@@ -521,11 +521,13 @@ size_t mtsComponent::ProcessQueuedEvents(void) {
 }
 
 
-void mtsComponent::ToStream(std::ostream & outputStream) const
+std::string mtsComponent::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "Component name: " << Name << std::endl;
     InterfacesProvided.ToStream(outputStream);
     InterfacesRequired.ToStream(outputStream);
+    return outputStream.str();
 }
 
 
@@ -876,14 +878,18 @@ bool mtsComponent::SetReplayData(const std::string & stateTableName, const std::
         stateTable->Start();
         for (size_t index = 0; index < numberOfElements; index++) {
             data = stateTable->GetStateVectorElement(index);
-            std::cerr << "data before de-serialization: " << *data << std::endl;
             if (!data) {
                 CMN_LOG_CLASS_RUN_ERROR << "SetReplayData: component \"" << GetName() << "\", state table \""
                                         << stateTableName << "\", failed to retrieve data element " << index << std::endl;
                 return false;
             }
-            data->FromStreamRaw(input, ',');
-            std::cerr << "reader data " << index << " = " << *data << std::endl;
+            try {
+                data->DeSerializeText(input);
+            } catch (const std::runtime_error & error) {
+                CMN_LOG_CLASS_RUN_ERROR << "SetReplayData: failed to read element " << index
+                                        << " on line " << line + 1 << ": " << error.what() << std::endl;
+                return false;
+            }
             if (index != numberOfElements-1) {
                 char c;
                 input >> c;

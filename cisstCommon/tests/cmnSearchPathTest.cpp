@@ -19,7 +19,7 @@ void cmnSearchPathTest::TestAdd(void) {
     path2.Add("/val2"s, cmnSearchPath::Position::HEAD);
     path2.Add("/val1"s, cmnSearchPath::Position::HEAD);
 
-    CPPUNIT_ASSERT(path1.ToString() == path2.ToString());
+    CPPUNIT_ASSERT(path1.HumanReadable() == path2.HumanReadable());
 }
 
 
@@ -44,13 +44,13 @@ void cmnSearchPathTest::TestRemove(void) {
     path.Add("/val2"s, cmnSearchPath::Position::TAIL);
     path.Add("/val3"s, cmnSearchPath::Position::TAIL);
     path.Add("/val1"s, cmnSearchPath::Position::TAIL);
-    CPPUNIT_ASSERT(std::string("/val1;/val2;/val3;/val1") == path.ToString());
+    CPPUNIT_ASSERT(std::string("/val1;/val2;/val3;/val1") == path.HumanReadable());
     CPPUNIT_ASSERT(path.Has("/val1"s) && path.Has("/val2"s) && path.Has("/val3"s));
     path.Remove("/val1"s);
-    CPPUNIT_ASSERT(std::string("/val2;/val3;/val1") == path.ToString());
+    CPPUNIT_ASSERT(std::string("/val2;/val3;/val1") == path.HumanReadable());
     CPPUNIT_ASSERT(path.Has("/val1"s) && path.Has("/val2"s) && path.Has("/val3"s));
     path.Remove("/val1"s);
-    CPPUNIT_ASSERT(std::string("/val2;/val3") == path.ToString());
+    CPPUNIT_ASSERT(std::string("/val2;/val3") == path.HumanReadable());
     CPPUNIT_ASSERT((!path.Has("/val1"s)) && path.Has("/val2"s) && path.Has("/val3"s));
 }
 

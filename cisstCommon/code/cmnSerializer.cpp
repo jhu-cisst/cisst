@@ -38,9 +38,9 @@ void cmnSerializer::Serialize(const cmnGenericObject & object, const bool serial
     this->SerializeServices(servicesPointer);
     // serialize the object preceeded by its type Id
     TypeId typeId = reinterpret_cast<TypeId>(servicesPointer);
-    cmnSerializeRaw(this->OutputStream, typeId);
+    cmnData<TypeId>::SerializeBinary(typeId, this->OutputStream);
     if (serializeObject) {
-        object.SerializeRaw(this->OutputStream);
+        object.SerializeBinary(this->OutputStream);
     }
 }
 
@@ -52,10 +52,10 @@ void cmnSerializer::SerializeServices(const cmnClassServicesBase * servicesPoint
         // sent the info with null pointer so that reader can
         // differentiate from other services pointers
         TypeId invalidClassServices = 0;
-        cmnSerializeRaw(this->OutputStream, invalidClassServices);
-        cmnSerializeRaw(this->OutputStream, servicesPointer->GetName());
+        cmnData<TypeId>::SerializeBinary(invalidClassServices, this->OutputStream);
+        cmnData<std::string>::SerializeBinary(servicesPointer->GetName(), this->OutputStream);
         TypeId typeId = reinterpret_cast<TypeId>(servicesPointer);
-        cmnSerializeRaw(this->OutputStream, typeId);
+        cmnData<TypeId>::SerializeBinary(typeId, this->OutputStream);
         ServicesContainer.push_back(servicesPointer);
     }
 }

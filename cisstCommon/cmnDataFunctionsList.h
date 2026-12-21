@@ -36,7 +36,7 @@ public:
 
     static void SerializeText(const DataType & data,
                           std::ostream & outputStream,
-                          const char delimiter) CISST_THROW(std::runtime_error)
+                          const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         const size_t size = data.size();
         cmnData<size_t>::SerializeText(size, outputStream, delimiter);
@@ -48,13 +48,13 @@ public:
 
     static void DeSerializeText(DataType & data,
                                 std::istream & inputStream,
-                                const char delimiter) CISST_THROW(std::runtime_error)
+                                const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         cmnDataVectorDeSerializeTextResize(data, inputStream, delimiter);
     }
 
     static std::string SerializeDescription(const DataType & data,
-                                            const char delimiter,
+                                            const char delimiter = ',',
                                             const std::string & userDescription = "v")
     {
         return cmnDataVectorSerializeDescription(data, delimiter, userDescription, true /* need to serialize size */);
@@ -74,37 +74,6 @@ public:
         CISST_THROW(std::runtime_error)
     {
         cmnDataVectorDeSerializeBinaryResize(data, inputStream, localFormat, remoteFormat);
-    }
-
-    static bool ScalarNumberIsFixed(const DataType & CMN_UNUSED(data))
-    {
-        return false;
-    }
-
-    static size_t ScalarNumber(const DataType & data)
-    {
-        return cmnDataVectorScalarNumber(data) + 1; /* treat list size as a scalar */
-    }
-
-    static std::string ScalarDescription(const DataType & data, const size_t index,
-                                         const std::string & userDescription = "v")
-        CISST_THROW(std::out_of_range)
-    {
-        /* treat list size as a scalar */
-        if (index == 0) {
-            return cmnData<size_t>::ScalarDescription(data.size(), 0, userDescription + ".size");
-        }
-        return cmnDataVectorScalarDescription(data, index - 1, userDescription);
-    }
-
-    static double Scalar(const DataType & data, const size_t index)
-        CISST_THROW(std::out_of_range)
-    {
-        /* treat list size as a scalar */
-        if (index == 0) {
-            return static_cast<double>(data.size());
-        }
-        return cmnDataVectorScalar(data, index - 1);
     }
 };
 

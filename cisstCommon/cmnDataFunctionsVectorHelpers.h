@@ -137,21 +137,18 @@ std::string cmnDataVectorSerializeDescription(const _vectorType & data,
                                               const bool serializeSize)
 {
     std::string prefix = (userDescription == "") ? "v[" : (userDescription + "[");
-    std::stringstream indexSuffix;
     std::stringstream description;
-    const size_t size = data.size();
     if (serializeSize) {
-        description << cmnData<size_t>::SerializeDescription(size, delimiter, (userDescription == "") ? "v.size" : (userDescription + ".size"));
+        description << cmnData<size_t>::SerializeDescription(data.size(), delimiter,
+            userDescription.empty() ? "v.size" : userDescription + ".size");
     }
-    size_t index;
-    for (index = 0; index < size; ++index) {
+    size_t index = 0;
+    for (const auto & element : data) {
         if (index != 0 || serializeSize) {
             description << delimiter;
         }
-        indexSuffix.clear();
-        indexSuffix.str(std::string());
-        indexSuffix << index << "]";
-        description << cmnData<typename _vectorType::value_type>::SerializeDescription(data[index], delimiter, prefix + indexSuffix.str());
+        description << cmnData<typename _vectorType::value_type>::SerializeDescription(
+            element, delimiter, prefix + std::to_string(index++) + "]");
     }
     return description.str();
 }
@@ -221,99 +218,6 @@ void cmnDataVectorDeSerializeBinaryCheckSize(_vectorType & data,
         return;
     }
     cmnDataVectorDeSerializeBinary(data, inputStream, localFormat, remoteFormat);
-}
-
-template <class _vectorType>
-size_t cmnDataVectorScalarNumber(const _vectorType & data)
-{
-    if (data.size() == 0) {
-        return 0;
-    }
-    typedef typename _vectorType::value_type value_type;
-    if (cmnData<value_type>::ScalarNumberIsFixed(data[0])) {
-        return data.size() * cmnData<value_type>::ScalarNumber(data[0]);
-    }
-    size_t result = 0;
-    typedef typename _vectorType::const_iterator const_iterator;
-    const const_iterator end = data.end();
-    const_iterator iter = data.begin();
-    for (; iter != end; ++iter) {
-        result += cmnData<value_type>::ScalarNumber(*iter);
-    }
-    return result;
-}
-
-template <class _vectorType, class _elementType>
-bool cmnDataVectorScalarFindInVectorIndex(_vectorType data, const size_t size, const size_t scalarNumber,
-                                          const size_t index,
-                                          size_t & elementIndex, size_t & inElementIndex)
-{
-    if (cmnData<_elementType>::ScalarNumberIsFixed(data[0])) {
-        const size_t scalarNumberPerElement = cmnData<_elementType>::ScalarNumber(data[0]);
-        if (scalarNumberPerElement == 0) {
-            return false;
-        }
-        if (index < scalarNumber) {
-            elementIndex = index / scalarNumberPerElement;
-            inElementIndex = index % scalarNumberPerElement;
-            return true;
-        }
-        return false;
-    }
-    bool indexFound = false;
-    size_t scalarCounter = 0;
-    size_t lastScalarInElement = 0;
-    size_t firstScalarInElement = 0;
-    size_t numberOfScalarsInElement = 0;
-    elementIndex = 0;
-    do {
-        numberOfScalarsInElement = cmnData<_elementType>::ScalarNumber(data[elementIndex]);
-        firstScalarInElement = scalarCounter;
-        lastScalarInElement = scalarCounter + numberOfScalarsInElement - 1;
-        scalarCounter = lastScalarInElement + 1;
-        elementIndex++;
-        indexFound = ((index >= firstScalarInElement) && (index <= lastScalarInElement));
-    } while ((!indexFound)
-             && (elementIndex < size));
-    if (indexFound) {
-        elementIndex--;
-        inElementIndex = index - firstScalarInElement;
-        return true;
-    }
-    return false;
-}
-
-template <class _vectorType>
-std::string cmnDataVectorScalarDescription(const _vectorType & data,
-                                           const size_t index,
-                                           const std::string & userDescription)
-    CISST_THROW(std::out_of_range)
-{
-    size_t elementIndex, inElementIndex;
-    std::stringstream suffix;
-    const size_t scalarNumber = cmnData<_vectorType>::ScalarNumber(data);
-    if (cmnDataVectorScalarFindInVectorIndex<const _vectorType &, typename _vectorType::value_type>(data, data.size(), scalarNumber,
-                                                                                                    index, elementIndex, inElementIndex)) {
-        suffix << "[" << index << "]";
-        return cmnData<typename _vectorType::value_type>::ScalarDescription(data[elementIndex], inElementIndex, userDescription + suffix.str());
-    }
-    cmnThrow(std::out_of_range("cmnDataScalarDescription: vector index out of range"));
-    return "";
-}
-
-template <class _vectorType>
-double cmnDataVectorScalar(const _vectorType & data, const size_t index)
-    CISST_THROW(std::out_of_range)
-{
-    size_t elementIndex, inElementIndex;
-    const size_t scalarNumber = cmnData<_vectorType>::ScalarNumber(data);
-    if (cmnDataVectorScalarFindInVectorIndex<const _vectorType &, typename _vectorType::value_type>(data, data.size(), scalarNumber,
-                                                                                                    index, elementIndex, inElementIndex)) {
-        return cmnData<typename _vectorType::value_type>::Scalar(data[elementIndex], inElementIndex);
-    } else {
-        cmnThrow(std::out_of_range("cmnDataScalar: vector index out of range"));
-    }
-    return 0.123456789; // unreachable, just to avoid compiler warnings
 }
 
 #endif // _cmnDataFunctionsVectorHelpers_h

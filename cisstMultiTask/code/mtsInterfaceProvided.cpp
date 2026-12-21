@@ -268,8 +268,9 @@ size_t mtsInterfaceProvided::ProcessMailBoxes(void)
 }
 
 
-void mtsInterfaceProvided::ToStream(std::ostream & outputStream) const
+std::string mtsInterfaceProvided::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "Provided Interface \"" << this->GetFullName() << "\"" << std::endl;
     CommandsVoid.ToStream(outputStream);
     CommandsVoidReturn.ToStream(outputStream);
@@ -279,6 +280,7 @@ void mtsInterfaceProvided::ToStream(std::ostream & outputStream) const
     CommandsQualifiedRead.ToStream(outputStream);
     EventVoidGenerators.ToStream(outputStream);
     EventWriteGenerators.ToStream(outputStream);
+    return outputStream.str();
 }
 
 

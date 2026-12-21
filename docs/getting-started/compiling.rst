@@ -293,7 +293,7 @@ Unix
 
 All generated scripts are found in the *cisst* build tree.
 
--  sh and bash: load the script ``cisstvars.sh`` using the command "``. cisstvars.sh``". Note the dot before ``cisstvars.sh``, this is how one executes the script content in the current shell as opposed to ``sh cisstvars.sh`` which would create a new shell, set the proper variables and then kill the newly created shell.
+-  sh, bash, and zsh support ``cisstvars.sh``. Load it with ``. /path/to/cisstvars.sh``. Bash and zsh also support ``source /path/to/cisstvars.sh``. Sourcing sets the environment in the current shell. Running ``sh cisstvars.sh`` sets it only in a child shell that exits when the script finishes.
 -  csh and tcsh: load the script ``cisstvars.csh`` using "``source cisstvars.csh``". Note that ``source`` is not equivalent to ``csh cisstvars.csh`` which would set the variables in a new shell instead of the current one.
 
 Both scripts will set ``CISST_ROOT`` and update the paths to find executables, dynamic libraries and Python files.

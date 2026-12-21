@@ -190,7 +190,6 @@ void cdgClass::GenerateHeader(std::ostream & outputStream) const
     }
 
     // methods declaration
-    GenerateStandardMethodsHeader(outputStream);
     GenerateDataMethodsHeader(outputStream);
 
     outputStream << "}; // " << className << std::endl;
@@ -214,7 +213,6 @@ void cdgClass::GenerateHeader(std::ostream & outputStream) const
     }
 
     // declaration of all global functions
-    GenerateStandardFunctionsHeader(outputStream);
     GenerateDataFunctionsHeader(outputStream);
 
     // global functions for enums have to be declared after the enum is defined
@@ -223,27 +221,6 @@ void cdgClass::GenerateHeader(std::ostream & outputStream) const
         Enums[index]->GenerateDataFunctionsHeader(outputStream, this->GetFieldValue("attribute"));
     }
 
-}
-
-
-void cdgClass::GenerateStandardMethodsHeader(std::ostream & outputStream) const
-{
-    std::string overrides = "";
-    for (size_t index = 0; index < BaseClasses.size(); index++) {
-        if ((BaseClasses[index]->GetFieldValue("is-data") == "true")
-            || (BaseClasses[index]->GetFieldValue("type") == "cmnGenericObject")) {
-            overrides = " override";
-            break;
-        }
-    }
-
-    outputStream << "    /* default methods */" << std::endl
-                 << " public:" << std::endl
-                 << "    void SerializeRaw(std::ostream & outputStream) const" << overrides << ";" << std::endl
-                 << "    void DeSerializeRaw(std::istream & inputStream)" << overrides << ";" << std::endl
-                 << "    void ToStream(std::ostream & outputStream) const" << overrides << ";" << std::endl
-                 << "    void ToStreamRaw(std::ostream & outputStream, const char delimiter = ' '," << std::endl
-                 << "                     bool headerOnly = false, const std::string & headerPrefix = \"\") const" << overrides << ";" << std::endl;
 }
 
 
@@ -262,16 +239,12 @@ void cdgClass::GenerateDataMethodsHeader(std::ostream & outputStream) const
     outputStream << "    /* default data methods */" << std::endl
                  << " public:" << std::endl
                  << "    void Copy(const " << name << " & source);" << std::endl
-                 << "    void SerializeBinary(std::ostream & outputStream) const CISST_THROW(std::runtime_error);" << std::endl
-                 << "    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) CISST_THROW(std::runtime_error);" << std::endl
-                 << "    void SerializeText(std::ostream & outputStream, const char delimiter = ',') const CISST_THROW(std::runtime_error);" << std::endl
-                 << "    std::string SerializeDescription(const char delimiter = ',', const std::string & userDescription = \"\") const;" << std::endl
-                 << "    void DeSerializeText(std::istream & inputStream, const char delimiter = ',') CISST_THROW(std::runtime_error);" << std::endl
-                 << "    std::string HumanReadable(void) const;" << std::endl
-                 << "    bool ScalarNumberIsFixed(void) const" << overrides << ";" << std::endl
-                 << "    size_t ScalarNumber(void) const" << overrides << ";" << std::endl
-                 << "    double Scalar(const size_t index) const CISST_THROW(std::out_of_range)" << overrides << ";" << std::endl
-                 << "    std::string ScalarDescription(const size_t index, const std::string & userDescription = \"\") const CISST_THROW(std::out_of_range)" << overrides << ";" << std::endl
+                 << "    void SerializeBinary(std::ostream & outputStream) const CISST_THROW(std::runtime_error)" << overrides << ";" << std::endl
+                 << "    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) CISST_THROW(std::runtime_error)" << overrides << ";" << std::endl
+                 << "    void SerializeText(std::ostream & outputStream, const char delimiter = ',') const CISST_THROW(std::runtime_error)" << overrides << ";" << std::endl
+                 << "    std::string SerializeDescription(const char delimiter = ',', const std::string & userDescription = \"\") const" << overrides << ";" << std::endl
+                 << "    void DeSerializeText(std::istream & inputStream, const char delimiter = ',') CISST_THROW(std::runtime_error)" << overrides << ";" << std::endl
+                 << "    std::string HumanReadable(void) const" << overrides << ";" << std::endl
                  << "    void SerializeTextJSON(Json::Value & jsonValue) const" << overrides << ";" << std::endl
                  << "    void DeSerializeTextJSON(const Json::Value & jsonValue) CISST_THROW(std::runtime_error)" << overrides << ";" << std::endl
                  << std::endl;
@@ -300,16 +273,11 @@ void cdgClass::GenerateCode(std::ostream & outputStream) const
 
     size_t index;
     GenerateConstructorsCode(outputStream);
-    GenerateMethodSerializeRawCode(outputStream);
-    GenerateMethodDeSerializeRawCode(outputStream);
-    GenerateMethodToStreamCode(outputStream);
-    GenerateMethodToStreamRawCode(outputStream);
 
     for (index = 0; index < Members.size(); index++) {
         Members[index]->GenerateCode(outputStream);
     }
 
-    GenerateStandardFunctionsCode(outputStream);
     GenerateDataFunctionsCode(outputStream);
 }
 
@@ -415,94 +383,6 @@ void cdgClass::GenerateConstructorsCode(std::ostream & outputStream) const
 }
 
 
-void cdgClass::GenerateMethodSerializeRawCode(std::ostream & outputStream) const
-{
-    size_t index;
-    const std::string name = this->ClassWithNamespace();
-    outputStream << std::endl
-                 << "void " << name << "::SerializeRaw(std::ostream & " << CMN_UNUSED_wrapped("outputStream__cdg") << ") const" << std::endl
-                 << "{" << std::endl;
-    for (index = 0; index < BaseClasses.size(); index++) {
-        if (BaseClasses[index]->GetFieldValue("is-data") == "true") {
-            outputStream << "    " << BaseClasses[index]->GetFieldValue("type") << "::SerializeRaw(outputStream__cdg);" << std::endl;
-        }
-    }
-    for (index = 0; index < Members.size(); index++) {
-        if (Members[index]->GetFieldValue("is-data") == "true") {
-            if (Members[index]->GetFieldValue("is-size_t") == "true") {
-                outputStream << "    cmnSerializeSizeRaw(outputStream__cdg, this->" << Members[index]->MemberName << ");" << std::endl;
-            } else {
-                outputStream << "    cmnSerializeRaw(outputStream__cdg, this->" << Members[index]->MemberName << ");" << std::endl;
-            }
-        }
-    }
-    outputStream << "}" << std::endl
-                 << std::endl;
-}
-
-
-void cdgClass::GenerateMethodDeSerializeRawCode(std::ostream & outputStream) const
-{
-    size_t index;
-    const std::string name = this->ClassWithNamespace();
-    outputStream << std::endl
-                 << "void " << name << "::DeSerializeRaw(std::istream & " << CMN_UNUSED_wrapped("inputStream__cdg") << ")" << std::endl
-                 << "{" << std::endl;
-    for (index = 0; index < BaseClasses.size(); index++) {
-        if (BaseClasses[index]->GetFieldValue("is-data") == "true") {
-            outputStream << "    " << BaseClasses[index]->GetFieldValue("type") << "::DeSerializeRaw(inputStream__cdg);" << std::endl;
-        }
-    }
-    for (index = 0; index < Members.size(); index++) {
-        if (Members[index]->GetFieldValue("is-data") == "true") {
-            if (Members[index]->GetFieldValue("is-size_t") == "true") {
-                outputStream << "    cmnDeSerializeSizeRaw(inputStream__cdg, this->" << Members[index]->MemberName << ");" << std::endl;
-            } else {
-                outputStream << "    cmnDeSerializeRaw(inputStream__cdg, this->" << Members[index]->MemberName << ");" << std::endl;
-            }
-        }
-    }
-    outputStream << "}" << std::endl
-                 << std::endl;
-}
-
-
-void cdgClass::GenerateMethodToStreamCode(std::ostream & outputStream) const
-{
-    const std::string name = this->ClassWithNamespace();
-    outputStream << std::endl
-                 << "void " << name << "::ToStream(std::ostream & outputStream__cdg) const" << std::endl
-                 << "{" << std::endl
-                 << "    outputStream__cdg << this->HumanReadable();" << std::endl
-                 << "}" << std::endl;
-}
-
-
-void cdgClass::GenerateMethodToStreamRawCode(std::ostream & outputStream) const
-{
-    const std::string name = this->ClassWithNamespace();
-    outputStream << std::endl
-                 << "void " << name << "::ToStreamRaw(std::ostream & outputStream__cdg, const char delimiter__cdg, bool headerOnly__cdg, const std::string & headerPrefix__cdg) const" << std::endl
-                 << "{" << std::endl
-                 << "    if (headerOnly__cdg) {" << std::endl
-                 << "        outputStream__cdg << cmnData<" << name << " >::SerializeDescription(*this, delimiter__cdg, headerPrefix__cdg);" << std::endl
-                 << "    } else {" << std::endl
-                 << "        cmnData<" << name << " >::SerializeText(*this, outputStream__cdg, delimiter__cdg);" << std::endl
-                 << "    }" << std::endl
-                 << "}" << std::endl;
-}
-
-
-void cdgClass::GenerateStandardFunctionsHeader(std::ostream & outputStream) const
-{
-    const std::string name = this->ClassWithNamespace();
-    const std::string attribute = this->GetFieldValue("attribute");
-    outputStream << "/* default functions */" << std::endl
-                 << "void " << attribute << " cmnSerializeRaw(std::ostream & outputStream, const " << name << " & object);" << std::endl
-                 << "void " << attribute << " cmnDeSerializeRaw(std::istream & inputStream, " << name << " & placeHolder);" << std::endl;
-}
-
-
 void cdgClass::GenerateDataFunctionsHeader(std::ostream & outputStream) const
 {
     const std::string name = this->ClassWithNamespace();
@@ -515,7 +395,7 @@ void cdgClass::GenerateDataFunctionsHeader(std::ostream & outputStream) const
                  << "    static void Copy(DataType & data, const DataType & source) {" << std::endl
                  << "        data.Copy(source);" << std::endl
                  << "    }" << std::endl
-                 << "    static std::string SerializeDescription(const DataType & data, const char delimiter, const std::string & userDescription) {" << std::endl
+                 << "    static std::string SerializeDescription(const DataType & data, const char delimiter = ',', const std::string & userDescription = \"\") {" << std::endl
                  << "        return data.SerializeDescription(delimiter, userDescription);" << std::endl
                  << "    }" << std::endl
                  << "    static void SerializeBinary(const DataType & data, std::ostream & outputStream) CISST_THROW(std::runtime_error) {" << std::endl
@@ -533,18 +413,6 @@ void cdgClass::GenerateDataFunctionsHeader(std::ostream & outputStream) const
                  << "    static std::string HumanReadable(const DataType & data) {" << std::endl
                  << "        return data.HumanReadable();" << std::endl
                  << "    }" << std::endl
-                 << "    static bool ScalarNumberIsFixed(const DataType & data) {" << std::endl
-                 << "        return data.ScalarNumberIsFixed();" << std::endl
-                 << "    }" << std::endl
-                 << "    static size_t ScalarNumber(const DataType & data) {" << std::endl
-                 << "        return data.ScalarNumber();" << std::endl
-                 << "    }" << std::endl
-                 << "    static std::string ScalarDescription(const DataType & data, const size_t index, const std::string & userDescription = \"\") CISST_THROW(std::out_of_range) {" << std::endl
-                 << "        return data.ScalarDescription(index, userDescription);" << std::endl
-                 << "    }" << std::endl
-                 << "    static double Scalar(const DataType & data, const size_t index) CISST_THROW(std::out_of_range) {" << std::endl
-                 << "        return data.Scalar(index);" << std::endl
-                 << "    }" << std::endl
                  << "};" << std::endl
                  << "inline std::ostream & operator << (std::ostream & outputStream, const " << name << " & data) {" << std::endl
                  << "    outputStream << cmnData<" << name << " >::HumanReadable(data);" << std::endl
@@ -552,21 +420,6 @@ void cdgClass::GenerateDataFunctionsHeader(std::ostream & outputStream) const
                  << "}" << std::endl
                  << "template <> void " << attribute << " cmnDataJSON<" << name << " , void>::SerializeText(const " << name << " & data, Json::Value & jsonValue);" << std::endl
                  << "template <> void " << attribute << " cmnDataJSON<" << name << " , void>::DeSerializeText(" << name << " & data, const Json::Value & jsonValue) CISST_THROW(std::runtime_error);" << std::endl;
-}
-
-
-void cdgClass::GenerateStandardFunctionsCode(std::ostream & outputStream) const
-{
-    const std::string name = this->ClassWithNamespace();
-    outputStream << "/* default functions */" << std::endl
-                 << "void cmnSerializeRaw(std::ostream & outputStream, const " << name << " & object)" << std::endl
-                 << "{" << std::endl
-                 << "    object.SerializeRaw(outputStream);" << std::endl
-                 << "}" << std::endl
-                 << "void cmnDeSerializeRaw(std::istream & inputStream, " << name << " & placeHolder)" << std::endl
-                 << "{" << std::endl
-                 << "    placeHolder.DeSerializeRaw(inputStream);" << std::endl
-                 << "}" << std::endl;
 }
 
 
@@ -600,7 +453,7 @@ void cdgClass::GenerateDataFunctionsCode(std::ostream & outputStream) const
     for (index = 0; index < BaseClasses.size(); index++) {
         if (BaseClasses[index]->GetFieldValue("is-data") == "true") {
             type = BaseClasses[index]->GetFieldValue("type");
-            outputStream << "    cmnData<" << type << " >::SerializeBinary(*this, outputStream__cdg);" << std::endl;
+            outputStream << "    " << type << "::SerializeBinary(outputStream__cdg);" << std::endl;
         }
     }
     for (index = 0; index < Members.size(); index++) {
@@ -620,7 +473,7 @@ void cdgClass::GenerateDataFunctionsCode(std::ostream & outputStream) const
     for (index = 0; index < BaseClasses.size(); index++) {
         if (BaseClasses[index]->GetFieldValue("is-data") == "true") {
             type = BaseClasses[index]->GetFieldValue("type");
-            outputStream << "    cmnData<" << type << " >::DeSerializeBinary(*this, inputStream__cdg, localFormat, remoteFormat);" << std::endl;
+            outputStream << "    " << type << "::DeSerializeBinary(inputStream__cdg, localFormat, remoteFormat);" << std::endl;
         }
     }
     for (index = 0; index < Members.size(); index++) {
@@ -648,7 +501,7 @@ void cdgClass::GenerateDataFunctionsCode(std::ostream & outputStream) const
                          << "        outputStream__cdg << delimiter__cdg;" << std::endl
                          << "    }" << std::endl
                          << "    someData__cdg = true;" << std::endl
-                         << "    cmnData<" << type << " >::SerializeText(*this, outputStream__cdg, delimiter__cdg);" << std::endl;
+                         << "    " << type << "::SerializeText(outputStream__cdg, delimiter__cdg);" << std::endl;
         }
     }
     for (index = 0; index < Members.size(); index++) {
@@ -676,7 +529,7 @@ void cdgClass::GenerateDataFunctionsCode(std::ostream & outputStream) const
                          << "        description__cdg << delimiter__cdg;" << std::endl
                          << "    }" << std::endl
                          << "    someData__cdg = true;" << std::endl
-                         << "    description__cdg << cmnData<" << type << " >::SerializeDescription(*this, delimiter__cdg, userDescription__cdg);" << std::endl;
+                         << "    description__cdg << " << type << "::SerializeDescription(delimiter__cdg, userDescription__cdg);" << std::endl;
         }
     }
     for (index = 0; index < Members.size(); index++) {
@@ -704,7 +557,7 @@ void cdgClass::GenerateDataFunctionsCode(std::ostream & outputStream) const
                          << "        cmnDataDeSerializeTextDelimiter(inputStream__cdg, delimiter__cdg, \"" << className << "\");" << std::endl
                          << "    }" << std::endl
                          << "    someData__cdg = true;" << std::endl
-                         << "    cmnData<" << type << " >::DeSerializeText(*this, inputStream__cdg, delimiter__cdg);" << std::endl;
+                         << "    " << type << "::DeSerializeText(inputStream__cdg, delimiter__cdg);" << std::endl;
         }
     }
     for (index = 0; index < Members.size(); index++) {
@@ -742,109 +595,6 @@ void cdgClass::GenerateDataFunctionsCode(std::ostream & outputStream) const
         outputStream << "    return description__cdg.str();" << std::endl
                      << "}" << std::endl;
     }
-
-
-    outputStream << "bool " << className << "::ScalarNumberIsFixed(void) const {" << std::endl
-                 << "    return true" << std::endl;
-    for (index = 0; index < BaseClasses.size(); index++) {
-        if (BaseClasses[index]->GetFieldValue("is-data") == "true") {
-            type = BaseClasses[index]->GetFieldValue("type");
-            outputStream << "           && cmnData<" << type << " >::ScalarNumberIsFixed(*this)" << std::endl;
-        }
-    }
-    for (index = 0; index < Members.size(); index++) {
-        if (Members[index]->GetFieldValue("is-data") == "true") {
-            type = Members[index]->GetFieldValue("type");
-            name = Members[index]->MemberName;
-            outputStream << "           && cmnData<" << type << " >::ScalarNumberIsFixed(this->" << name << ")" << std::endl;
-        }
-    }
-    outputStream << "    ;" << std::endl
-                 << "}" << std::endl;
-
-
-    outputStream << "size_t " << className << "::ScalarNumber(void) const {" << std::endl
-                 << "    return 0" << std::endl;
-    for (index = 0; index < BaseClasses.size(); index++) {
-        if (BaseClasses[index]->GetFieldValue("is-data") == "true") {
-            type = BaseClasses[index]->GetFieldValue("type");
-            outputStream << "           + cmnData< " << type << " >::ScalarNumber(*this)" << std::endl;
-        }
-    }
-    for (index = 0; index < Members.size(); index++) {
-        if (Members[index]->GetFieldValue("is-data") == "true") {
-            type = Members[index]->GetFieldValue("type");
-            name = Members[index]->MemberName;
-            outputStream << "           + cmnData<" << type << " >::ScalarNumber(this->" << name << ")" << std::endl;
-        }
-    }
-    outputStream << "    ;" << std::endl
-                 << "}" << std::endl;
-
-
-
-    outputStream << "std::string " << className << "::ScalarDescription(const size_t " << CMN_UNUSED_wrapped("index_cdg")
-                 << ", const std::string & userDescription__cdg) const CISST_THROW(std::out_of_range) {" << std::endl
-                 << "    std::string prefix__cdg = (userDescription__cdg == \"\") ? \"\" : (userDescription__cdg + \".\");" << std::endl;
-    outputStream << SkipIfEmpty("    size_t baseIndex__cdg = 0;\n");
-    outputStream << SkipIfEmpty("    size_t currentMaxIndex__cdg = 0;\n");
-    for (index = 0; index < BaseClasses.size(); index++) {
-        if (BaseClasses[index]->GetFieldValue("is-data") == "true") {
-            type = BaseClasses[index]->GetFieldValue("type");
-            outputStream << "    currentMaxIndex__cdg += cmnData<" << type << " >::ScalarNumber(*this);" << std::endl
-                         << "    if (index_cdg < currentMaxIndex__cdg) {" << std::endl
-                         << "        return cmnData<" << type << " >::ScalarDescription(*this, index_cdg - baseIndex__cdg, prefix__cdg);" << std::endl
-                         << "    }" << std::endl
-                         << "    baseIndex__cdg = currentMaxIndex__cdg;" << std::endl;
-        }
-    }
-    for (index = 0; index < Members.size(); index++) {
-        if (Members[index]->GetFieldValue("is-data") == "true") {
-            type = Members[index]->GetFieldValue("type");
-            name = Members[index]->MemberName;
-            outputStream << "    currentMaxIndex__cdg += cmnData<" << type << " >::ScalarNumber(this->" << name << ");" << std::endl
-                         << "    if (index_cdg < currentMaxIndex__cdg) {" << std::endl
-                         << "        return cmnData<" << type << " >::ScalarDescription(this->" << name << ", index_cdg - baseIndex__cdg, prefix__cdg + \""
-                         << Members[index]->GetFieldValue("name") << "\");" << std::endl
-                         << "    }" << std::endl
-                         << "    baseIndex__cdg = currentMaxIndex__cdg;" << std::endl;
-        }
-    }
-    outputStream << "    cmnThrow(std::out_of_range(\"cmnDataScalarDescription: " << className << " index out of range\"));" << std::endl
-                 << "    return \"\";" << std::endl
-                 << "}" << std::endl;
-
-
-
-    outputStream << "double " << className << "::Scalar(const size_t " << CMN_UNUSED_wrapped("index_cdg") << ") const CISST_THROW(std::out_of_range) {" << std::endl;
-    outputStream << SkipIfEmpty("    size_t baseIndex__cdg = 0;\n");
-    outputStream << SkipIfEmpty("    size_t currentMaxIndex__cdg = 0;\n");
-    for (index = 0; index < BaseClasses.size(); index++) {
-        if (BaseClasses[index]->GetFieldValue("is-data") == "true") {
-            type = BaseClasses[index]->GetFieldValue("type");
-            outputStream << "    currentMaxIndex__cdg += cmnData<" << type << " >::ScalarNumber(*this);" << std::endl
-                         << "    if (index_cdg < currentMaxIndex__cdg) {" << std::endl
-                         << "        return cmnData<" << type << " >::Scalar(*this, index_cdg - baseIndex__cdg);" << std::endl
-                         << "    }" << std::endl
-                         << "    baseIndex__cdg = currentMaxIndex__cdg;" << std::endl;
-        }
-    }
-    for (index = 0; index < Members.size(); index++) {
-        if (Members[index]->GetFieldValue("is-data") == "true") {
-            type = Members[index]->GetFieldValue("type");
-            name = Members[index]->MemberName;
-            outputStream << "    currentMaxIndex__cdg += cmnData<" << type << " >::ScalarNumber(this->" << name << ");" << std::endl
-                         << "    if (index_cdg < currentMaxIndex__cdg) {" << std::endl
-                         << "        return cmnData<" << type << " >::Scalar(this->" << name << ", index_cdg - baseIndex__cdg);" << std::endl
-                         << "    }" << std::endl
-                         << "    baseIndex__cdg = currentMaxIndex__cdg;" << std::endl;
-        }
-    }
-    outputStream << "    cmnThrow(std::out_of_range(\"cmnDataScalar: " << className << " index out of range\"));" << std::endl
-                 << "    return 1.2345;" << std::endl
-                 << "}" << std::endl;
-
-
 
     outputStream << "template <>" << std::endl
                  << "void cmnDataJSON<" << className << " , void>::SerializeText(const " << className << " & data, Json::Value & jsonValue) {" << std::endl

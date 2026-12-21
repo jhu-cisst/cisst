@@ -866,8 +866,9 @@ size_t mtsInterfaceRequired::ProcessMailBoxes(void)
 }
 
 
-void mtsInterfaceRequired::ToStream(std::ostream & outputStream) const
+std::string mtsInterfaceRequired::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "Required Interface name: " << this->GetFullName() << std::endl;
     FunctionsVoid.ToStream(outputStream);
     FunctionsRead.ToStream(outputStream);
@@ -875,6 +876,7 @@ void mtsInterfaceRequired::ToStream(std::ostream & outputStream) const
     FunctionsQualifiedRead.ToStream(outputStream);
     EventHandlersVoid.ToStream(outputStream);
     EventHandlersWrite.ToStream(outputStream);
+    return outputStream.str();
 }
 
 

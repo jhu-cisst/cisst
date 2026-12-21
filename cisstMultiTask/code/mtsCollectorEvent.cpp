@@ -76,7 +76,7 @@ void mtsCollectorEvent::CollectorEventWrite::PrintHeader(std::ostream & outputSt
                  << " Id: " << this->EventId
                  << " Event write: \"" << this->ComponentName << "::" << this->InterfaceName << "::" << this->EventName
                  << "(" << this->ArgumentPrototype->Services()->GetName() << ")\"" << this->Collector->Delimiter;
-    this->ArgumentPrototype->ToStreamRaw(outputStream, this->Collector->Delimiter, true);
+    outputStream << this->ArgumentPrototype->SerializeDescription(this->Collector->Delimiter);
     outputStream << std::endl;
 }
 
@@ -502,7 +502,7 @@ void mtsCollectorEvent::SaveEventWrite(const CollectorEventWrite * event, const 
         }
         *(this->OutputStream) << durationToSeconds(std::chrono::steady_clock::now().time_since_epoch())
                               << this->Delimiter << event->EventId << this->Delimiter;
-        payload.ToStreamRaw(*(this->OutputStream), this->Delimiter);
+        payload.SerializeText(*(this->OutputStream), this->Delimiter);
         *(this->OutputStream) << std::endl;
         this->SampleCounter++;
         this->SampleCounterForEvent++;

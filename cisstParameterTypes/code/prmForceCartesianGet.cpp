@@ -10,36 +10,41 @@
 
 prmForceCartesianGet::~prmForceCartesianGet() {}
 
-void prmForceCartesianGet::ToStream(std::ostream & outputStream) const
+std::string prmForceCartesianGet::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "Force: " << ForceMember
                  << "\nMask: " << MaskMember;
+    return outputStream.str();
 }
 
-void prmForceCartesianGet::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                       bool headerOnly, const std::string & headerPrefix) const
+void prmForceCartesianGet::SerializeText(std::ostream & output, char delimiter) const
 {
-    BaseType::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-    outputStream << delimiter;
-    
-    // TODO: Why isn't MaskMember serialized? should it be deprecated
-
-    if (headerOnly) {
-        outputStream << cmnData<ForceType>::SerializeDescription(ForceMember, delimiter, headerPrefix);
-    } else {
-        cmnData<ForceType>::SerializeText(ForceMember, outputStream, delimiter);
-    }
+    mtsGenericObject::SerializeText(output, delimiter);
+    cmnDataSerializeTextFields(output, delimiter, ForceMember);
 }
 
-void prmForceCartesianGet::SerializeRaw(std::ostream & outputStream) const 
+std::string prmForceCartesianGet::SerializeDescription(char delimiter, const std::string & prefix) const
 {
-    BaseType::SerializeRaw(outputStream);
+    const std::string name = prefix.empty() ? "" : prefix + ".";
+    return mtsGenericObject::SerializeDescription(delimiter, prefix)
+        + delimiter + cmnData<decltype(ForceMember)>::SerializeDescription(ForceMember, delimiter, name + "Force");
+}
+
+void prmForceCartesianGet::DeSerializeText(std::istream & input, char delimiter)
+{
+    mtsGenericObject::DeSerializeText(input, delimiter);
+    cmnDataDeSerializeTextFields(input, delimiter, ForceMember);
+}
+
+void prmForceCartesianGet::SerializeBinary(std::ostream & outputStream) const
+{
+    BaseType::SerializeBinary(outputStream);
     cmnData<ForceType>::SerializeBinary(ForceMember, outputStream);
 }
 
-void prmForceCartesianGet::DeSerializeRaw(std::istream & inputStream) 
+void prmForceCartesianGet::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    BaseType::DeSerializeRaw(inputStream);
-    cmnDataFormat format;
-    cmnData<ForceType>::DeSerializeBinary(ForceMember, inputStream, format, format);
+    BaseType::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+    cmnData<ForceType>::DeSerializeBinary(ForceMember, inputStream, localFormat, remoteFormat);
 }

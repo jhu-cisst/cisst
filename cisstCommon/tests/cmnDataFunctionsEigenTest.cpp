@@ -184,64 +184,9 @@ void cmnDataFunctionsEigenTest::TestFixedSizedTextSerializationStream() {
     }
 }
 
-void cmnDataFunctionsEigenTest::TestDynamicSizedScalars() {
-    {
-        Eigen::VectorXf vector;
-        vector.resize(12);
-        for (Eigen::Index idx = 0; idx < vector.size(); ++idx) {
-            vector(idx) = static_cast<float>(idx);
-        }
 
-        CPPUNIT_ASSERT(!cmnData<Eigen::VectorXf>::ScalarNumberIsFixed(vector));
-        CPPUNIT_ASSERT_EQUAL(std::size_t{12+2}, cmnData<Eigen::VectorXf>::ScalarNumber(vector));
 
-        CPPUNIT_ASSERT_EQUAL(12.0, cmnData<Eigen::VectorXf>::Scalar(vector, 0));
-        CPPUNIT_ASSERT_EQUAL(1.0, cmnData<Eigen::VectorXf>::Scalar(vector, 1));
 
-        for (size_t idx = 0; idx < 12; idx++) {
-            CPPUNIT_ASSERT_EQUAL(static_cast<double>(idx), cmnData<Eigen::VectorXf>::Scalar(vector, idx + 2));
-        }
-    }
-
-    {
-        Eigen::Matrix3Xf matrix;
-        matrix.resize(3, 12);
-        for (Eigen::Index row = 0; row < matrix.rows(); ++row) {
-            for (Eigen::Index col = 0; col < matrix.cols(); ++col) {
-                matrix(row, col) = static_cast<float>(2*row + col);
-            }
-        }
-
-        CPPUNIT_ASSERT(!cmnData<Eigen::MatrixXf>::ScalarNumberIsFixed(matrix));
-        CPPUNIT_ASSERT_EQUAL(std::size_t{3*12+2}, cmnData<Eigen::MatrixXf>::ScalarNumber(matrix));
-
-        CPPUNIT_ASSERT_EQUAL(3.0, cmnData<Eigen::MatrixXf>::Scalar(matrix, 0));
-        CPPUNIT_ASSERT_EQUAL(12.0, cmnData<Eigen::MatrixXf>::Scalar(matrix, 1));
-        for (Eigen::Index row = 0; row < matrix.rows(); ++row) {
-            for (Eigen::Index col = 0; col < matrix.cols(); ++col) {
-                size_t linear_idx = static_cast<size_t>(row * matrix.cols() + col + 2);
-                CPPUNIT_ASSERT_EQUAL(static_cast<double>(2*row + col), cmnData<Eigen::MatrixXf>::Scalar(matrix, linear_idx));
-            }
-        }
-    }
-}
-
-void cmnDataFunctionsEigenTest::TestFixedSizedScalars() {
-    Eigen::Vector3d data;
-    for (Eigen::Index idx = 0; idx < data.size(); ++idx) {
-        data(idx) = static_cast<double>(idx);
-    }
-
-    CPPUNIT_ASSERT(cmnData<Eigen::Vector3d>::ScalarNumberIsFixed(data));
-    CPPUNIT_ASSERT_EQUAL(std::size_t{3+2}, cmnData<Eigen::Vector3d>::ScalarNumber(data));
-
-    CPPUNIT_ASSERT_EQUAL(3.0, cmnData<Eigen::Vector3d>::Scalar(data, 0));
-    CPPUNIT_ASSERT_EQUAL(1.0, cmnData<Eigen::Vector3d>::Scalar(data, 1));
-
-    for (size_t idx = 0; idx < 3; idx++) {
-        CPPUNIT_ASSERT_EQUAL(static_cast<double>(idx), cmnData<Eigen::Vector3d>::Scalar(data, idx + 2));
-    }
-}
 
 void cmnDataFunctionsEigenTest::TestTransformBinarySerializationStream() {
     cmnDataFormat local, remote;
@@ -408,4 +353,32 @@ void cmnDataFunctionsEigenTest::TestRotation2DTextSerializationStream() {
 
         CPPUNIT_ASSERT_EQUAL(source.angle(), destination.angle());
     }
+}
+
+void cmnDataFunctionsEigenTest::TestTextColumns()
+{
+    Eigen::Matrix2d matrix;
+    matrix << 1, 2, 3, 4;
+    std::ostringstream text;
+    cmnData<Eigen::Matrix2d>::SerializeText(matrix, text);
+    CPPUNIT_ASSERT_EQUAL(std::string("2,2,1,2,3,4"), text.str());
+    CPPUNIT_ASSERT_EQUAL(std::string("m.rows,m.cols,m[0][0],m[0][1],m[1][0],m[1][1]"),
+                         cmnData<Eigen::Matrix2d>::SerializeDescription(matrix));
+
+    const Eigen::Quaterniond q(4, 1, 2, 3);
+    std::ostringstream coefficients;
+    cmnData<Eigen::Quaterniond>::SerializeText(q, coefficients);
+    CPPUNIT_ASSERT_EQUAL(std::string("1,2,3,4"), coefficients.str());
+    CPPUNIT_ASSERT_EQUAL(std::string("q.x,q.y,q.z,q.w"),
+                         cmnData<Eigen::Quaterniond>::SerializeDescription(q));
+
+    const Eigen::AngleAxisd rotation(0.5, Eigen::Vector3d::UnitY());
+    std::stringstream axis;
+    cmnData<Eigen::AngleAxisd>::SerializeText(rotation, axis, ';');
+    CPPUNIT_ASSERT_EQUAL(std::string("0.5;0;1;0"), axis.str());
+    CPPUNIT_ASSERT_EQUAL(std::string("r.theta;r.x;r.y;r.z"),
+                         cmnData<Eigen::AngleAxisd>::SerializeDescription(rotation, ';', "r"));
+    Eigen::AngleAxisd restored;
+    cmnData<Eigen::AngleAxisd>::DeSerializeText(restored, axis, ';');
+    CPPUNIT_ASSERT(rotation.isApprox(restored));
 }

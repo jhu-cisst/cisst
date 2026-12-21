@@ -143,6 +143,14 @@ void cmnDataGeneratorTest::TestTextSerialization(void)
     // serialize/de-serialize
     cmnDataFormat local, remote; // same!
     std::stringstream stream;
+    const cmnGenericObject & object = source;
+    std::ostringstream values;
+    object.SerializeText(values, ';');
+    const std::string header = object.SerializeDescription(';', "sample");
+    const std::string row = values.str();
+    CPPUNIT_ASSERT_EQUAL(std::count(header.begin(), header.end(), ';'),
+                         std::count(row.begin(), row.end(), ';'));
+    CPPUNIT_ASSERT(header.find("sample.StdVector[0]") != std::string::npos);
     cmnData<cmnDataGeneratorTestC>::SerializeText(source, stream);
     CPPUNIT_ASSERT(!stream.fail());
     cmnData<cmnDataGeneratorTestC>::DeSerializeText(destination, stream);
@@ -157,44 +165,6 @@ void cmnDataGeneratorTest::TestTextSerialization(void)
     for (size_t row = 0; row < cmnDataGeneratorTestC::ROW; ++row) {
         for (size_t col = 0; col < cmnDataGeneratorTestC::COL; ++col) {
             CPPUNIT_ASSERT_EQUAL(source.CArray2D[row][col], destination.CArray2D[row][col]);
-        }
-    }
-}
-
-void cmnDataGeneratorTest::TestScalars(void)
-{
-    cmnDataGeneratorTestC objectC;
-    // starting with size of dynamic vector + 3 elements in C array + 12 in CArray2D
-    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1 + 0 + cmnDataGeneratorTestC::SIZE + cmnDataGeneratorTestC::ROW * cmnDataGeneratorTestC::COL),
-                         cmnData<cmnDataGeneratorTestC>::ScalarNumber(objectC));
-    // resize std::vector
-    objectC.StdVector.resize(cmnDataGeneratorTestC::SIZE);
-    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1 + cmnDataGeneratorTestC::SIZE + cmnDataGeneratorTestC::SIZE + cmnDataGeneratorTestC::ROW * cmnDataGeneratorTestC::COL),
-                         cmnData<cmnDataGeneratorTestC>::ScalarNumber(objectC));
-    // modify content directly
-    for (size_t index = 0; index < cmnDataGeneratorTestC::SIZE; ++index) {
-        objectC.StdVector.at(index) = static_cast<int>(index + 10);
-        objectC.CArray[index] = static_cast<int>(index + 20);
-    }
-    for (size_t row = 0; row < cmnDataGeneratorTestC::ROW; ++row) {
-        for (size_t col = 0; col < cmnDataGeneratorTestC::COL; ++col) {
-            objectC.CArray2D[row][col] = row * 10 + col;
-        }
-    }
-    // test scalars
-    // first should be size of std vector
-    CPPUNIT_ASSERT_EQUAL(static_cast<double>(cmnDataGeneratorTestC::SIZE), cmnData<cmnDataGeneratorTestC>::Scalar(objectC, 0));
-    for (size_t index = 0; index < cmnDataGeneratorTestC::SIZE; ++index) {
-        // std::vector, from 1 to 4, values 10 to 12
-        CPPUNIT_ASSERT_EQUAL(10.0 + index, cmnData<cmnDataGeneratorTestC>::Scalar(objectC, 1 + index));
-        // C array, from 5 to 7, values 20 to 22
-        CPPUNIT_ASSERT_EQUAL(20.0 + index, cmnData<cmnDataGeneratorTestC>::Scalar(objectC,
-                                                                                  1 + cmnDataGeneratorTestC::SIZE + index));
-    }
-    for (size_t row = 0; row < cmnDataGeneratorTestC::ROW; ++row) {
-        for (size_t col = 0; col < cmnDataGeneratorTestC::COL; ++col) {
-            CPPUNIT_ASSERT_EQUAL(static_cast<double>(row * 10 + col),
-                                 cmnData<cmnDataGeneratorTestC>::Scalar(objectC, 1 + 2 * cmnDataGeneratorTestC::SIZE + row * cmnDataGeneratorTestC::COL + col));
         }
     }
 }

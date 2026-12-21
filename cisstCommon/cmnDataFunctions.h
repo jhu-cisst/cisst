@@ -72,7 +72,7 @@ public:
     */
     static
     std::string
-    SerializeDescription(const DataType & data, const char delimiter,
+    SerializeDescription(const DataType & data, const char delimiter = ',',
                          const std::string & userDescription = "");
 
     /*! Serializes each element of the data object in text format,
@@ -140,21 +140,6 @@ public:
                       const cmnDataFormat & CMN_UNUSED(localFormat),
                       const cmnDataFormat & CMN_UNUSED(remoteFormat));
 
-    static
-    std::string
-    ScalarDescription(const DataType & data, const size_t index, const std::string & userDescription = "")
-        CISST_THROW(std::out_of_range);
-
-    static
-    double
-    Scalar(const DataType & data, const size_t index)
-        CISST_THROW(std::out_of_range);
-
-    static
-    size_t ScalarNumber(const DataType & data);
-
-    static
-    bool ScalarNumberIsFixed(const DataType & data);
 };
 
 
@@ -215,5 +200,19 @@ void CISST_EXPORT cmnDataDeSerializeBinary_size_t(size_t & data,
 /*! Utility used to extract delimiter for functions cmnDataDeSerializeText */
 void CISST_EXPORT cmnDataDeSerializeTextDelimiter(std::istream & inputStream, const char delimiter, const char * className)
     CISST_THROW(std::runtime_error);
+
+/*! Append fields to a record that already contains its base class data. */
+template <class... Fields>
+void cmnDataSerializeTextFields(std::ostream & output, char delimiter, const Fields &... fields)
+{
+    ((output << delimiter, cmnData<Fields>::SerializeText(fields, output, delimiter)), ...);
+}
+
+template <class... Fields>
+void cmnDataDeSerializeTextFields(std::istream & input, char delimiter, Fields &... fields)
+{
+    ((cmnDataDeSerializeTextDelimiter(input, delimiter, "data field"),
+      cmnData<Fields>::DeSerializeText(fields, input, delimiter)), ...);
+}
 
 #endif // _cmnDataFunctions_h

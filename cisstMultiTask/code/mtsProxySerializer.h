@@ -59,7 +59,7 @@ public:
             Serializer->Serialize(originalObject);
             serializedObject = SerializationBuffer.str();
         } catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.ToString() << std::endl;
+            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.HumanReadable() << std::endl;
             CMN_LOG_RUN_ERROR << e.what() << std::endl;
             serializedObject = "";
             return false;
@@ -72,7 +72,7 @@ public:
             SerializationBuffer.str("");
             Serializer->Serialize(originalObject);
         } catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.ToString() << std::endl;
+            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.HumanReadable() << std::endl;
             CMN_LOG_RUN_ERROR << e.what() << std::endl;
             return false;
         }
@@ -83,7 +83,7 @@ public:
         try {
             Serializer->Serialize(originalObject);
         } catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.ToString() << std::endl;
+            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.HumanReadable() << std::endl;
             CMN_LOG_RUN_ERROR << e.what() << std::endl;
             return false;
         }
@@ -95,7 +95,7 @@ public:
             Serializer->Serialize(originalObject);
             serializedObject = SerializationBuffer.str();
         } catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.ToString() << std::endl;
+            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.HumanReadable() << std::endl;
             CMN_LOG_RUN_ERROR << e.what() << std::endl;
             serializedObject = "";
             return false;

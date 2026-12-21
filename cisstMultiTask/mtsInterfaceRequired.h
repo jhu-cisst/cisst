@@ -239,7 +239,7 @@ public:
     size_t ProcessMailBoxes(void);
 
     /*! Send a human readable description of the interface. */
-    void ToStream(std::ostream & outputStream) const override;
+    std::string HumanReadable(void) const override;
 
 protected:
 public: // adeguet1 todo fix -- this has been added for ostream << operator

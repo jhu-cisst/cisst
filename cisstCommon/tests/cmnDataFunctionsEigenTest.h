@@ -36,14 +36,13 @@ class cmnDataFunctionsEigenTest: public CppUnit::TestFixture
         CPPUNIT_TEST(TestDynamicSizedTextSerializationStream);
         CPPUNIT_TEST(TestFixedSizedTextSerializationStream);
 
-        CPPUNIT_TEST(TestDynamicSizedScalars);
-        CPPUNIT_TEST(TestFixedSizedScalars);
 
         CPPUNIT_TEST(TestTransformBinarySerializationStream);
         CPPUNIT_TEST(TestTransformTextSerializationStream);
 
         CPPUNIT_TEST(TestQuaternionBinarySerializationStream);
         CPPUNIT_TEST(TestQuaternionTextSerializationStream);
+        CPPUNIT_TEST(TestTextColumns);
 
         CPPUNIT_TEST(TestRotation2DBinarySerializationStream);
         CPPUNIT_TEST(TestRotation2DTextSerializationStream);
@@ -64,14 +63,13 @@ class cmnDataFunctionsEigenTest: public CppUnit::TestFixture
     void TestDynamicSizedBinarySerializationStream();
     void TestFixedSizedBinarySerializationStream();
 
-    void TestDynamicSizedScalars();
-    void TestFixedSizedScalars();
 
     void TestTransformBinarySerializationStream();
     void TestTransformTextSerializationStream();
 
     void TestQuaternionBinarySerializationStream();
     void TestQuaternionTextSerializationStream();
+    void TestTextColumns();
 
     void TestRotation2DTextSerializationStream();
     void TestRotation2DBinarySerializationStream();

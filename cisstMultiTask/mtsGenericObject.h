@@ -102,35 +102,13 @@ public:
       \returns true if time stamp was set. */
     bool SetTimestampIfAutomatic(double timestamp);
 
-    /*! Human readable text output.  This method only streams the data
-      members of mtsGenericObject, i.e. the Timestamp and Valid flag.
-      It should be called by any derived class re-implementing
-      ToStream. */
-    virtual void ToStream(std::ostream & outputStream) const;
-
-    /*! Raw text output to stream */
-    virtual void ToStreamRaw(std::ostream & outputStream, const char delimiter = ' ',
-                             bool headerOnly = false, const std::string & headerPrefix = "") const;
-
-    /*! Read from an unformatted text input (e.g., one created by ToStreamRaw).
-      Returns true if successful. */
-    virtual bool FromStreamRaw(std::istream & inputStream, const char delimiter = ' ');
-
-    /*! Binary serialization */
-    virtual void SerializeRaw(std::ostream & outputStream) const;
-
-    /*! Binary deserialization */
-    virtual void DeSerializeRaw(std::istream & inputStream);
-
-    /* documented in base class */
-    size_t ScalarNumber(void) const;
-    bool ScalarNumberIsFixed(void) const;
-
-    /* documented in base class */
-    double Scalar(const size_t index) const CISST_THROW(std::out_of_range);
-
-    /* documented in base class */
-    std::string ScalarDescription(const size_t index, const std::string & userDescription = "") const CISST_THROW(std::out_of_range);
+    std::string HumanReadable(void) const override;
+    void SerializeText(std::ostream & outputStream, char delimiter = ',') const override;
+    std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const override;
+    void DeSerializeText(std::istream & inputStream, char delimiter = ',') override;
+    void SerializeBinary(std::ostream & outputStream) const override;
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat,
+                           const cmnDataFormat & remoteFormat) override;
 };
 
 template <> void CISST_EXPORT cmnData<mtsGenericObject, void>::Copy(mtsGenericObject & data, const mtsGenericObject & source);
@@ -147,14 +125,6 @@ template <> std::string CISST_EXPORT cmnData<mtsGenericObject>::SerializeDescrip
 template <> void CISST_EXPORT cmnData<mtsGenericObject, void>::DeSerializeText(mtsGenericObject & data, std::istream & inputStream, const char delimiter) CISST_THROW(std::runtime_error);
 
 template <> std::string CISST_EXPORT cmnData<mtsGenericObject>::HumanReadable(const mtsGenericObject & data);
-
-template <> bool CISST_EXPORT cmnData<mtsGenericObject, void>::ScalarNumberIsFixed(const mtsGenericObject & data);
-
-template <> size_t CISST_EXPORT cmnData<mtsGenericObject, void>::ScalarNumber(const mtsGenericObject & data);
-
-template <> double CISST_EXPORT cmnData<mtsGenericObject, void>::Scalar(const mtsGenericObject & data, const size_t index) CISST_THROW(std::out_of_range);
-
-template <> std::string CISST_EXPORT cmnData<mtsGenericObject>::ScalarDescription(const mtsGenericObject & data, const size_t index, const std::string & userDescription) CISST_THROW(std::out_of_range);
 
 template <> void CISST_EXPORT cmnDataJSON<mtsGenericObject, void>::SerializeText(const mtsGenericObject & data, Json::Value & jsonValue);
 template <> void CISST_EXPORT cmnDataJSON<mtsGenericObject, void>::DeSerializeText(mtsGenericObject & data, const Json::Value & jsonValue) CISST_THROW(std::runtime_error);

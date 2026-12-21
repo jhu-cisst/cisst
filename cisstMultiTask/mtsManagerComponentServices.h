@@ -33,9 +33,9 @@ public:
     void SetPointer(mtsComponent * cptr) { component = cptr; }
     mtsComponent * GetPointer() const { return component; }
 
-    void ToStream(std::ostream & outputStream) const override;
-    void SerializeRaw(std::ostream & outputStream) const override;
-    void DeSerializeRaw(std::istream & inputStream) override;
+    std::string HumanReadable(void) const override;
+    void SerializeBinary(std::ostream & outputStream) const override;
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override;
 };
 
 class CISST_EXPORT mtsManagerComponentServices : public cmnGenericObject {

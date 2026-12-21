@@ -40,7 +40,7 @@
 
   mtsComponentConstructorNameAndArg<T> can be used to provide a name and additional argument
   (of type T) to a component constructor that takes a single argument. Type T must be streamable,
-  and must be supported by cmnSerializeRaw and cmnDeSerializeRaw.
+  and must be supported by cmnData.
 */
 
 template <class T>
@@ -56,47 +56,48 @@ public:
         Name(name), Arg(arg) {}
     ~mtsComponentConstructorNameAndArg() {}
 
-    void SerializeRaw(std::ostream & outputStream) const override {
-        mtsGenericObject::SerializeRaw(outputStream);
-        cmnSerializeRaw(outputStream, Name);
-        cmnSerializeRaw(outputStream, Arg);
+    void SerializeBinary(std::ostream & outputStream) const override {
+        mtsGenericObject::SerializeBinary(outputStream);
+        cmnData<std::string>::SerializeBinary(Name, outputStream);
+        cmnData<T>::SerializeBinary(Arg, outputStream);
     }
 
-    void DeSerializeRaw(std::istream & inputStream) override {
-        mtsGenericObject::DeSerializeRaw(inputStream);
-        cmnDeSerializeRaw(inputStream, Name);
-        cmnDeSerializeRaw(inputStream, Arg);
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override {
+        mtsGenericObject::DeSerializeBinary(inputStream, localFormat, remoteFormat);
+        cmnData<std::string>::DeSerializeBinary(Name, inputStream, localFormat, remoteFormat);
+        cmnData<T>::DeSerializeBinary(Arg, inputStream, localFormat, remoteFormat);
     }
 
-    void ToStream(std::ostream & outputStream) const override {
+    std::string HumanReadable(void) const override
+    {
+        std::ostringstream outputStream;
         outputStream << "Name: " << Name
                      << ", Arg: " << Arg << std::endl;
+        return outputStream.str();
     }
 
-    /*! Raw text output to stream */
-    virtual void ToStreamRaw(std::ostream & outputStream, const char delimiter = ' ',
-                             bool headerOnly = false, const std::string & headerPrefix = "") const override {
-        mtsGenericObject::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-        if (headerOnly) {
-            outputStream << headerPrefix << "-name" << delimiter
-                         << headerPrefix << "-arg";
-        } else {
-            outputStream << this->Name << delimiter
-                         << this->Arg;
-        }
+    /*! Delimited text output */
+    void SerializeText(std::ostream & output, char delimiter = ',') const override
+    {
+        mtsGenericObject::SerializeText(output, delimiter);
+        cmnDataSerializeTextFields(output, delimiter, Name, Arg);
     }
 
-    /*! Read from an unformatted text input (e.g., one created by ToStreamRaw).
-      Returns true if successful. */
-    virtual bool FromStreamRaw(std::istream & inputStream, const char delimiter = ' ') override {
-        mtsGenericObject::FromStreamRaw(inputStream, delimiter);
-        if (inputStream.fail())
-            return false;
-        inputStream >> Name >> Arg;
-        if (inputStream.fail())
-            return false;
-        return (typeid(*this) == typeid(mtsComponentConstructorNameAndArg<T>));
+    std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const override
+    {
+        const std::string name = prefix.empty() ? "" : prefix + ".";
+        return mtsGenericObject::SerializeDescription(delimiter, prefix)
+            + delimiter + name + "Name"
+            + delimiter + cmnData<decltype(Arg)>::SerializeDescription(Arg, delimiter, name + "Arg");
     }
+
+    void DeSerializeText(std::istream & input, char delimiter = ',') override
+    {
+        mtsGenericObject::DeSerializeText(input, delimiter);
+        cmnDataDeSerializeTextFields(input, delimiter, Name, Arg);
+    }
+
+
 };
 
 typedef mtsComponentConstructorNameAndArg<int> mtsComponentConstructorNameAndInt;
@@ -487,7 +488,7 @@ class CISST_EXPORT mtsComponent: public cmnGenericObject
 
  public:
     /*! Send a human readable description of the component. */
-    void ToStream(std::ostream & outputStream) const override;
+    std::string HumanReadable(void) const override;
 
     /*! Method to set replay mode*/
     bool SetReplayMode(void);

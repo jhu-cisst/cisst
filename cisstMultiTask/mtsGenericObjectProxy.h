@@ -54,49 +54,6 @@ template <class _elementType, typename=void> class mtsGenericObjectProxy;
 template <class _elementType> class mtsGenericObjectProxyRef;
 template <typename _elementType> class mtsGenericTypes;
 
-template <typename _elementType, bool>
-class cmnDataProxy
-{
-    // _elementType does not have cmnData<_elementType> static methods, so use the "old" way
-public:
-    static void CISST_DEPRECATED ToStream(std::ostream & outputStream, const _elementType & data) {
-        outputStream << data;
-    }
-    static void CISST_DEPRECATED ToStreamRaw(std::ostream & outputStream, const char CMN_UNUSED(delimiter), const _elementType & data) {
-        outputStream << data;
-    }
-    static bool CISST_DEPRECATED FromStreamRaw(std::istream & CMN_UNUSED(inputStream), const char CMN_UNUSED(delimiter), _elementType & CMN_UNUSED(data)) {
-        // Could try the "stream in" operator
-        return false;
-    }
-};
-
-template <typename _elementType>
-class cmnDataProxy<_elementType, true>
-{
-    // _elementType has the cmnData<_elementType> static methods
-public:
-    static void ToStream(std::ostream & outputStream, const _elementType & data) {
-        outputStream << cmnData<_elementType>::HumanReadable(data);
-    }
-    static void ToStreamRaw(std::ostream & outputStream, const char delimiter, const _elementType & data) {
-        cmnData<_elementType>::SerializeText(data, outputStream, delimiter);
-    }
-    static bool FromStreamRaw(std::istream & inputStream, const char delimiter, _elementType & data) {
-        try {
-            cmnDataDeSerializeTextDelimiter(inputStream, delimiter, "mtsGenericObjectProxy");
-            cmnData<_elementType>::DeSerializeText(data, inputStream, delimiter);
-        } catch (...) {
-            return false;
-        }
-        if (inputStream.fail()) {
-            inputStream.clear();
-            return false;
-        }
-        return true;
-    }
-};
-
 #ifndef SWIG
 // Class services specialization for proxy objects.  We assume that we always want dynamic creation.
 // The specialization is that if the dynamic_cast to the Proxy type fails, we also try to dynamic_cast
@@ -294,10 +251,7 @@ public:
 
   \note It is really important to note that this simple way of
   creating mtsGenericObject derived classes works as is for classes
-  which can be serialized as a memory block, i.e. native types,
-  compact structs, ...  For classes which require a more complex way
-  to serialize and deserialize, the user will also have to overload
-  the functions cmnSerializeRaw and cmnDeSerializeRaw.
+  with a cmnData specialization for text and binary serialization.
 
   \note As it is, this class cannot be used in libraries other than
   cisstCommon if a DLL is to be created.   The issue is that the class
@@ -337,7 +291,7 @@ public:
     enum {HAS_DYNAMIC_CREATION = true};
     enum {InitialLoD = CMN_LOG_ALLOW_DEFAULT};
     static cmnClassServicesBase * ClassServices(void) { return DeRefType::ClassServices(); }
-    virtual const cmnClassServicesBase * Services(void) const
+    const cmnClassServicesBase * Services(void) const override
     {
         return DeRefType::ClassServices();
     }
@@ -357,6 +311,39 @@ public:
     /*! Return pointer to data */
     virtual value_type & GetData(void) = 0;
     virtual const value_type & GetData(void) const = 0;
+
+    std::string HumanReadable(void) const override {
+        return BaseType::HumanReadable() + " Value: " + cmnData<value_type>::HumanReadable(GetData());
+    }
+
+    void SerializeText(std::ostream & output, char delimiter = ',') const override {
+        BaseType::SerializeText(output, delimiter);
+        output << delimiter;
+        cmnData<value_type>::SerializeText(GetData(), output, delimiter);
+    }
+
+    std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const override {
+        const std::string name = prefix.empty() ? "Data" : prefix + ".Data";
+        return BaseType::SerializeDescription(delimiter, prefix) + delimiter
+            + cmnData<value_type>::SerializeDescription(GetData(), delimiter, name);
+    }
+
+    void DeSerializeText(std::istream & input, char delimiter = ',') override {
+        BaseType::DeSerializeText(input, delimiter);
+        cmnDataDeSerializeTextDelimiter(input, delimiter, "mtsGenericObjectProxy");
+        cmnData<value_type>::DeSerializeText(GetData(), input, delimiter);
+    }
+
+    void SerializeBinary(std::ostream & output) const override {
+        BaseType::SerializeBinary(output);
+        cmnData<value_type>::SerializeBinary(GetData(), output);
+    }
+
+    void DeSerializeBinary(std::istream & input, const cmnDataFormat & localFormat,
+                           const cmnDataFormat & remoteFormat) override {
+        BaseType::DeSerializeBinary(input, localFormat, remoteFormat);
+        cmnData<value_type>::DeSerializeBinary(GetData(), input, localFormat, remoteFormat);
+    }
 
     /*! Conversion assignment. */
     ThisType & operator=(const ThisType &data) {
@@ -444,44 +431,7 @@ public:
     }
     //@}
 
-    /*! Serialization.  Relies on the specialization, if any, of cmnSerializeRaw. */
-    inline void SerializeRaw(std::ostream & outputStream) const override {
-        mtsGenericObject::SerializeRaw(outputStream);
-        cmnSerializeRaw(outputStream, this->Data);
-    }
 
-    /*! DeSerialization.  Relies on the specialization, if any, of cmnDeSerializeRaw. */
-    inline void DeSerializeRaw(std::istream & inputStream) override {
-        mtsGenericObject::DeSerializeRaw(inputStream);
-        cmnDeSerializeRaw(inputStream, this->Data);
-    }
-
-    /*! To stream method.  Uses the default << operator as defined for
-        the actual type. */
-    inline void ToStream(std::ostream & outputStream) const override {
-        BaseType::ToStream(outputStream);
-        outputStream << " Value: ";
-        cmnDataProxy<value_type, cmnData<value_type>::IS_SPECIALIZED>::ToStream(outputStream, this->Data);
-    }
-
-    /*! To stream raw data. */
-    inline void ToStreamRaw(std::ostream & outputStream, const char delimiter = ' ',
-                            bool headerOnly = false, const std::string & headerPrefix = "") const override {
-        if (headerOnly) {
-            BaseType::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-            outputStream << delimiter << headerPrefix << "-data";
-        } else {
-            BaseType::ToStreamRaw(outputStream, delimiter);
-            outputStream << delimiter;
-            cmnDataProxy<value_type, cmnData<value_type>::IS_SPECIALIZED>::ToStreamRaw(outputStream, delimiter, this->Data);
-        }
-    }
-
-    /*! From stream raw. */
-    inline bool FromStreamRaw(std::istream & inputStream, const char delimiter = ' ') override {
-        BaseType::FromStreamRaw(inputStream, delimiter);
-        return cmnDataProxy<value_type, cmnData<value_type>::IS_SPECIALIZED>::FromStreamRaw(inputStream, delimiter, this->Data);
-    }
 };
 
 template <class _elementType, typename>
@@ -567,44 +517,7 @@ public:
     }
     //@}
 
-    /*! Serialization.  Relies on the specialization, if any, of cmnSerializeRaw. */
-    inline void SerializeRaw(std::ostream & outputStream) const {
-        mtsGenericObject::SerializeRaw(outputStream);
-        cmnSerializeRaw(outputStream, this->rData);
-    }
 
-    /*! DeSerialization.  Relies on the specialization, if any, of cmnDeSerializeRaw. */
-    inline void DeSerializeRaw(std::istream & inputStream) {
-        mtsGenericObject::DeSerializeRaw(inputStream);
-        cmnDeSerializeRaw(inputStream, this->rData);
-    }
-
-    /*! To stream method.  Uses the default << operator as defined for
-        the actual type. */
-    inline virtual void ToStream(std::ostream & outputStream) const {
-        BaseType::ToStream(outputStream);
-        outputStream << " Value(ref): ";
-        cmnDataProxy<value_type, cmnData<value_type>::IS_SPECIALIZED>::ToStream(outputStream, this->rData);
-    }
-
-    /*! To stream raw data. */
-    inline virtual void ToStreamRaw(std::ostream & outputStream, const char delimiter = ' ',
-                                    bool headerOnly = false, const std::string & headerPrefix = "") const {
-        if (headerOnly) {
-            BaseType::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-            outputStream << delimiter << headerPrefix << "-data(ref)";
-        } else {
-            BaseType::ToStreamRaw(outputStream, delimiter);
-            outputStream << delimiter;
-            cmnDataProxy<value_type, cmnData<value_type>::IS_SPECIALIZED>::ToStreamRaw(outputStream, delimiter, this->rData);
-        }
-    }
-
-    /*! From stream raw. */
-    inline virtual bool FromStreamRaw(std::istream & inputStream, const char delimiter = ' ') {
-        BaseType::FromStreamRaw(inputStream, delimiter);
-        return cmnDataProxy<value_type, cmnData<value_type>::IS_SPECIALIZED>::FromStreamRaw(inputStream, delimiter, this->rData);
-    }
 };
 
 

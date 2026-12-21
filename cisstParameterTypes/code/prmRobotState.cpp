@@ -24,8 +24,9 @@ prmRobotState::prmRobotState(size_type size)
     SetSize(size);
 }
 
-void prmRobotState::ToStream(std::ostream & outputStream) const
+std::string prmRobotState::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "JointName: "                   << cmnData<std::vector<std::string>>::HumanReadable(JointNameMember)
                  << "\nJointPosition: "             << JointPositionMember
                  << "\nJointVelocity : "            << JointVelocityMember
@@ -42,6 +43,7 @@ void prmRobotState::ToStream(std::ostream & outputStream) const
                  << "\nCartesianVelocityError: "    << CartesianVelocityErrorMember
                  << "\nCartesianPositionError: "    << CartesianPositionErrorMember
                  << "\nEndEffectorFrame: "          << EndEffectorFrameMember.matrix();
+    return outputStream.str();
 }
 
 void prmRobotState::SetSize(size_type size)
@@ -55,9 +57,9 @@ void prmRobotState::SetSize(size_type size)
     JointVelocityErrorMember.resize(size);
 }
 
-void prmRobotState::SerializeRaw(std::ostream& outputStream) const
+void prmRobotState::SerializeBinary(std::ostream& outputStream) const
 {
-    BaseType::SerializeRaw(outputStream);
+    BaseType::SerializeBinary(outputStream);
 
     cmnData<std::vector<std::string>>::SerializeBinary(JointNameMember, outputStream);
     cmnData<Eigen::VectorXd>::SerializeBinary(JointPositionMember, outputStream);
@@ -75,25 +77,24 @@ void prmRobotState::SerializeRaw(std::ostream& outputStream) const
     cmnData<Eigen::Isometry3d>::SerializeBinary(EndEffectorFrameMember, outputStream);
 }
 
-void prmRobotState::DeSerializeRaw(std::istream& inputStream)
+void prmRobotState::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    BaseType::DeSerializeRaw(inputStream);
+    BaseType::DeSerializeBinary(inputStream, localFormat, remoteFormat);
 
-    cmnDataFormat format;
-    cmnData<std::vector<std::string>>::DeSerializeBinary(JointNameMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointPositionMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointVelocityMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointPositionGoalMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointVelocityGoalMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointPositionErrorMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointVelocityErrorMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianPositionMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianVelocityMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianPositionGoalMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianVelocityGoalMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianPositionErrorMember, inputStream, format, format);
-    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianVelocityErrorMember, inputStream, format, format);
-    cmnData<Eigen::Isometry3d>::DeSerializeBinary(EndEffectorFrameMember, inputStream, format, format);
+    cmnData<std::vector<std::string>>::DeSerializeBinary(JointNameMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointPositionMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointVelocityMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointPositionGoalMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointVelocityGoalMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointPositionErrorMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(JointVelocityErrorMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianPositionMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianVelocityMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianPositionGoalMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianVelocityGoalMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianPositionErrorMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::VectorXd>::DeSerializeBinary(CartesianVelocityErrorMember, inputStream, localFormat, remoteFormat);
+    cmnData<Eigen::Isometry3d>::DeSerializeBinary(EndEffectorFrameMember, inputStream, localFormat, remoteFormat);
 }
 
 bool prmRobotStateToStateJointMeasured(const prmRobotState& input, prmStateJoint& output)

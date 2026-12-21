@@ -375,8 +375,8 @@ void mtsCollectorState::PrintHeader(const CollectorFileFormat & fileFormat)
         RegisteredSignalElementType::const_iterator it = RegisteredSignalElements.begin();
         for (; it != RegisteredSignalElements.end(); ++it) {
             out << unlikely_char;
-            (*(TargetStateTable->StateVector[it->ID]))[0].ToStreamRaw(*((std::ostream*) &out), unlikely_char, true,
-                                                                      TargetStateTable->StateVectorDataNames[it->ID]);
+            out << (*(TargetStateTable->StateVector[it->ID]))[0].SerializeDescription(
+                unlikely_char, TargetStateTable->StateVectorDataNames[it->ID]);
         }
         out << std::endl;
 
@@ -466,8 +466,8 @@ void mtsCollectorState::PrintHeader(const CollectorFileFormat & fileFormat)
         RegisteredSignalElementType::const_iterator it = RegisteredSignalElements.begin();
         for (; it != RegisteredSignalElements.end(); ++it) {
             *(this->OutputStream) << this->Delimiter;
-            (*(TargetStateTable->StateVector[it->ID]))[0].ToStreamRaw(*(this->OutputStream), this->Delimiter, true,
-                                                                      TargetStateTable->StateVectorDataNames[it->ID]);
+            *(this->OutputStream) << (*(TargetStateTable->StateVector[it->ID]))[0].SerializeDescription(
+                this->Delimiter, TargetStateTable->StateVectorDataNames[it->ID]);
         }
 
         *(this->OutputStream) << std::endl;
@@ -539,7 +539,7 @@ bool mtsCollectorState::FetchStateTableData(const mtsStateTable * table,
                     *(this->OutputStream) << TargetStateTable->Ticks[i];
                     for (j = 0; j < RegisteredSignalElements.size(); ++j) {
                         *(this->OutputStream) << this->Delimiter;
-                        (*table->StateVector[RegisteredSignalElements[j].ID])[i].ToStreamRaw(*(this->OutputStream), this->Delimiter);
+                        (*table->StateVector[RegisteredSignalElements[j].ID])[i].SerializeText(*(this->OutputStream), this->Delimiter);
                     }
                     *(this->OutputStream) << std::endl;
                 }
@@ -628,7 +628,7 @@ bool mtsCollectorState::ConvertBinaryToText(const std::string sourceBinaryFileNa
             break;
         }
 
-        element->ToStreamRaw(outFile, delimiter);
+        element->SerializeText(outFile, delimiter);
         if (++columnCount == totalSignalCount + 1) { // +1 due to 'Ticks' field.
             outFile << std::endl;
             columnCount = 0;

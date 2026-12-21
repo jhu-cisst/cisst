@@ -6,6 +6,7 @@
 // Copyright (c) 2007-2013 Johns Hopkins University
 
 #include <cisstCommon/cmnDeSerializer.h>
+#include <memory>
 
 
 cmnDeSerializer::cmnDeSerializer(std::istream & inputStream):
@@ -29,7 +30,7 @@ cmnGenericObject * cmnDeSerializer::DeSerialize(const bool serializeObject) {
     cmnGenericObject * object = 0;
     // get object services
     TypeId typeId;
-    cmnDeSerializeRaw(this->InputStream, typeId);
+    cmnData<TypeId>::DeSerializeBinary(typeId, this->InputStream, Format, Format);
     if (typeId == 0) {
         this->DeSerializeServices();
         // read again to deserialize coming object
@@ -45,13 +46,14 @@ cmnGenericObject * cmnDeSerializer::DeSerialize(const bool serializeObject) {
             cmnThrow("DeSerialize: Can't find corresponding class information");
         } else {
             cmnClassServicesBase * servicesPointerLocal = iterator->second;
-            object = servicesPointerLocal->Create();
-            if (object == 0) {
+            std::unique_ptr<cmnGenericObject> created(servicesPointerLocal->Create());
+            if (!created) {
                 cmnThrow("cmnDeSerialize::DeSerialize: Dynamic creation failed");
             }
             if (serializeObject) {
-                object->DeSerializeRaw(this->InputStream);
+                created->DeSerializeBinary(this->InputStream, Format, Format);
             }
+            object = created.release();
         }
     }
     return object;
@@ -60,7 +62,7 @@ cmnGenericObject * cmnDeSerializer::DeSerialize(const bool serializeObject) {
 
 void cmnDeSerializer::DeSerializeServices(void) CISST_THROW(std::runtime_error) {
     std::string className;
-    cmnDeSerializeRaw(this->InputStream, className);
+    cmnData<std::string>::DeSerializeBinary(className, this->InputStream, Format, Format);
     // look for local equivalent
     cmnClassServicesBase * servicesPointerLocal = cmnClassRegister::FindClassServices(className);
     if (servicesPointerLocal == 0) {
@@ -69,7 +71,7 @@ void cmnDeSerializer::DeSerializeServices(void) CISST_THROW(std::runtime_error) 
     // read remote one and add it to the list provided that we
     // don't already have it
     TypeId typeId;
-    cmnDeSerializeRaw(this->InputStream, typeId);
+    cmnData<TypeId>::DeSerializeBinary(typeId, this->InputStream, Format, Format);
     const const_iterator end = ServicesContainer.end();
     const const_iterator iterator = ServicesContainer.find(typeId);
     if (iterator != end) {

@@ -8,41 +8,48 @@
 #include <cisstMultiTask/mtsStateIndex.h>
 
 
-void mtsStateIndex::ToStream(std::ostream & outputStream) const
+std::string mtsStateIndex::HumanReadable(void) const
 {
+    std::ostringstream outputStream;
     outputStream << "Index = " << TimeIndex << ", Ticks = " << Ticks()
                  << ", Length = " << BufferLength;
+    return outputStream.str();
 }
 
 
-void mtsStateIndex::ToStreamRaw(std::ostream & outputStream, const char delimiter,
-                                bool headerOnly, const std::string & headerPrefix) const
+void mtsStateIndex::SerializeText(std::ostream & output, char delimiter) const
 {
-    mtsGenericObject::ToStreamRaw(outputStream, delimiter, headerOnly, headerPrefix);
-    outputStream << delimiter;
-    if (headerOnly) {
-        outputStream << headerPrefix << "-timeindex" << delimiter
-                     << headerPrefix << "-timeticks" << delimiter
-                     << headerPrefix << "-bufferlength";
-    } else {
-        outputStream << this->TimeIndex << delimiter
-                     << this->TimeTicks << delimiter
-                     << this->BufferLength;
-    }
+    mtsGenericObject::SerializeText(output, delimiter);
+    cmnDataSerializeTextFields(output, delimiter, TimeIndex, TimeTicks, BufferLength);
+}
+
+std::string mtsStateIndex::SerializeDescription(char delimiter, const std::string & prefix) const
+{
+    const std::string name = prefix.empty() ? "" : prefix + ".";
+    return mtsGenericObject::SerializeDescription(delimiter, prefix)
+        + delimiter + name + "TimeIndex"
+        + delimiter + name + "TimeTicks"
+        + delimiter + name + "BufferLength";
+}
+
+void mtsStateIndex::DeSerializeText(std::istream & input, char delimiter)
+{
+    mtsGenericObject::DeSerializeText(input, delimiter);
+    cmnDataDeSerializeTextFields(input, delimiter, TimeIndex, TimeTicks, BufferLength);
 }
 
 
-void mtsStateIndex::SerializeRaw(std::ostream & outputStream) const
+void mtsStateIndex::SerializeBinary(std::ostream & outputStream) const
 {
-    cmnSerializeRaw(outputStream, this->TimeIndex);
-    cmnSerializeRaw(outputStream, this->TimeTicks);
-    cmnSerializeRaw(outputStream, this->BufferLength);
+    cmnData<decltype(TimeIndex)>::SerializeBinary(TimeIndex, outputStream);
+    cmnData<decltype(TimeTicks)>::SerializeBinary(TimeTicks, outputStream);
+    cmnData<decltype(BufferLength)>::SerializeBinary(BufferLength, outputStream);
 }
 
 
-void mtsStateIndex::DeSerializeRaw(std::istream & inputStream)
+void mtsStateIndex::DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat)
 {
-    cmnDeSerializeRaw(inputStream, this->TimeIndex);
-    cmnDeSerializeRaw(inputStream, this->TimeTicks);
-    cmnDeSerializeRaw(inputStream, this->BufferLength);
+    cmnData<decltype(TimeIndex)>::DeSerializeBinary(TimeIndex, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(TimeTicks)>::DeSerializeBinary(TimeTicks, inputStream, localFormat, remoteFormat);
+    cmnData<decltype(BufferLength)>::DeSerializeBinary(BufferLength, inputStream, localFormat, remoteFormat);
 }

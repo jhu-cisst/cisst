@@ -27,7 +27,7 @@
   line between the current position and the goal
 */
 
-//! \todo Review SerializeRaw and DeserializeRaw, they don't seriliaze the frame pointers.
+//! \todo Review frame pointers omitted from binary serialization.
 
 class CISST_EXPORT prmVelocityCartesianSet: public prmMotionBase
 {
@@ -208,10 +208,10 @@ protected:
 
 
     /*! Binary serialization */
-    void SerializeRaw(std::ostream & outputStream) const override;
+    void SerializeBinary(std::ostream & outputStream) const override;
 
     /*! Binary deserialization */
-    void DeSerializeRaw(std::istream & inputStream) override;
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override;
 
 
 }; // _prmVelocityCartesianSet_h

@@ -37,7 +37,7 @@ public:
 
     static void SerializeText(const DataType & data,
                           std::ostream & outputStream,
-                          const char delimiter) CISST_THROW(std::runtime_error)
+                          const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         const size_t size = data.size();
         cmnData<size_t>::SerializeText(size, outputStream, delimiter);
@@ -49,7 +49,7 @@ public:
 
     static void DeSerializeText(DataType & data,
                                 std::istream & inputStream,
-                                const char delimiter) CISST_THROW(std::runtime_error)
+                                const char delimiter = ',') CISST_THROW(std::runtime_error)
     {
         data.clear();
         size_t size;
@@ -63,25 +63,10 @@ public:
     }
 
     static std::string SerializeDescription(const DataType & data,
-                                            const char delimiter,
+                                            const char delimiter = ',',
                                             const std::string & userDescription = "v")
     {
-        std::string prefix = (userDescription == "") ? "v[" : (userDescription + "[");
-        std::stringstream indexSuffix;
-        std::stringstream description;
-        const size_t size = data.size();
-        description << cmnData<size_t>::SerializeDescription(size, delimiter, (userDescription == "") ? "v.size" : (userDescription + ".size"));
-        size_t index = 0;
-        typename DataType::const_iterator iter = data.begin();
-        typename DataType::const_iterator end = data.end();
-        for (; iter != end; ++iter, ++index) {
-            description << delimiter;
-            indexSuffix.clear();
-            indexSuffix.str(std::string());
-            indexSuffix << index << "]";
-            description << cmnData<_elementType>::SerializeDescription(*iter, delimiter, prefix + indexSuffix.str());
-        }
-        return description.str();
+        return cmnDataVectorSerializeDescription(data, delimiter, userDescription, true);
     }
 
     static void SerializeBinary(const DataType & data, std::ostream & outputStream)
@@ -105,66 +90,6 @@ public:
             cmnData<_elementType>::DeSerializeBinary(element, inputStream, localFormat, remoteFormat);
             data.insert(element);
         }
-    }
-
-    static bool ScalarNumberIsFixed(const DataType & CMN_UNUSED(data))
-    {
-        return false;
-    }
-
-    static size_t ScalarNumber(const DataType & data)
-    {
-        size_t result = 1; // for the size
-        typename DataType::const_iterator iter = data.begin();
-        typename DataType::const_iterator end = data.end();
-        for (; iter != end; ++iter) {
-            result += cmnData<_elementType>::ScalarNumber(*iter);
-        }
-        return result;
-    }
-
-    static std::string ScalarDescription(const DataType & data, const size_t index,
-                                         const std::string & userDescription = "v")
-        CISST_THROW(std::out_of_range)
-    {
-        if (index == 0) {
-            return cmnData<size_t>::ScalarDescription(data.size(), 0, userDescription + ".size");
-        }
-        size_t currentIndex = 1;
-        typename DataType::const_iterator iter = data.begin();
-        typename DataType::const_iterator end = data.end();
-        size_t elementIndex = 0;
-        for (; iter != end; ++iter, ++elementIndex) {
-            const size_t elementScalarNumber = cmnData<_elementType>::ScalarNumber(*iter);
-            if (index < currentIndex + elementScalarNumber) {
-                std::stringstream ss;
-                ss << userDescription << "[" << elementIndex << "]";
-                return cmnData<_elementType>::ScalarDescription(*iter, index - currentIndex, ss.str());
-            }
-            currentIndex += elementScalarNumber;
-        }
-        cmnThrow(std::out_of_range("cmnDataScalarDescription: set index out of range"));
-        return "";
-    }
-
-    static double Scalar(const DataType & data, const size_t index)
-        CISST_THROW(std::out_of_range)
-    {
-        if (index == 0) {
-            return static_cast<double>(data.size());
-        }
-        size_t currentIndex = 1;
-        typename DataType::const_iterator iter = data.begin();
-        typename DataType::const_iterator end = data.end();
-        for (; iter != end; ++iter) {
-            const size_t elementScalarNumber = cmnData<_elementType>::ScalarNumber(*iter);
-            if (index < currentIndex + elementScalarNumber) {
-                return cmnData<_elementType>::Scalar( *iter, index - currentIndex);
-            }
-            currentIndex += elementScalarNumber;
-        }
-        cmnThrow(std::out_of_range("cmnDataScalar: set index out of range"));
-        return 0.0;
     }
 };
 

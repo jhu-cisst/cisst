@@ -184,20 +184,21 @@ public:
     mtsIntervalStatistics();
 
     /*! Human readable text output */
-    void ToStream(std::ostream & outputStream) const override;
+    std::string HumanReadable(void) const override;
 
     /*! Machine reabable text output */
-    void ToStreamRaw(std::ostream & outputStream, char delimiter = ' ',
-                     bool headerOnly = false, const std::string & headerPrefix = "") const override;
+    void SerializeText(std::ostream & output, char delimiter = ',') const override;
+    std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const override;
+    void DeSerializeText(std::istream & input, char delimiter = ',') override;
 
     /*! Serialize the content of the object without any extra
       information, i.e. no class type nor format version.  The
       "receiver" is supposed to already know what to expect. */
-    void SerializeRaw(std::ostream & outputStream) const override;
+    void SerializeBinary(std::ostream & outputStream) const override;
 
     /*! De-serialize the content of the object without any extra
       information, i.e. no class type nor format version. */
-    void DeSerializeRaw(std::istream & inputStream) override;
+    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override;
 };
 
 CMN_DECLARE_SERVICES_INSTANTIATION(mtsIntervalStatistics)
