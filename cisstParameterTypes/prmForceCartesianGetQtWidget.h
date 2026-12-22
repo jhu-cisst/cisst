@@ -60,6 +60,9 @@ private slots:
 
 private:
     int TimerPeriodInMilliseconds;
+    static constexpr int PlotSamplePeriodInMilliseconds = 10;
+    int DisplayTimerId = 0;
+    int PlotTimerId = 0;
     mtsFunctionRead measured_cf;
     prmForceCartesianGet m_measured_cf;
 };

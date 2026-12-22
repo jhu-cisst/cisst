@@ -39,13 +39,18 @@ private slots:
     void SlotPlotIndex(int newAxis);
 
 protected:
+    //! add the selected analog input to the plot history
+    void SamplePlot(const prmInputData & newValue);
+
     EigenQt::VectorView * QVRAnalogInputsWidget;
     EigenQt::VectorView * QVRDigitalInputsWidget;
 
     EigenQt::Plot2DWidget * QVPlot;
     EigenQt::Plot2D::Signal * AnalogSignal;
     QSpinBox * QSBPlotIndex;
-    int PlotIndex;
+    int PlotIndex = 0;
+    //! SetValue samples the plot unless a derived class does it separately
+    bool PlotOnSetValue = true;
 };
 
 // Widget with a component, can be used directly with cisstMultiTask component manager
@@ -70,6 +75,9 @@ private slots:
 private:
     void InputDataEventHandler(const prmInputData & inputData);
     int TimerPeriodInMilliseconds;
+    static constexpr int PlotSamplePeriodInMilliseconds = 10;
+    int DisplayTimerId = 0;
+    int PlotTimerId = 0;
     prmInputData mInputData;
 };
 

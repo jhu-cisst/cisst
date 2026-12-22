@@ -14,6 +14,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QTime>
+#include <QTimerEvent>
 
 prmForceCartesianGetQtWidget::prmForceCartesianGetQtWidget(void):
     QWidget()
@@ -83,10 +84,11 @@ prmForceCartesianGetQtWidgetComponent::prmForceCartesianGetQtWidgetComponent(con
 
 void prmForceCartesianGetQtWidgetComponent::Startup(void)
 {
-    startTimer(TimerPeriodInMilliseconds); // ms
+    DisplayTimerId = startTimer(TimerPeriodInMilliseconds); // ms
+    PlotTimerId = startTimer(PlotSamplePeriodInMilliseconds, Qt::PreciseTimer);
 }
 
-void prmForceCartesianGetQtWidgetComponent::timerEvent(QTimerEvent * CMN_UNUSED(event))
+void prmForceCartesianGetQtWidgetComponent::timerEvent(QTimerEvent * event)
 {
     // make sure we should update the display
     if (this->isHidden()) {
@@ -94,5 +96,9 @@ void prmForceCartesianGetQtWidgetComponent::timerEvent(QTimerEvent * CMN_UNUSED(
     }
 
     measured_cf(m_measured_cf);
+    if (event->timerId() == PlotTimerId) {
+        QForce->addPlotSample(m_measured_cf.F(), m_measured_cf.T(), m_measured_cf.Timestamp());
+        return;
+    }
     prmForceCartesianGetQtWidget::SetValue(m_measured_cf);
 }

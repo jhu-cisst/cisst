@@ -12,6 +12,9 @@ displayQtWidget::displayQtWidget(void)
 {
     // create the widgets
     Plot = new EigenQt::Plot2DWidget(this);
+    // One minute of history at 10 Hz, showing the latest ten seconds.
+    Plot->setHistoryDuration(60.0, 10.0);
+    Plot->setLiveWindowDuration(10.0);
     EigenQt::Plot2D::Scale * scale = Plot->addScale("Scale");
     DataSignal = scale->addSignal("Data");
     DialAmplitude = new QDial(this);

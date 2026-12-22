@@ -9,6 +9,7 @@
 
 #include <chrono>
 #include <QSpinBox>
+#include <QTimerEvent>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -44,6 +45,9 @@ prmInputDataQtWidget::prmInputDataQtWidget(const std::string & name):
 
     // plot
     QVPlot = new EigenQt::Plot2DWidget();
+    // One minute of history at 100 Hz, showing the latest ten seconds.
+    QVPlot->setHistoryDuration(60.0, 100.0);
+    QVPlot->setLiveWindowDuration(10.0);
     EigenQt::Plot2D::Scale * scaleSignal = QVPlot->addScale("signal");
     AnalogSignal = scaleSignal->addSignal("analog");
     AnalogSignal->setColor(Eigen::Vector3d(1.0, 0.0, 0.0));
@@ -73,11 +77,20 @@ void prmInputDataQtWidget::SetValue(const prmInputData & newValue)
             QSBPlotIndex->setEnabled(true);
             PlotIndex = 0;
         }
-        AnalogSignal->appendPoint(Eigen::Vector2d(newValue.Timestamp(), newValue.AnalogInputs()[PlotIndex]));
+        if (PlotOnSetValue) {
+            SamplePlot(newValue);
+        }
         QVPlot->update();
     } else {
         QSBPlotIndex->setMaximum(-1);
         QSBPlotIndex->setEnabled(false);
+    }
+}
+
+void prmInputDataQtWidget::SamplePlot(const prmInputData & newValue)
+{
+    if ((PlotIndex >= 0) && (static_cast<size_t>(PlotIndex) < static_cast<size_t>(newValue.AnalogInputs().size()))) {
+        AnalogSignal->appendPoint(Eigen::Vector2d(newValue.Timestamp(), newValue.AnalogInputs()[PlotIndex]));
     }
 }
 
@@ -94,6 +107,8 @@ prmInputDataQtWidgetComponent::prmInputDataQtWidgetComponent(const std::string &
     mtsComponent(componentName),
     TimerPeriodInMilliseconds(periodInSeconds * 1000)
 {
+    // the plot is sampled by its own timer
+    PlotOnSetValue = false;
     // Setup CISST Interface
     mtsInterfaceRequired * interfaceRequired = AddInterfaceRequired("Component");
     if (interfaceRequired) {
@@ -108,10 +123,11 @@ prmInputDataQtWidgetComponent::prmInputDataQtWidgetComponent(const std::string &
 
 void prmInputDataQtWidgetComponent::Startup(void)
 {
-    startTimer(TimerPeriodInMilliseconds); // ms
+    DisplayTimerId = startTimer(TimerPeriodInMilliseconds); // ms
+    PlotTimerId = startTimer(PlotSamplePeriodInMilliseconds, Qt::PreciseTimer);
 }
 
-void prmInputDataQtWidgetComponent::timerEvent(QTimerEvent * CMN_UNUSED(event))
+void prmInputDataQtWidgetComponent::timerEvent(QTimerEvent * event)
 {
     // make sure we should update the display
     if (this->isHidden()) {
@@ -119,6 +135,10 @@ void prmInputDataQtWidgetComponent::timerEvent(QTimerEvent * CMN_UNUSED(event))
     }
     // use local timestamp to prevent strange plotting in past if older data show up
     mInputData.Timestamp() = durationToSeconds(std::chrono::steady_clock::now().time_since_epoch());
+    if (event->timerId() == PlotTimerId) {
+        SamplePlot(mInputData);
+        return;
+    }
     SetValue(mInputData);
 }
 
