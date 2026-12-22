@@ -971,7 +971,7 @@ void mtsSocketProxyServer::Run(void)
                 }
             }
             catch (const std::runtime_error &e) {
-                this->Logger()->error("Exception while using command handle for type {}, addr = {}{}: {}", handle.cmdType, std::hex, handle.addr, e.what());
+                this->Logger()->error("Exception while using command handle for type {}, addr = {:#x}: {}", handle.cmdType, handle.addr, e.what());
                 ret = mtsExecutionResult::INVALID_COMMAND_ID;
             }
             if (!ret.IsOK()) {
