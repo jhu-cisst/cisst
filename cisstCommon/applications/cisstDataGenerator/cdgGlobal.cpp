@@ -7,8 +7,6 @@
 
 #include "cdgGlobal.h"
 
-CMN_IMPLEMENT_SERVICES(cdgGlobal);
-
 
 cdgGlobal::cdgGlobal(size_t lineNumber):
     cdgScope("global", lineNumber)

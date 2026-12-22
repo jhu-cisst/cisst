@@ -15,7 +15,6 @@ cisst_data_generator (cisstCommon
 set (SOURCE_FILES
      cmnClassRegister.cpp
      cmnClassServicesBase.cpp
-     cmnClassServices.cpp
      cmnCommandLineOptions.cpp
      cmnDataFunctions.cpp
      cmnDataFunctionsJSON.cpp

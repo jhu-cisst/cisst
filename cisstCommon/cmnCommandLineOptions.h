@@ -11,7 +11,7 @@
 #define _cmnCommandLineOptions_h
 
 #include <cisstCommon/cmnPortability.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnTokenizer.h>
 
 #include <string>
@@ -117,10 +117,8 @@ inline bool cmnCommandLineOptionsConvert<std::string>(const char * value, std::s
 
 #undef OPTIONAL   // work-around for Windows
 
-class CISST_EXPORT cmnCommandLineOptions: public cmnGenericObject
+class CISST_EXPORT cmnCommandLineOptions
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
-
  public:
     typedef enum {REQUIRED_OPTION, OPTIONAL_OPTION, SQUASH_REQUIRED_OPTION} RequiredType;
 
@@ -319,10 +317,6 @@ class CISST_EXPORT cmnCommandLineOptions: public cmnGenericObject
                       std::string & cleanedShort, std::string & cleanedLong);
     OptionBase * Get(const std::string & option);
 };
-
-
-// Add services instantiation
-CMN_DECLARE_SERVICES_INSTANTIATION(cmnCommandLineOptions)
 
 
 #endif // _cmnCommandLineOptions_h

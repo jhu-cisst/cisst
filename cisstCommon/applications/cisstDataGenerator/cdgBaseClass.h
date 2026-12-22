@@ -12,7 +12,6 @@
 
 class cdgBaseClass: public cdgScope
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     friend class cdgFile;
     friend class cdgClass;
@@ -29,7 +28,5 @@ public:
 private:
     cdgBaseClass(void); // make sure constructor with line number is always used.
 };
-
-CMN_DECLARE_SERVICES_INSTANTIATION(cdgBaseClass);
 
 #endif // _cdgBaseClass_h

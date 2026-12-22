@@ -7,8 +7,6 @@
 
 #include <cisstCommon/cmnCommandLineOptions.h>
 
-CMN_IMPLEMENT_SERVICES(cmnCommandLineOptions);
-
 
 cmnCommandLineOptions::OptionBase::OptionBase(const std::string & shortOption, const std::string & longOption,
                                               const std::string & description, RequiredType required):
@@ -94,7 +92,7 @@ bool cmnCommandLineOptions::Parse(int argc, const char * argv[], std::string & e
 
     // dummy case
     if (this->Options.empty()) {
-        this->Logger()->error("Parse: no option added, need to use cmnCommandLineOptions::Add before Parse (programmer error!)");
+        cmnLog::Logger()->error("Parse: no option added, need to use cmnCommandLineOptions::Add before Parse (programmer error!)");
         return false;
     }
 
@@ -283,19 +281,19 @@ bool cmnCommandLineOptions::ValidOptions(const std::string & shortOption, const 
     position = cleanedShort.find('-');
     if (position == 0) {
         cleanedShort.erase(0, 1);
-        this->Logger()->warn("AddOption: short option provided with a starting \"-\", it should have just been \"{}\"", cleanedShort);
+        cmnLog::Logger()->warn("AddOption: short option provided with a starting \"-\", it should have just been \"{}\"", cleanedShort);
     }
     position = cleanedLong.find("--");
     if (position == 0) {
         cleanedLong.erase(0, 2);
-        this->Logger()->warn("AddOption: long option provided with a starting \"--\", it should have just been \"{}\"", cleanedLong);
+        cmnLog::Logger()->warn("AddOption: long option provided with a starting \"--\", it should have just been \"{}\"", cleanedLong);
     }
     if (this->GetShortNoDash(cleanedShort)) {
-        this->Logger()->error("AddOption: option \"-{}\" already defined", cleanedShort);
+        cmnLog::Logger()->error("AddOption: option \"-{}\" already defined", cleanedShort);
         return false;
     }
     if (this->GetLongNoDashDash(cleanedLong)) {
-        this->Logger()->error("AddOption: option \"--{}\" already defined", cleanedLong);
+        cmnLog::Logger()->error("AddOption: option \"--{}\" already defined", cleanedLong);
         return false;
     }
     return true;

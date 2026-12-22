@@ -8,7 +8,6 @@ project (cisstOSAbstraction)
 
 # all source files
 set (SOURCE_FILES
-     osaClassServices.cpp
      osaDynamicLoader.cpp
      osaPipeExec.cpp
      osaSerialPort.cpp

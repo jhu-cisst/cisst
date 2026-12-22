@@ -30,16 +30,13 @@
 #ifndef _osaSocketServer_h
 #define _osaSocketServer_h
 
-#include <cisstCommon/cmnClassRegister.h>
 #include <cisstCommon/cmnPortability.h>
 #include <cisstOSAbstraction/osaSocket.h>
 // always include last
 #include <cisstOSAbstraction/osaExport.h>
 
-class CISST_EXPORT osaSocketServer: public cmnGenericObject
+class CISST_EXPORT osaSocketServer
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
-
  public:
     /*! \brief Default constructor */
     osaSocketServer(void);
@@ -67,7 +64,5 @@ class CISST_EXPORT osaSocketServer: public cmnGenericObject
 
     int ServerSocketFD;
 };
-
-CMN_DECLARE_SERVICES_INSTANTIATION(osaSocketServer);
 
 #endif  // _osaSocketServer_h

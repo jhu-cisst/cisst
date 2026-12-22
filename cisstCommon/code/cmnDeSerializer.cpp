@@ -13,7 +13,7 @@ cmnDeSerializer::cmnDeSerializer(std::istream & inputStream):
     InputStream(inputStream)
 {
     if (!InputStream) {
-        this->Logger()->error("Input stream provided is not valid");
+        cmnLog::Logger()->error("Input stream provided is not valid");
     }
 }
 
@@ -41,7 +41,7 @@ cmnGenericObject * cmnDeSerializer::DeSerialize(const bool serializeObject) {
         const_iterator end = ServicesContainer.end();
         const_iterator iterator = ServicesContainer.find(typeId);
         if (iterator == end) {
-            this->Logger()->error("DeSerialize(dynamic): Can't find class information for typeId = {}", typeId);
+            cmnLog::Logger()->error("DeSerialize(dynamic): Can't find class information for typeId = {}", typeId);
             cmnThrow("DeSerialize: Can't find corresponding class information");
         } else {
             cmnClassServicesBase * servicesPointerLocal = iterator->second;
@@ -74,7 +74,7 @@ void cmnDeSerializer::DeSerializeServices(void) CISST_THROW(std::runtime_error) 
     const const_iterator end = ServicesContainer.end();
     const const_iterator iterator = ServicesContainer.find(typeId);
     if (iterator != end) {
-        this->Logger()->warn("Class information for {} has already been received", className);
+        cmnLog::Logger()->warn("Class information for {} has already been received", className);
     } else {
         EntryType newEntry(typeId, servicesPointerLocal);
         ServicesContainer.insert(newEntry);

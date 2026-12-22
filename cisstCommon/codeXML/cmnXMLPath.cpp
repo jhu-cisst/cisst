@@ -7,8 +7,6 @@
 
 #include <cisstCommon/cmnXMLPath.h>
 
-CMN_IMPLEMENT_SERVICES(cmnXMLPath);
-
 #include <cisstCommon/cmnAssert.h>
 #include <cisstCommon/cmnLog.h>
 
@@ -498,7 +496,7 @@ cmnXMLPath::cmnXMLPath():
     Data(0)
 {
     this->Data = new cmnXMLPathData();
-    this->Data->LoggerPtr = this->Logger();
+    this->Data->LoggerPtr = cmnLog::Logger();
 }
 
 
@@ -556,7 +554,7 @@ void cmnXMLPath::PrintValue(std::ostream & outputStream, const char * context, c
 {
     std::string str;
     if (GetXMLValue(context, XPath, str) == false) {
-        this->Logger()->warn("PrintValue: no nodes matched the location path [{}]", XPath);
+        cmnLog::Logger()->warn("PrintValue: no nodes matched the location path [{}]", XPath);
     } else {
         outputStream << str << std::endl;
     }

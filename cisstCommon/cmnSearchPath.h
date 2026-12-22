@@ -16,7 +16,7 @@
 #define _cmnSearchPath_h
 
 #include <cisstCommon/cmnPortability.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnLog.h>
 
 #include <filesystem>
 #include <string>
@@ -43,9 +43,7 @@
   conversion, which will garble UTF8 strings on Windows.
 */
 
-// TODO BB: why is this a cmnGenericObject?
-class CISST_EXPORT cmnSearchPath: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
+class CISST_EXPORT cmnSearchPath {
 
 public:
     /*! Container used to store the directories. */
@@ -128,7 +126,7 @@ public:
     bool Has(const std::string& directory) const;
 
     /*! Write the path to a stream. */
-    std::string HumanReadable(void) const override;
+    std::string HumanReadable(void) const;
 
     /*! Get CISST_ROOT from the environment variable */
     static bool GetCisstRoot(std::filesystem::path& result);
@@ -155,8 +153,17 @@ public:
 };
 
 
-// Add services instantiation
-CMN_DECLARE_SERVICES_INSTANTIATION(cmnSearchPath)
+inline std::ostream & operator<<(std::ostream & outputStream, const cmnSearchPath & path)
+{
+    return outputStream << path.HumanReadable();
+}
+
+template <>
+struct fmt::formatter<cmnSearchPath> : fmt::formatter<std::string> {
+    auto format(const cmnSearchPath & path, fmt::format_context & ctx) const {
+        return fmt::formatter<std::string>::format(path.HumanReadable(), ctx);
+    }
+};
 
 
 #endif // _cmnSearchPath_h

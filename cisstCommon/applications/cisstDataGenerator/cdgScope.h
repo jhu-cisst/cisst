@@ -11,16 +11,16 @@
 #include <map>
 #include <memory>
 
-#include <cisstCommon/cmnGenericObject.h>
-#include <cisstCommon/cmnClassRegisterMacros.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnNamedMap.h>
 #include <cisstCommon/cmnAssert.h>
 
 #include "cdgField.h"
 
-class cdgScope: public cmnGenericObject {
+class cdgScope {
 
 public:
+    virtual ~cdgScope() = default;
 
     enum Type {CDG_GLOBAL,
                CDG_CLASS,

@@ -24,7 +24,6 @@ set (SOURCE_FILES_FROM_cisstCommon
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnLog.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnSearchPath.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnTokenizer.cpp
-     ${cisstCommonLibs_SOURCE_DIR}/code/cmnClassServices.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnSerializer.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnDeSerializer.cpp
      )

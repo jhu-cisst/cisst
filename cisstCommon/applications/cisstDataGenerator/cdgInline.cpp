@@ -7,8 +7,6 @@
 
 #include "cdgInline.h"
 
-CMN_IMPLEMENT_SERVICES(cdgInline);
-
 
 cdgInline::cdgInline(size_t lineNumber, InlineType type):
     cdgScope(((type == CDG_INLINE_HEADER) ? "inline-header" : "inline-code"), lineNumber),

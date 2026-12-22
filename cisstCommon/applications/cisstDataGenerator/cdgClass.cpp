@@ -8,8 +8,6 @@
 #include "cdgClass.h"
 #include "cdgInline.h"
 
-CMN_IMPLEMENT_SERVICES(cdgClass);
-
 
 cdgClass::cdgClass(size_t lineNumber):
     cdgScope("class", lineNumber)

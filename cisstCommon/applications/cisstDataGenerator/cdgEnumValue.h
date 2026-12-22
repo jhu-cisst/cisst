@@ -12,7 +12,6 @@
 
 class cdgEnumValue: public cdgScope
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     friend class cdgFile;
     friend class cdgClass;
@@ -30,7 +29,5 @@ public:
 private:
     cdgEnumValue(void); // make sure constructor with line number is always used.
 };
-
-CMN_DECLARE_SERVICES_INSTANTIATION(cdgEnumValue);
 
 #endif // _cdgEnumValue_h

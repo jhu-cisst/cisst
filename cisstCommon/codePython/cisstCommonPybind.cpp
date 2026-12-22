@@ -128,7 +128,7 @@ PYBIND11_MODULE(cisstCommonPython, m)
         }, py::arg("level"), py::arg("message"), py::arg("logger") = "cisst");
 
     {
-        py::class_<cmnSearchPath, cmnGenericObject> pathCls(m, "cmnSearchPath");
+        py::class_<cmnSearchPath> pathCls(m, "cmnSearchPath");
         py::enum_<cmnSearchPath::Position>(pathCls, "Position")
             .value("HEAD", cmnSearchPath::Position::HEAD)
             .value("TAIL", cmnSearchPath::Position::TAIL)

@@ -45,7 +45,7 @@
 #define _osaSocket_h
 
 #include <cisstCommon/cmnAssert.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnPortability.h>
 // Always include last
 #include <cisstOSAbstraction/osaExport.h>
@@ -155,13 +155,11 @@ struct CISST_EXPORT osaIPandPort {
     bool operator < (const osaIPandPort &other) const;
 };
 
-class CISST_EXPORT osaSocket : public cmnGenericObject
+class CISST_EXPORT osaSocket
 #ifdef OSA_SOCKET_WITH_STREAM
-, public std::iostream
+: public std::iostream
 #endif // OSA_SOCKET_WITH_STREAM
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
-
     enum { INTERNALS_SIZE = 16 };
     char Internals[INTERNALS_SIZE];
 
@@ -343,7 +341,5 @@ class CISST_EXPORT osaSocket : public cmnGenericObject
 
     friend class osaSocketServer;
 };
-
-CMN_DECLARE_SERVICES_INSTANTIATION(osaSocket);
 
 #endif  // _osaSocket_h

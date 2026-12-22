@@ -31,7 +31,7 @@ PYBIND11_MODULE(cisstOSAbstractionPython, m)
 
     py::module_::import("cisstCommonPython");
 
-    py::class_<osaSerialPort, cmnGenericObject>(m, "osaSerialPort")
+    py::class_<osaSerialPort>(m, "osaSerialPort")
         .def(py::init<>())
         .def("SetPortName", &osaSerialPort::SetPortName)
         .def("GetPortName", &osaSerialPort::GetPortName)

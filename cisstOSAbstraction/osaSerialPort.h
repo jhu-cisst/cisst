@@ -15,7 +15,7 @@
 
 
 #include <cisstCommon/cmnPortability.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstOSAbstraction/osaExport.h>
 
 #if (CISST_OS == CISST_WINDOWS)
@@ -33,14 +33,8 @@
 
   Create a serial port for sending and receiving data.
  */
-class CISST_EXPORT osaSerialPort: public cmnGenericObject
+class CISST_EXPORT osaSerialPort
 {
-    /*! Services for osaSerialPort.  This allows to register the class
-      and control the level of detail for the log.
-
-      \sa #CMN_DECLARE_SERVICES. */
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
-
 public:
     /*! Type used to define the baud rate.
       \sa SetBaudRate */
@@ -147,35 +141,35 @@ public:
     /*! Set a different baud rate. */
     inline void SetBaudRate(const BaudRateType & baudRate) {
         this->BaudRate = baudRate;
-        this->Logger()->info("Baud rate modified to {} on port {} (not effective until Configure)",
+        cmnLog::Logger()->info("Baud rate modified to {} on port {} (not effective until Configure)",
                              static_cast<int>(this->BaudRate), this->PortName);
     }
 
     /*! Set a different character size. */
     inline void SetCharacterSize(const CharacterSizeType & characterSize) {
         this->CharacterSize = characterSize;
-        this->Logger()->info("Character size modified to {} on port {} (not effective until Configure)",
+        cmnLog::Logger()->info("Character size modified to {} on port {} (not effective until Configure)",
                              static_cast<int>(this->CharacterSize), this->PortName);
     }
 
     /*! Set a different parity checking. */
     inline void SetParityChecking(const ParityCheckingType & parityChecking) {
         this->ParityChecking = parityChecking;
-        this->Logger()->info("Parity checking modified to {} on port {} (not effective until Configure)",
+        cmnLog::Logger()->info("Parity checking modified to {} on port {} (not effective until Configure)",
                              static_cast<int>(this->ParityChecking), this->PortName);
     }
 
     /*! Set different stop bits. */
     inline void SetStopBits(const StopBitsType & stopBits) {
         this->StopBits = stopBits;
-        this->Logger()->info("Stop bits modified to {} on port {} (not effective until Configure)",
+        cmnLog::Logger()->info("Stop bits modified to {} on port {} (not effective until Configure)",
                              static_cast<int>(this->StopBits), this->PortName);
     }
 
     /*! Set different flow control. */
     inline void SetFlowControl(const FlowControlType & flowControl) {
         this->FlowControl = flowControl;
-        this->Logger()->info("Flow control modified to {} on port {} (not effective until Configure)",
+        cmnLog::Logger()->info("Flow control modified to {} on port {} (not effective until Configure)",
                              static_cast<int>(this->FlowControl), this->PortName);
     }
 
@@ -260,9 +254,6 @@ private:
     int FileDescriptor;
 #endif
 };
-
-
-CMN_DECLARE_SERVICES_INSTANTIATION(osaSerialPort);
 
 
 #endif // _osaSerialPort_h

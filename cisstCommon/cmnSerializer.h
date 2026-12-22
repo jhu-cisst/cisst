@@ -54,8 +54,7 @@
 
   \sa cmnDeSerializer cmnGenericObject
 */
-class CISST_EXPORT cmnSerializer: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
+class CISST_EXPORT cmnSerializer {
 
 public:
 
@@ -139,10 +138,6 @@ public:
 
     ServicesContainerType ServicesContainer;
 };
-
-
-// Add services instantiation
-CMN_DECLARE_SERVICES_INSTANTIATION(cmnSerializer)
 
 
 #endif // _cmnSerialize_h

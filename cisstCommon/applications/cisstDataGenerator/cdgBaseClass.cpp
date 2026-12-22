@@ -7,8 +7,6 @@
 
 #include "cdgBaseClass.h"
 
-CMN_IMPLEMENT_SERVICES(cdgBaseClass);
-
 
 cdgBaseClass::cdgBaseClass(size_t lineNumber):
     cdgScope("base-class", lineNumber)

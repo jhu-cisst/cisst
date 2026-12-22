@@ -17,7 +17,6 @@
 
 class cdgGlobal: public cdgScope
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     typedef std::vector<cdgInline *> CodesType;
     CodesType CodeCodes;
@@ -47,7 +46,5 @@ public:
 private:
     cdgGlobal(void); // make sure constructor with line number is always used.
 };
-
-CMN_DECLARE_SERVICES_INSTANTIATION(cdgGlobal);
 
 #endif // _cdgGlobal_h

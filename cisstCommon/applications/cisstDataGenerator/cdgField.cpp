@@ -7,7 +7,7 @@
 
 #include "cdgField.h"
 
-CMN_IMPLEMENT_SERVICES(cdgField);
+#include <sstream>
 
 cdgField::cdgField(const std::string & keyword, const std::string & defaultValue, const bool required, const std::string & description):
     Keyword(keyword),

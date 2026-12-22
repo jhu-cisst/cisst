@@ -48,8 +48,7 @@
 
   \sa cmnSerializer cmnGenericObject
 */
-class CISST_EXPORT cmnDeSerializer: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
+class CISST_EXPORT cmnDeSerializer {
 
 public:
     /*! Type used to identify objects over the network.  It uses the
@@ -122,7 +121,7 @@ public:
             } else {
                 cmnClassServicesBase * servicesPointerLocal = iterator->second;
                 if (servicesPointerLocal != object.Services()) {
-                    this->Logger()->error("DeSerialize: Object types don't match, local class = {}, object class = {}",
+                    cmnLog::Logger()->error("DeSerialize: Object types don't match, local class = {}, object class = {}",
                                           servicesPointerLocal->GetName(), object.Services()->GetName());
                     cmnThrow("DeSerialize: Object types don't match");
                 } else {
@@ -162,10 +161,6 @@ public:
 
     ServicesContainerType ServicesContainer;
 };
-
-
-// Add services instantiation
-CMN_DECLARE_SERVICES_INSTANTIATION(cmnDeSerializer)
 
 
 #endif // _cmnDeSerialize_h

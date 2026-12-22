@@ -7,8 +7,6 @@
 
 #include "cdgTypedef.h"
 
-CMN_IMPLEMENT_SERVICES(cdgTypedef);
-
 
 cdgTypedef::cdgTypedef(size_t lineNumber):
     cdgScope("typedef", lineNumber)

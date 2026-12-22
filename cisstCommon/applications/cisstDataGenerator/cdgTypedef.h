@@ -11,7 +11,6 @@
 #include "cdgScope.h"
 
 class cdgTypedef: public cdgScope {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     friend class cdgData;
     friend class cdgFile;
@@ -27,7 +26,5 @@ public:
 private:
     cdgTypedef(void); // make sure constructor with line number is always used.
 };
-
-CMN_DECLARE_SERVICES_INSTANTIATION(cdgTypedef);
 
 #endif // _cdgTypedef_h

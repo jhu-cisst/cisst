@@ -27,7 +27,7 @@ const std::string & cdgScope::GetScopeName(void) const
 cdgField * cdgScope::AddField(const std::string & fieldName, const std::string & defaultValue, const bool required, const std::string & description)
 {
     if (Fields.find(fieldName) != Fields.end()) {
-        this->Logger()->error("AddField: field name \"{}\" already defined.", fieldName);
+        cmnLog::Logger()->error("AddField: field name \"{}\" already defined.", fieldName);
         return 0;
     }
     std::shared_ptr<cdgField> result = std::make_shared<cdgField>(fieldName, defaultValue, required, description);

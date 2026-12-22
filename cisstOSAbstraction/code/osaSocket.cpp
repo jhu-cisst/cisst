@@ -79,7 +79,7 @@ Streambuf(this)
     WSADATA wsaData;
     int retval = WSAStartup(WINSOCKVERSION, &wsaData);
     if (retval != 0) {
-        this->Logger()->error("osaSocket: WSAStartup() failed with error code {}", retval);
+        cmnLog::Logger()->error("osaSocket: WSAStartup() failed with error code {}", retval);
         return;
     }
 #endif
@@ -87,9 +87,9 @@ Streambuf(this)
     SocketType = type;
     SocketFD = socket(PF_INET, (type == UDP) ? SOCK_DGRAM : SOCK_STREAM, 0);
     if (SocketFD == INVALID_SOCKET) {
-        this->Logger()->error("osaSocket: failed to create a socket");
+        cmnLog::Logger()->error("osaSocket: failed to create a socket");
     }
-    this->Logger()->info("osaSocket: created socket {}", SocketFD);
+    cmnLog::Logger()->info("osaSocket: created socket {}", SocketFD);
 }
 
 
@@ -107,7 +107,7 @@ Streambuf(this)
     WSADATA wsaData;
     int retval = WSAStartup(WINSOCKVERSION, &wsaData);
     if (retval != 0) {
-        this->Logger()->error("osaSocket: WSAStartup() failed with error code {}", retval);
+        cmnLog::Logger()->error("osaSocket: WSAStartup() failed with error code {}", retval);
         return;
     }
 #endif
@@ -115,9 +115,9 @@ Streambuf(this)
     SocketType = TCP;
     SocketFD = *(reinterpret_cast<SOCKET *> (socketFDPtr));
     if (SocketFD == INVALID_SOCKET) {
-        this->Logger()->error("osaSocket: failed to create a socket");
+        cmnLog::Logger()->error("osaSocket: failed to create a socket");
     }
-    this->Logger()->info("osaSocket: created socket {}", SocketFD);
+    cmnLog::Logger()->info("osaSocket: created socket {}", SocketFD);
 }
 
 
@@ -294,7 +294,7 @@ bool osaSocket::AssignPort(unsigned short port)
 
     int retval = bind(SocketFD, reinterpret_cast<struct sockaddr *>(&serverAddr), sizeof(serverAddr));
     if (retval == SOCKET_ERROR) {
-        this->Logger()->error("AssignPort: failed to bind socket");
+        cmnLog::Logger()->error("AssignPort: failed to bind socket");
         Close();
         return false;
     }
@@ -335,7 +335,7 @@ bool osaSocket::GetDestination(std::string & host, unsigned short & port) const
         ret = true;
     }
     else
-        this->Logger()->error("GetDestination failed");
+        cmnLog::Logger()->error("GetDestination failed");
     return ret;
 }
 
@@ -347,7 +347,7 @@ bool osaSocket::GetDestination(osaIPandPort &ip_port) const
 bool osaSocket::Connect(void)
 {
     if (SocketType == UDP) {
-        this->Logger()->error("osaSocket: Connect is not allowed with UDP type sockets");
+        cmnLog::Logger()->error("osaSocket: Connect is not allowed with UDP type sockets");
         return false;      
     }
 
@@ -360,11 +360,11 @@ bool osaSocket::Connect(void)
         SocketFD = socket(PF_INET, SOCK_STREAM, 0);
         if (SocketFD == INVALID_SOCKET)
         {
-            this->Logger()->error("osaSocket: failed to create a socket");
+            cmnLog::Logger()->error("osaSocket: failed to create a socket");
         }
         else
         {
-            this->Logger()->info("osaSocket: created socket {}", SocketFD);
+            cmnLog::Logger()->info("osaSocket: created socket {}", SocketFD);
         }
     }
 
@@ -373,7 +373,7 @@ bool osaSocket::Connect(void)
         Connected=false;
         return false;
     }
-    this->Logger()->info("Connect: connection established");
+    cmnLog::Logger()->info("Connect: connection established");
     Connected = true;
     return true;
 }
@@ -396,7 +396,7 @@ int osaSocket::Send(const char * bufsend, unsigned int msglen, const double time
    
     //TCP Socket
     if (SocketType == TCP && !Connected) {
-        this->Logger()->warn("Send: Not Connected");
+        cmnLog::Logger()->warn("Send: Not Connected");
         return -1;
     }
 
@@ -428,7 +428,7 @@ int osaSocket::Send(const char * bufsend, unsigned int msglen, const double time
         err = errno;
 #endif
         //! \Todo : some of the errors here might be soft errors, EAGAIN/EWOULDBLOCK and we might be able to recover from those.
-        this->Logger()->error("Send: failed to send because socket is not ready {} Error: {}", SocketFD, err);
+        cmnLog::Logger()->error("Send: failed to send because socket is not ready {} Error: {}", SocketFD, err);
 
         if (SocketType == TCP)
             Close();
@@ -441,21 +441,21 @@ int osaSocket::Send(const char * bufsend, unsigned int msglen, const double time
         retval = sendto(SocketFD, bufsend, msglen, 0, reinterpret_cast<struct sockaddr *>(&SERVER_ADDR), length);
 
         if (retval == SOCKET_ERROR) {
-            this->Logger()->error("Send: failed to send");
+            cmnLog::Logger()->error("Send: failed to send");
             return -1;
         } 
         else if (retval != static_cast<int>(msglen)) {
-            this->Logger()->warn("Send: failed to send the whole message");
+            cmnLog::Logger()->warn("Send: failed to send the whole message");
         }   
 
-        this->Logger()->debug("Send: sent {} bytes", retval);
+        cmnLog::Logger()->debug("Send: sent {} bytes", retval);
 
         return retval;
     }
 
     //TCP
     if (!Connected) {
-        this->Logger()->debug("Send: Not Connected");
+        cmnLog::Logger()->debug("Send: Not Connected");
         return -1;
     }
 
@@ -473,25 +473,25 @@ int osaSocket::Send(const char * bufsend, unsigned int msglen, const double time
 #if (CISST_OS == CISST_WINDOWS)
         err = WSAGetLastError();
         if (err == WSAEWOULDBLOCK) {
-            this->Logger()->warn("Send: failed to send the whole message, missing {} bytes", msglen);
+            cmnLog::Logger()->warn("Send: failed to send the whole message, missing {} bytes", msglen);
             return 0;
         }
 #else
         err = errno;
         if (err == EWOULDBLOCK) {
-            this->Logger()->warn("Send: failed to send the whole message, missing {} bytes", msglen);
+            cmnLog::Logger()->warn("Send: failed to send the whole message, missing {} bytes", msglen);
             return 0;
         }
 #endif
         //other error:
-        this->Logger()->error("Send: failed to send with Error: {}", err);
+        cmnLog::Logger()->error("Send: failed to send with Error: {}", err);
         Close();
         return -1;
     } 
     else if (retval != static_cast<int>(msglen)) {
-        this->Logger()->warn("Send: failed to send the whole message, missing {} bytes", msglen - retval);
+        cmnLog::Logger()->warn("Send: failed to send the whole message, missing {} bytes", msglen - retval);
     }
-    this->Logger()->debug("Send: sent {} bytes", retval);
+    cmnLog::Logger()->debug("Send: sent {} bytes", retval);
     return retval;
 }
 
@@ -526,7 +526,7 @@ int osaSocket::Receive(char * bufrecv, unsigned int maxlen, const double timeout
     
     //TCP Socket
     if (SocketType == TCP && !Connected) {
-        this->Logger()->warn("Receive: Not Connected");
+        cmnLog::Logger()->warn("Receive: Not Connected");
         return -1;
     }
 
@@ -567,7 +567,7 @@ int osaSocket::Receive(char * bufrecv, unsigned int maxlen, const double timeout
         err = errno;
 #endif
         //! \Todo : some of the errors here might be soft errors, EAGAIN/EWOULDBLOCK and we might be able to recover from those.
-        this->Logger()->error("Receive: failed to receive because socket is not ready {} Error: {}", SocketFD, err);
+        cmnLog::Logger()->error("Receive: failed to receive because socket is not ready {} Error: {}", SocketFD, err);
 
         if (SocketType == TCP)
             Close();
@@ -590,23 +590,23 @@ int osaSocket::Receive(char * bufrecv, unsigned int maxlen, const double timeout
 #else
                 err = errno;
 #endif
-                this->Logger()->error("Receive error = {}", err);
+                cmnLog::Logger()->error("Receive error = {}", err);
             }
             else if (retval > 0) {
                 if (static_cast<unsigned int>(retval) < maxlen - 1) {
                     bufrecv[retval] = 0;  // NULL terminate the string for convenience if there is room
-                    this->Logger()->debug("Receive: received {} bytes:", retval);
+                    cmnLog::Logger()->debug("Receive: received {} bytes:", retval);
                 } 
                 else { 
-                    this->Logger()->debug("Receive: received {} bytes:", retval);
+                    cmnLog::Logger()->debug("Receive: received {} bytes:", retval);
                 }
                 if (SERVER_ADDR.sin_addr.s_addr == 0) {
-                    this->Logger()->info("Receive: setting destination address to {}:{}",
+                    cmnLog::Logger()->info("Receive: setting destination address to {}:{}",
                                          inet_ntoa(fromAddr.sin_addr), ntohs(fromAddr.sin_port));
                     SERVER_ADDR = fromAddr;
                 } else if ((SERVER_ADDR.sin_addr.s_addr != fromAddr.sin_addr.s_addr) ||
                     (SERVER_ADDR.sin_port != fromAddr.sin_port)) {
-                        this->Logger()->info("Receive: updating destination from {}:{} to {}:{}",
+                        cmnLog::Logger()->info("Receive: updating destination from {}:{} to {}:{}",
                                              inet_ntoa(SERVER_ADDR.sin_addr), ntohs(SERVER_ADDR.sin_port),
                                              inet_ntoa(fromAddr.sin_addr), ntohs(fromAddr.sin_port));
                         SERVER_ADDR = fromAddr;
@@ -623,16 +623,16 @@ int osaSocket::Receive(char * bufrecv, unsigned int maxlen, const double timeout
         if (retval > 0) {
             if (static_cast<unsigned int>(retval) < maxlen - 1) {
                 bufrecv[retval] = 0;  // NULL terminate the string for convenience if there is room
-                this->Logger()->debug("Receive: received {} bytes: {}", retval, bufrecv);
+                cmnLog::Logger()->debug("Receive: received {} bytes: {}", retval, bufrecv);
             } 
             else { 
                 // Should not print the whole msg, because it might not be null terminated.
-                this->Logger()->debug("Receive: received {} bytes", retval);
+                cmnLog::Logger()->debug("Receive: received {} bytes", retval);
             }
         }
     } else if (retval == SOCKET_ERROR) {
         Close();
-        this->Logger()->error("Receive: failed to receive");
+        cmnLog::Logger()->error("Receive: failed to receive");
     }
     return retval;
 }
@@ -664,7 +664,7 @@ unsigned long osaSocket::GetIP(const std::string & host) const
             return *reinterpret_cast<unsigned long *>(he->h_addr_list[0]);
         }
     }
-    this->Logger()->error("GetIP: invalid host {}", host);
+    cmnLog::Logger()->error("GetIP: invalid host {}", host);
     return 0;
 }
 
@@ -676,18 +676,18 @@ bool osaSocket::Close(void)
 #if (CISST_OS == CISST_WINDOWS)
         retval = closesocket(SocketFD);
         if (retval != 0) {
-            this->Logger()->error("Close: failed to close socket {} Error: {}", SocketFD, WSAGetLastError());
+            cmnLog::Logger()->error("Close: failed to close socket {} Error: {}", SocketFD, WSAGetLastError());
             return false;
         }
         WSACleanup();
 #else
         retval = close(SocketFD);
         if (retval != 0) {
-            this->Logger()->error("Close: failed to close socket {} Error: {}", SocketFD, errno);
+            cmnLog::Logger()->error("Close: failed to close socket {} Error: {}", SocketFD, errno);
             return false;
         }
 #endif
-        this->Logger()->info("Close: closed socket {}", SocketFD);
+        cmnLog::Logger()->info("Close: closed socket {}", SocketFD);
         SocketFD = INVALID_SOCKET;
     }
     Connected = false;
@@ -700,7 +700,7 @@ bool osaSocket::Close(void)
 bool osaSocket::IsConnected(void) { 
 
     if (SocketType == UDP) {
-        this->Logger()->warn("IsConnected: Not implemented for UDP packets");
+        cmnLog::Logger()->warn("IsConnected: Not implemented for UDP packets");
         return false;
     }
 
@@ -740,7 +740,7 @@ bool osaSocket::IsConnected(void) {
 #else
         err = errno;
 #endif
-        this->Logger()->debug("IsConnected: check failed on socket {} Error: {}", SocketFD, err);
+        cmnLog::Logger()->debug("IsConnected: check failed on socket {} Error: {}", SocketFD, err);
         Close();
         return false;
     }
@@ -762,7 +762,7 @@ bool osaSocket::IsConnected(void) {
         }
 
 #endif
-        this->Logger()->debug("IsConnected: check failed on socket {} Error: {}", SocketFD, err);
+        cmnLog::Logger()->debug("IsConnected: check failed on socket {} Error: {}", SocketFD, err);
         Close();
         return false;
     }

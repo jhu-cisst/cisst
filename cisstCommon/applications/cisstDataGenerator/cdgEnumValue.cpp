@@ -7,8 +7,6 @@
 
 #include "cdgEnumValue.h"
 
-CMN_IMPLEMENT_SERVICES(cdgEnumValue);
-
 
 cdgEnumValue::cdgEnumValue(size_t lineNumber):
     cdgScope("enum-value", lineNumber)

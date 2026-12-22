@@ -15,7 +15,7 @@ cisst_add_library (
   LIBRARY_DIR cisstCommon
   FOLDER cisstCommon
   DEPENDENCIES cisstCommon
-  SOURCE_FILES cmnClassServicesQt.cpp
+  SOURCE_FILES
                cmnLoggerQtWidget.cpp
                cmnQt.cpp
                cmnQtFontZoom.cpp

@@ -7,8 +7,6 @@
 
 #include "cdgMember.h"
 
-CMN_IMPLEMENT_SERVICES(cdgMember);
-
 
 cdgMember::cdgMember(size_t lineNumber):
     cdgScope("member", lineNumber),

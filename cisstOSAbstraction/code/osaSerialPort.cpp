@@ -43,7 +43,7 @@ std::string osaSerialPort::SetPortNumber(unsigned int portNumber) {
     portName << "/dev/ser" << portNumber;
 #endif
     PortName = portName.str();
-    this->Logger()->info("Port name set to {} based on port number {}", PortName, portNumber);
+    cmnLog::Logger()->info("Port name set to {} based on port number {}", PortName, portNumber);
     return PortName;
 }
 
@@ -52,10 +52,10 @@ std::string osaSerialPort::SetPortNumber(unsigned int portNumber) {
 
 #if (CISST_OS == CISST_WINDOWS)
 bool osaSerialPort::Open(bool blocking) {
-    this->Logger()->info("Start Open for port {}", PortName);
+    cmnLog::Logger()->info("Start Open for port {}", PortName);
     // check that the port is not already opened
     if (IsOpenedFlag) {
-        this->Logger()->error("Can not re-open an opened port {}", PortName);
+        cmnLog::Logger()->error("Can not re-open an opened port {}", PortName);
         return false;
     }
     isBlocking = blocking;
@@ -69,27 +69,27 @@ bool osaSerialPort::Open(bool blocking) {
                             NULL // always for serial port
                             );
     if (PortHandle == INVALID_HANDLE_VALUE) {
-        this->Logger()->error("Error opening port ({})", PortName);
+        cmnLog::Logger()->error("Error opening port ({})", PortName);
         return false;
     } else {
-        this->Logger()->info("Correct port handle for {}", PortName);
+        cmnLog::Logger()->info("Correct port handle for {}", PortName);
     }
 
     // create the overlapped events, remember to close them
     if (!isBlocking) {
         OverlappedStructureRead.hEvent = CreateEvent(NULL, true, false, NULL);
         if (OverlappedStructureRead.hEvent == NULL) {
-            this->Logger()->error("Error creating overlapped read event handle for {}", PortName);
+            cmnLog::Logger()->error("Error creating overlapped read event handle for {}", PortName);
              return false;
         } else {
-            this->Logger()->info("Correct overlapped read event handle for {}", PortName);
+            cmnLog::Logger()->info("Correct overlapped read event handle for {}", PortName);
         }
         OverlappedStructureWrite.hEvent = CreateEvent(NULL, true, false, NULL);
         if (OverlappedStructureWrite.hEvent == NULL) {
-            this->Logger()->error("Error creating overlapped write event handle for {}", PortName);
+            cmnLog::Logger()->error("Error creating overlapped write event handle for {}", PortName);
             return false;
         } else {
-            this->Logger()->info("Correct overlapped write event handle for {}", PortName);
+            cmnLog::Logger()->info("Correct overlapped write event handle for {}", PortName);
         }
     }
     // configure using the current parameters (baud rate, etc.)
@@ -101,19 +101,19 @@ bool osaSerialPort::Open(bool blocking) {
 
 #if (CISST_OS == CISST_LINUX) || (CISST_OS == CISST_DARWIN) || (CISST_OS == CISST_QNX) || (CISST_OS == CISST_LINUX_XENOMAI)
 bool osaSerialPort::Open(bool) {
-    this->Logger()->info("Start Open for port {}", this->PortName);
+    cmnLog::Logger()->info("Start Open for port {}", this->PortName);
     // check that the port is not already opened
     if (this->IsOpenedFlag) {
-        this->Logger()->error("Can not re-open an opened port {}", this->PortName);
+        cmnLog::Logger()->error("Can not re-open an opened port {}", this->PortName);
         return false;
     }
     // create the file descriptor
     this->FileDescriptor = open(this->PortName.c_str(), O_RDWR);
     if (this->FileDescriptor < 0) {
-        this->Logger()->error("Open: error opening port ({})", this->PortName);
+        cmnLog::Logger()->error("Open: error opening port ({})", this->PortName);
         return false;
     } else {
-        this->Logger()->info("Correct file descriptor for port {}", this->PortName);
+        cmnLog::Logger()->info("Correct file descriptor for port {}", this->PortName);
     }
     // configure using the current parameters (baud rate, etc.)
     this->IsOpenedFlag = true;
@@ -145,9 +145,9 @@ bool osaSerialPort::Close(void)
         // close port handle
         CloseHandle(PortHandle);
         IsOpenedFlag = false;
-        this->Logger()->info("Port {} successfully closed.", PortName);
+        cmnLog::Logger()->info("Port {} successfully closed.", PortName);
     } else {
-        this->Logger()->warn("Attempt to close an already closed port {}", PortName);
+        cmnLog::Logger()->warn("Attempt to close an already closed port {}", PortName);
         return false;
     }
     return true;
@@ -160,9 +160,9 @@ bool osaSerialPort::Close(void)
     if (this->IsOpenedFlag) {
         close(this->FileDescriptor);
         this->IsOpenedFlag = false;
-        this->Logger()->info("Port {} successfully closed.", this->PortName);
+        cmnLog::Logger()->info("Port {} successfully closed.", this->PortName);
     } else {
-        this->Logger()->warn("Attempt to close an already closed port {}", this->PortName);
+        cmnLog::Logger()->warn("Attempt to close an already closed port {}", this->PortName);
         return false;
     }
     return true;
@@ -176,18 +176,18 @@ bool osaSerialPort::Close(void)
 #if (CISST_OS == CISST_WINDOWS)
 bool osaSerialPort::Configure(void) {
 
-    this->Logger()->info("Start Configure for port {}", PortName);
+    cmnLog::Logger()->info("Start Configure for port {}", PortName);
 
 
     // check that the port is opened
     if (!IsOpenedFlag) {
-        this->Logger()->error("Configure: can not Configure a closed port {}", PortName);
+        cmnLog::Logger()->error("Configure: can not Configure a closed port {}", PortName);
         return false;
     }
 
     DCB portOptions = {0};
     if (!GetCommState(PortHandle, &portOptions)) {
-        this->Logger()->error("Configure: unable to retrieve current settings for {}", PortName);
+        cmnLog::Logger()->error("Configure: unable to retrieve current settings for {}", PortName);
         return false;
     } else {
         // set baud rate
@@ -210,7 +210,7 @@ bool osaSerialPort::Configure(void) {
             portOptions.Parity = EVENPARITY;
             break;
         default:
-            this->Logger()->error("Configure: invalid parity checking on port {}", this->PortName);
+            cmnLog::Logger()->error("Configure: invalid parity checking on port {}", this->PortName);
         }
 
         // set stop bit to 1 or 2
@@ -222,12 +222,12 @@ bool osaSerialPort::Configure(void) {
             portOptions.StopBits = ONESTOPBIT; // 1 stop bit
             break;
         default:
-            this->Logger()->error("Configure: invalid stop bits on port {}", this->PortName);
+            cmnLog::Logger()->error("Configure: invalid stop bits on port {}", this->PortName);
         }
 
         // try to apply these settings
         if (!SetCommState(PortHandle, &portOptions)) {
-            this->Logger()->error("Configure: unable to apply current settings for {}", PortName);
+            cmnLog::Logger()->error("Configure: unable to apply current settings for {}", PortName);
             return false;
         }
 
@@ -264,7 +264,7 @@ bool osaSerialPort::Configure(void) {
         PurgeComm(PortHandle, PURGE_TXABORT | PURGE_TXCLEAR | PURGE_RXABORT | PURGE_RXCLEAR);
     }
 
-    this->Logger()->info("End of Configure for port {}", PortName);
+    cmnLog::Logger()->info("End of Configure for port {}", PortName);
     return true;
 }
 #endif
@@ -272,11 +272,11 @@ bool osaSerialPort::Configure(void) {
 #if (CISST_OS == CISST_LINUX) || (CISST_OS == CISST_DARWIN) || (CISST_OS == CISST_QNX) || (CISST_OS == CISST_LINUX_XENOMAI)
 bool osaSerialPort::Configure(void) {
 
-    this->Logger()->info("Start Configure for port {}", this->PortName);
+    cmnLog::Logger()->info("Start Configure for port {}", this->PortName);
 
     // check that the port is opened
     if (!this->IsOpenedFlag) {
-        this->Logger()->error("Configure: can not Configure a closed port {}", this->PortName);
+        cmnLog::Logger()->error("Configure: can not Configure a closed port {}", this->PortName);
         return false;
     }
 
@@ -312,7 +312,7 @@ bool osaSerialPort::Configure(void) {
         portOptions.c_iflag |= INPCK; // enable input parity check
         break;
     default:
-        this->Logger()->error("Configure: invalid parity checking on port {}", this->PortName);
+        cmnLog::Logger()->error("Configure: invalid parity checking on port {}", this->PortName);
     }
 
     // set stop bit to 1 or 2
@@ -324,7 +324,7 @@ bool osaSerialPort::Configure(void) {
         portOptions.c_cflag &= ~CSTOPB; // 1 stop bit
         break;
     default:
-        this->Logger()->error("Configure: invalid stop bits on port {}", this->PortName);
+        cmnLog::Logger()->error("Configure: invalid stop bits on port {}", this->PortName);
     }
 
     // set hardware flow control
@@ -365,7 +365,7 @@ bool osaSerialPort::Configure(void) {
         portOptions.c_iflag |= (IXON | IXOFF);
         break;
     default:
-        this->Logger()->error("Configure: invalid flow control on port {}", this->PortName);
+        cmnLog::Logger()->error("Configure: invalid flow control on port {}", this->PortName);
     }
 
     // defaults we don't modify
@@ -385,7 +385,7 @@ bool osaSerialPort::Configure(void) {
 
     // apply changes
     tcsetattr(this->FileDescriptor, TCSADRAIN, &portOptions);
-    this->Logger()->info("End of Configure for port {}", this->PortName);
+    cmnLog::Logger()->info("End of Configure for port {}", this->PortName);
     return true;
 }
 #endif
@@ -415,14 +415,14 @@ int osaSerialPort::Write(const char * data, int nBytes)
 
     // check that the port is opened
     if (!IsOpenedFlag) {
-        this->Logger()->error("Write: can not Write on a closed port {}", PortName);
+        cmnLog::Logger()->error("Write: can not Write on a closed port {}", PortName);
         return 0;
     }
 
     if (isBlocking) {
         if (!WriteFile(PortHandle, data, nBytes, &numBytes, NULL)) {
             // an error occurred
-            this->Logger()->error("Write error = {}", GetLastError());
+            cmnLog::Logger()->error("Write error = {}", GetLastError());
             ClearCommError(PortHandle, NULL, NULL);
         }
         return numBytes;
@@ -431,18 +431,18 @@ int osaSerialPort::Write(const char * data, int nBytes)
     // Issue write.
     if (!WriteFile(PortHandle, data, nBytes, &numBytes, &OverlappedStructureWrite)) {
         if (GetLastError() != ERROR_IO_PENDING) {
-            this->Logger()->error("WriteFile failed (not delayed) for {}", PortName);
+            cmnLog::Logger()->error("WriteFile failed (not delayed) for {}", PortName);
         } else {
-            this->Logger()->info("Write is pending for {}", PortName);
+            cmnLog::Logger()->info("Write is pending for {}", PortName);
             if (!GetOverlappedResult(PortHandle, &OverlappedStructureWrite, &numBytes, TRUE)) {
-                this->Logger()->error("GetOverlappedResult failed for Write on port {}", PortName);
+                cmnLog::Logger()->error("GetOverlappedResult failed for Write on port {}", PortName);
             } else {
-                this->Logger()->info("Write operation completed successfully for {}", PortName);
+                cmnLog::Logger()->info("Write operation completed successfully for {}", PortName);
                 sent = true;
             }
         }
     } else {
-        this->Logger()->info("Immediate write operation completed successfully for {}", PortName);
+        cmnLog::Logger()->info("Immediate write operation completed successfully for {}", PortName);
         sent = true;
     }
 
@@ -455,12 +455,12 @@ int osaSerialPort::Write(const char * data, int nBytes)
 {
     // check that the port is opened
     if (!this->IsOpenedFlag) {
-        this->Logger()->error("Write: can not Write on a closed port {}", this->PortName);
+        cmnLog::Logger()->error("Write: can not Write on a closed port {}", this->PortName);
         return 0;
     }
 
     int numBytes = write(this->FileDescriptor, data, nBytes);
-    this->Logger()->debug("Wrote {} ({} bytes) on port {}",
+    cmnLog::Logger()->debug("Wrote {} ({} bytes) on port {}",
                           std::string_view(data, static_cast<size_t>(std::max(0, nBytes))),
                           nBytes, this->PortName);
     return numBytes;
@@ -477,14 +477,14 @@ int osaSerialPort::Write(const unsigned char * data, int nBytes)
 
     // check that the port is opened
     if (!this->IsOpenedFlag) {
-        this->Logger()->error("Write: can not Write on a closed port {}", this->PortName);
+        cmnLog::Logger()->error("Write: can not Write on a closed port {}", this->PortName);
         return 0;
     }
 
     if (isBlocking) {
         if (!WriteFile(PortHandle, data, nBytes, &numBytes, NULL)) {
             // an error occurred
-            this->Logger()->error("Write error = {}", GetLastError());
+            cmnLog::Logger()->error("Write error = {}", GetLastError());
             ClearCommError(PortHandle, NULL, NULL);
         }
         return numBytes;
@@ -493,18 +493,18 @@ int osaSerialPort::Write(const unsigned char * data, int nBytes)
     // Issue write.
     if (!WriteFile(PortHandle, data, nBytes, &numBytes, &OverlappedStructureWrite)) {
         if (GetLastError() != ERROR_IO_PENDING) {
-            this->Logger()->warn("WriteFile failed (not delayed) for {}", PortName);
+            cmnLog::Logger()->warn("WriteFile failed (not delayed) for {}", PortName);
         } else {
-            this->Logger()->info("Write is pending for {}", PortName);
+            cmnLog::Logger()->info("Write is pending for {}", PortName);
             if (!GetOverlappedResult(PortHandle, &OverlappedStructureWrite, &numBytes, TRUE)) {
-                this->Logger()->warn("GetOverlappedResult failed for Write on port {}", PortName);
+                cmnLog::Logger()->warn("GetOverlappedResult failed for Write on port {}", PortName);
             } else {
-                this->Logger()->info("Write operation completed successfully for {}", PortName);
+                cmnLog::Logger()->info("Write operation completed successfully for {}", PortName);
                 sent = true;
             }
         }
     } else {
-        this->Logger()->info("Immediate write operation completed successfully for {}", PortName);
+        cmnLog::Logger()->info("Immediate write operation completed successfully for {}", PortName);
         sent = true;
     }
 
@@ -517,12 +517,12 @@ int osaSerialPort::Write(const unsigned char * data, int nBytes)
 {
     // check that the port is opened
     if (!this->IsOpenedFlag) {
-        this->Logger()->error("Write: can not Write on a closed port {}", PortName);
+        cmnLog::Logger()->error("Write: can not Write on a closed port {}", PortName);
         return 0;
     }
 
     int numBytes = write(FileDescriptor, data, nBytes);
-    this->Logger()->debug("Wrote {} ({} bytes) on port {}",
+    cmnLog::Logger()->debug("Wrote {} ({} bytes) on port {}",
                           std::string_view(reinterpret_cast<const char *>(data),
                                            static_cast<size_t>(std::max(0, nBytes))),
                           nBytes, PortName);
@@ -544,14 +544,14 @@ int osaSerialPort::Read(char * data, int nBytes)
 
     // check that the port is opened
     if (!IsOpenedFlag) {
-        this->Logger()->error("Read: can not Read from a closed port {}", PortName);
+        cmnLog::Logger()->error("Read: can not Read from a closed port {}", PortName);
         return 0;
     }
 
     if (isBlocking) {
         if (!ReadFile(PortHandle, data, nBytes, &dwLength, &OverlappedStructureRead)) {
             // an error occurred
-            this->Logger()->error("Read error = {}", GetLastError());
+            cmnLog::Logger()->error("Read error = {}", GetLastError());
             dwLength = -1;
             ClearCommError(PortHandle, NULL, NULL);
         }
@@ -567,7 +567,7 @@ int osaSerialPort::Read(char * data, int nBytes)
         fReadStat = ReadFile(PortHandle, data, nBytes, &dwLength, &OverlappedStructureRead);
         if (!fReadStat) {
             if (GetLastError() == ERROR_IO_PENDING) {
-                this->Logger()->warn("IO Pending in Read");
+                cmnLog::Logger()->warn("IO Pending in Read");
                 // We have to wait for read to complete.
                 // Read is right now set up to return nothing if the port
                 // is empty, the while loop is ineffective
@@ -578,7 +578,7 @@ int osaSerialPort::Read(char * data, int nBytes)
                     } else {
                         // an error occurred, try to recover
                         ClearCommError(PortHandle, &dwErrorFlags, &ComStat);
-                        this->Logger()->error("I/O error occurred in read");
+                        cmnLog::Logger()->error("I/O error occurred in read");
                         break;
                     } // else
                 } // while
@@ -599,7 +599,7 @@ int osaSerialPort::Read(char * data, int nBytes)
 {
     // check that the port is opened
     if (!IsOpenedFlag) {
-        this->Logger()->error("Read: can not Read from a closed port {}", PortName);
+        cmnLog::Logger()->error("Read: can not Read from a closed port {}", PortName);
         return 0;
     }
     int numBytes = read(FileDescriptor, data, nBytes); // get chars if there
@@ -617,14 +617,14 @@ int osaSerialPort::Read(unsigned char * data, int nBytes)
 
     // check that the port is opened
     if (!IsOpenedFlag) {
-        this->Logger()->error("Read: can not Read from a closed port {}", PortName);
+        cmnLog::Logger()->error("Read: can not Read from a closed port {}", PortName);
         return 0;
     }
 
     if (isBlocking) {
         if (!ReadFile(PortHandle, data, nBytes, &dwLength, &OverlappedStructureRead)) {
             // an error occurred
-            this->Logger()->error("Read error = {}", GetLastError());
+            cmnLog::Logger()->error("Read error = {}", GetLastError());
             dwLength = -1;
             ClearCommError(PortHandle, NULL, NULL);
         }
@@ -640,7 +640,7 @@ int osaSerialPort::Read(unsigned char * data, int nBytes)
         fReadStat = ReadFile(PortHandle, data, nBytes, &dwLength, &OverlappedStructureRead);
         if (!fReadStat) {
             if (GetLastError() == ERROR_IO_PENDING) {
-                this->Logger()->warn("IO Pending in Read");
+                cmnLog::Logger()->warn("IO Pending in Read");
                 // We have to wait for read to complete.
                 // Read is right now set up to return nothing if the port
                 // is empty, the while loop is ineffective
@@ -651,7 +651,7 @@ int osaSerialPort::Read(unsigned char * data, int nBytes)
                     } else {
                         // an error occurred, try to recover
                         ClearCommError(PortHandle, &dwErrorFlags, &ComStat);
-                        this->Logger()->error("I/O error occurred in read");
+                        cmnLog::Logger()->error("I/O error occurred in read");
                         break;
                     } // else
                 } // while
@@ -672,7 +672,7 @@ int osaSerialPort::Read(unsigned char * data, int nBytes)
 {
     // check that the port is opened
     if (!IsOpenedFlag) {
-        this->Logger()->error("Read: can not Read from a closed port {}", PortName);
+        cmnLog::Logger()->error("Read: can not Read from a closed port {}", PortName);
         return 0;
     }
 
@@ -688,16 +688,16 @@ bool osaSerialPort::WriteBreak(double breakLengthInSeconds)
 {
     // check that the port is opened
     if (!IsOpenedFlag) {
-        this->Logger()->error("WriteBreak: can not WriteBreak on a closed port {}", PortName);
+        cmnLog::Logger()->error("WriteBreak: can not WriteBreak on a closed port {}", PortName);
         return false;
     }
     if (!SetCommBreak(PortHandle)) {
-        this->Logger()->error("WriteBreak: unable to set break on port {}", PortName);
+        cmnLog::Logger()->error("WriteBreak: unable to set break on port {}", PortName);
         return false;
     }
     osaSleep(breakLengthInSeconds);
     if (!ClearCommBreak(PortHandle)) {
-        this->Logger()->error("WriteBreak: unable to clear break on port {}", PortName);
+        cmnLog::Logger()->error("WriteBreak: unable to clear break on port {}", PortName);
         return false;
     }
     return true;
@@ -713,11 +713,11 @@ bool osaSerialPort::WriteBreak(double breakLengthInSeconds)
 
     // check that the port is opened
     if (!this->IsOpenedFlag) {
-        this->Logger()->error("WriteBreak: can not WriteBreak on a closed port {}", this->PortName);
+        cmnLog::Logger()->error("WriteBreak: can not WriteBreak on a closed port {}", this->PortName);
         return false;
     }
     if (tcsendbreak(this->FileDescriptor, static_cast<int>(breakLengthInSeconds)) < 0) {
-        this->Logger()->error("WriteBreak: serial break failed");
+        cmnLog::Logger()->error("WriteBreak: serial break failed");
         return false;
     }
 
@@ -731,7 +731,7 @@ bool osaSerialPort::WriteBreak(double breakLengthInSeconds)
     }
 #endif // CISST_DARWIN
 
-    this->Logger()->info("WriteBreak: end of method {}", this->PortName);
+    cmnLog::Logger()->info("WriteBreak: end of method {}", this->PortName);
     return true;
 }
 #endif
@@ -745,14 +745,14 @@ bool osaSerialPort::Flush(void)
 {
     // check that the port is opened
     if (!IsOpenedFlag) {
-        this->Logger()->error("Flush: can not Flush a closed port {}", PortName);
+        cmnLog::Logger()->error("Flush: can not Flush a closed port {}", PortName);
         return false;
     }
     if (!FlushFileBuffers(PortHandle)) {
-        this->Logger()->error("Flush: unable to flush port {}", PortName);
+        cmnLog::Logger()->error("Flush: unable to flush port {}", PortName);
         return false;
     }
-    this->Logger()->info("Flush: end of method {}", PortName);
+    cmnLog::Logger()->info("Flush: end of method {}", PortName);
     return true;
 }
 #endif
@@ -762,7 +762,7 @@ bool osaSerialPort::Flush(void)
 {
     // check that the port is opened
     if (!this->IsOpenedFlag) {
-        this->Logger()->error("Flush: can not Flush a closed port {}", this->PortName);
+        cmnLog::Logger()->error("Flush: can not Flush a closed port {}", this->PortName);
         return false;
     }
     tcflush(this->FileDescriptor, TCIOFLUSH);

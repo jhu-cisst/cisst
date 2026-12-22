@@ -9,14 +9,11 @@
 #define _cdgField_h
 
 
-#include <cisstCommon/cmnGenericObject.h>
-#include <cisstCommon/cmnClassRegisterMacros.h>
-
+#include <iostream>
 #include <string>
 #include <vector>
 
-class cdgField: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
+class cdgField {
 
 public:
     cdgField(const std::string & keyword, const std::string & defaultValue, const bool required, const std::string & description);
@@ -40,7 +37,5 @@ protected:
 private:
     cdgField();
 };
-
-CMN_DECLARE_SERVICES_INSTANTIATION(cdgField);
 
 #endif // _cdgField_h

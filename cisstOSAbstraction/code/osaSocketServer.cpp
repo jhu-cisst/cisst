@@ -42,33 +42,33 @@ osaSocketServer::osaSocketServer(void)
     WSADATA wsaData;
     retval = WSAStartup(WINSOCKVERSION, &wsaData);
     if (retval != 0) {
-        this->Logger()->error("osaSocketServer: WSAStartup failed with error code {}", retval);
+        cmnLog::Logger()->error("osaSocketServer: WSAStartup failed with error code {}", retval);
         return;
     }
 #endif
 
     ServerSocketFD = socket(PF_INET, SOCK_STREAM, 0);
     if (ServerSocketFD == INVALID_SOCKET) {
-        this->Logger()->error("osaSocketServer: failed to create a socket");
+        cmnLog::Logger()->error("osaSocketServer: failed to create a socket");
     }
-    this->Logger()->info("osaSocketServer: created socket server {}", ServerSocketFD);
+    cmnLog::Logger()->info("osaSocketServer: created socket server {}", ServerSocketFD);
 
     int optval = 1;
     retval = setsockopt(ServerSocketFD, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&optval), sizeof(optval));
     if (retval == SOCKET_ERROR) {
-        this->Logger()->error("osaSocketServer: failed to set socket options");
+        cmnLog::Logger()->error("osaSocketServer: failed to set socket options");
     }
 
     // Change to non-blocking socket
 #if (CISST_OS == CISST_WINDOWS)
     unsigned long arg = 1L;
     if (ioctlsocket(ServerSocketFD, FIONBIO, &arg) == SOCKET_ERROR) {
-        this->Logger()->error("osaSocketServer: failed to set socket to non-blocking mode");
+        cmnLog::Logger()->error("osaSocketServer: failed to set socket to non-blocking mode");
     }
 #else
     int arg=0;
     if (ioctl(ServerSocketFD, FIONBIO, &arg) == -1 ) {
-        this->Logger()->error("osaSocketServer: failed to set socket to non-blocking mode");
+        cmnLog::Logger()->error("osaSocketServer: failed to set socket to non-blocking mode");
     }
 #endif
 }
@@ -92,7 +92,7 @@ bool osaSocketServer::AssignPort(unsigned short port)
 
     int retval = bind(ServerSocketFD, reinterpret_cast<struct sockaddr *>(&serverAddr), sizeof(serverAddr));
     if (retval == SOCKET_ERROR) {
-        this->Logger()->error("AssignPort: failed to bind socket");
+        cmnLog::Logger()->error("AssignPort: failed to bind socket");
         return false;
     }
     return true;
@@ -103,7 +103,7 @@ bool osaSocketServer::Listen(int backlog)
 {
     int retval = listen(ServerSocketFD, backlog);
     if (retval == SOCKET_ERROR) {
-        this->Logger()->error("Listen: failed to listen");
+        cmnLog::Logger()->error("Listen: failed to listen");
         return false;
     }
     return true;
@@ -125,13 +125,13 @@ osaSocket * osaSocketServer::Accept(void)
                 osaSleep(10ms);
             }
             else {
-                this->Logger()->error("osaSocketServer::Accept failed, error = {}", err);
+                cmnLog::Logger()->error("osaSocketServer::Accept failed, error = {}", err);
                 break;
             }
         }
         else {
             if (numTrials > 0)
-                this->Logger()->info("osaSocketServer::Accept succeeded after {} retries", numTrials);
+                cmnLog::Logger()->info("osaSocketServer::Accept succeeded after {} retries", numTrials);
             break;
         }
     }
@@ -141,7 +141,7 @@ osaSocket * osaSocketServer::Accept(void)
     if (newSocketFD == INVALID_SOCKET) {
         return 0;
     }
-    this->Logger()->debug("Accept: connection request accepted {}:{}",
+    cmnLog::Logger()->debug("Accept: connection request accepted {}:{}",
                           inet_ntoa(serverAddr.sin_addr), ntohs(serverAddr.sin_port));
     osaSocket * newSocket = new osaSocket(&newSocketFD);
     //connected so set the sockets state to true;
@@ -159,7 +159,7 @@ void osaSocketServer::Close(void)
 #else
         close(ServerSocketFD);
 #endif
-        this->Logger()->info("Close: closed socket server {}", ServerSocketFD);
+        cmnLog::Logger()->info("Close: closed socket server {}", ServerSocketFD);
         ServerSocketFD = -1;
     }
 }

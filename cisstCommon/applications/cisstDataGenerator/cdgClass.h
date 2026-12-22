@@ -23,7 +23,6 @@
 
 class cdgClass: public cdgScope
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     /*! List of header files to include.  Corresponds to keyword
       "include" in cisst data description file. */
@@ -75,7 +74,5 @@ protected:
 private:
     cdgClass(void); // make sure constructor with line number is always used.
 };
-
-CMN_DECLARE_SERVICES_INSTANTIATION(cdgClass);
 
 #endif // _cdgClass_h

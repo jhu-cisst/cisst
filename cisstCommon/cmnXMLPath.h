@@ -16,7 +16,8 @@
 #define _cmnXMLPath_h
 
 #include <cisstCommon/cmnConfigXML.h>
-#include <cisstCommon/cmnGenericObject.h>
+
+#include <string>
 
 #if CISST_HAS_XML
 
@@ -87,11 +88,8 @@ class cmnXMLPathData;
   \todo Add write Qt
   \todo Add tests to get nodes, not just attributes (might already work on libxml2)
   */
-class CISST_EXPORT cmnXMLPath: public cmnGenericObject
+class CISST_EXPORT cmnXMLPath
 {
-    /*! Register this class */
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
-
 protected:
     cmnXMLPathData * Data;
 
@@ -192,8 +190,6 @@ public:
     }
 };
 
-
-CMN_DECLARE_SERVICES_INSTANTIATION(cmnXMLPath);
 
 #endif // CISST_HAS_XML
 

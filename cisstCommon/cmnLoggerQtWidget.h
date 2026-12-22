@@ -10,7 +10,6 @@
 #ifndef _cmnLoggerQtWidget_h
 #define _cmnLoggerQtWidget_h
 
-#include <cisstCommon/cmnGenericObject.h>
 #include <cisstCommon/cmnLog.h>
 
 // forward declarations
@@ -50,13 +49,11 @@ class cmnLoggerQtSinkEmitter;
     layout->addWidget(logger->GetWidget());
   \endcode
 */
-class CISST_EXPORT cmnLoggerQtWidget: public cmnGenericObject
+class CISST_EXPORT cmnLoggerQtWidget
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
-
 public:
     cmnLoggerQtWidget(QWidget * parent = nullptr);
-    ~cmnLoggerQtWidget() override;
+    ~cmnLoggerQtWidget();
 
     /*! Return the top-level QWidget so it can be embedded or shown. */
     inline QWidget * GetWidget(void) { return this->Widget; }
@@ -92,7 +89,5 @@ protected:
     // Periodic logger-list refresh
     QTimer * Timer;
 };
-
-CMN_DECLARE_SERVICES_INSTANTIATION(cmnLoggerQtWidget);
 
 #endif // _cmnLoggerQtWidget_h
