@@ -119,7 +119,7 @@ inline bool cmnCommandLineOptionsConvert<std::string>(const char * value, std::s
 
 class CISST_EXPORT cmnCommandLineOptions: public cmnGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
  public:
     typedef enum {REQUIRED_OPTION, OPTIONAL_OPTION, SQUASH_REQUIRED_OPTION} RequiredType;

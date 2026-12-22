@@ -16,11 +16,9 @@
 
 int main(int argc, char** argv)
 {
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskFunction(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClassMatching("mts", CMN_LOG_ALLOW_ALL);
-    cmnLogger::AddChannel(std::cerr, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::SetDefaultLogFileLevel(spdlog::level::trace);
+    cmnLog::AddStdErr(spdlog::level::warn);
 
     mtsManagerLocal * manager = mtsManagerLocal::GetInstance();
     TestComponent * testComponent = new TestComponent();

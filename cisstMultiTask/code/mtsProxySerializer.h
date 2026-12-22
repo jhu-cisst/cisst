@@ -59,8 +59,7 @@ public:
             Serializer->Serialize(originalObject);
             serializedObject = SerializationBuffer.str();
         } catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.HumanReadable() << std::endl;
-            CMN_LOG_RUN_ERROR << e.what() << std::endl;
+            cmnLog::Logger()->error("mtsProxySerializer::Serialize failed: {}: {}", originalObject.HumanReadable(), e.what());
             serializedObject = "";
             return false;
         }
@@ -72,8 +71,7 @@ public:
             SerializationBuffer.str("");
             Serializer->Serialize(originalObject);
         } catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.HumanReadable() << std::endl;
-            CMN_LOG_RUN_ERROR << e.what() << std::endl;
+            cmnLog::Logger()->error("mtsProxySerializer::SerializeStart failed: {}: {}", originalObject.HumanReadable(), e.what());
             return false;
         }
         return true;
@@ -83,8 +81,7 @@ public:
         try {
             Serializer->Serialize(originalObject);
         } catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.HumanReadable() << std::endl;
-            CMN_LOG_RUN_ERROR << e.what() << std::endl;
+            cmnLog::Logger()->error("mtsProxySerializer::SerializeNext failed: {}: {}", originalObject.HumanReadable(), e.what());
             return false;
         }
         return true;
@@ -95,8 +92,7 @@ public:
             Serializer->Serialize(originalObject);
             serializedObject = SerializationBuffer.str();
         } catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "Serialization failed: " << originalObject.HumanReadable() << std::endl;
-            CMN_LOG_RUN_ERROR << e.what() << std::endl;
+            cmnLog::Logger()->error("mtsProxySerializer::SerializeEnd failed: {}: {}", originalObject.HumanReadable(), e.what());
             serializedObject = "";
             return false;
         }
@@ -110,7 +106,7 @@ public:
             DeSerializer->DeSerialize(originalObject);
         }  catch (const std::runtime_error &e) {
             originalObject.SetValid(false);
-            CMN_LOG_RUN_ERROR << "DeSerialization failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("mtsProxySerializer::DeSerialize failed: {}", e.what());
             return false;
         }
         return true;
@@ -122,7 +118,7 @@ public:
             DeSerializer->DeSerialize(originalObject);
         }  catch (const std::runtime_error &e) {
             originalObject.SetValid(false);
-            CMN_LOG_RUN_ERROR << "DeSerializeNext failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("mtsProxySerializer::DeSerializeNext failed: {}", e.what());
             return false;
         }
         return true;
@@ -136,7 +132,7 @@ public:
             DeSerializationBuffer << serializedObject;
             deserializedObject = DeSerializer->DeSerialize();
         }  catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "DeSerialization failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("mtsProxySerializer::DeSerialize failed: {}", e.what());
             return 0;
         }
 

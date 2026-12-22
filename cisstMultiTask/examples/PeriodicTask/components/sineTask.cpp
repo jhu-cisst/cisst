@@ -36,28 +36,28 @@ void sineTask::SetupInterfaces(void)
     mtsInterfaceProvided * interfaceProvided;
     interfaceProvided = AddInterfaceProvided("MainInterface");
     if (!interfaceProvided) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add \"MainInterface\" to component \"" << this->GetName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add \"MainInterface\" to component \"", this->GetName(), "\"");
     }
     if (!interfaceProvided->AddCommandWrite(&sineTask::SetAmplitude, this, "SetAmplitude",  mtsDouble(1.0))) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add command to interface\"" << interfaceProvided->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add command to interface\"", interfaceProvided->GetFullName(), "\"");
     }
     if (!interfaceProvided->AddCommandReadState(StateTable, SineData, "GetData")) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add command to interface\"" << interfaceProvided->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add command to interface\"", interfaceProvided->GetFullName(), "\"");
     }
     if (!interfaceProvided->AddCommandWrite(&sineTask::SetTriggerThreshold, this, "SetTriggerThreshold",  mtsDouble(0.0))) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add command to interface\"" << interfaceProvided->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add command to interface\"", interfaceProvided->GetFullName(), "\"");
     }
     if (!interfaceProvided->AddCommandVoid(&sineTask::ResetTrigger, this, "ResetTrigger")) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add command to interface\"" << interfaceProvided->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add command to interface\"", interfaceProvided->GetFullName(), "\"");
     }
     if (!interfaceProvided->AddEventVoid(MainInterface.TriggerEvent, "TriggerEvent")) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add event to interface\"" << interfaceProvided->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add event to interface\"", interfaceProvided->GetFullName(), "\"");
     }
 }
 
 void sineTask::SetAmplitude(const mtsDouble & amplitude)
 {
-    CMN_LOG_CLASS_RUN_WARNING << "SetAmplitude: amplitude changed to " << amplitude.Data << std::endl;
+    this->Logger()->warn("SetAmplitude: amplitude changed to {}", amplitude.Data);
     SineAmplitude = amplitude.Data;
 }
 

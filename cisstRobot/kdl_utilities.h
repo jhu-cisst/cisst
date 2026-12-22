@@ -1,7 +1,7 @@
 #ifndef CISST_ROBOT_KDL_H
 #define CISST_ROBOT_KDL_H
 
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstRobot/robLinkDynamics.h>
 #include <cisstRobot/robLinkKinematics.h>
 #include <cisstRobot/robModifiedDH.h>

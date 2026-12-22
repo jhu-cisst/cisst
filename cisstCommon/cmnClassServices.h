@@ -18,7 +18,7 @@
 #include <cisstCommon/cmnForwardDeclarations.h>
 #include <cisstCommon/cmnClassServicesBase.h>
 #include <cisstCommon/cmnGenericObject.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnClassRegisterMacros.h>
 
 /*! These classes are helpers for cmnClassServices.  Their goal is to
@@ -143,9 +143,8 @@ public:
         if (existing == &other)
             return true;
         if (existing->Services() != other.Services()) {
-            CMN_LOG_RUN_WARNING << "cmnClassServices::Create with in-place new called for different classes, existing = "
-                                << existing->Services()->GetName()
-                                << ", other = " << other.Services()->GetName() << std::endl;
+            cmnLog::Logger()->warn("cmnClassServices::Create with in-place new called for different classes, existing = {}, other = {}",
+                                   existing->Services()->GetName(), other.Services()->GetName());
             return false;
         }
         const value_type * otherPointer = dynamic_cast<const value_type *>(&other);
@@ -217,9 +216,8 @@ public:
         if (argTyped)
             return new value_type(*argTyped);
         else {
-            CMN_LOG_INIT_WARNING << "cmnConditionalObjectFactoryOneArg: failed to dynamic cast from "
-                                 << arg.Services()->GetName() << " to "
-                                 << _argType::ClassServices()->GetName() << std::endl;
+            cmnLog::Logger()->warn("cmnConditionalObjectFactoryOneArg: failed to dynamic cast from {} to {}",
+                                   arg.Services()->GetName(), _argType::ClassServices()->GetName());
             return 0;
         }
     }
@@ -325,9 +323,8 @@ class cmnClassServices: public cmnClassServicesBase {
     */
     cmnClassServices(const std::string & className, const std::type_info * typeInfo,
                      const cmnClassServicesBase * parentServices,
-                     const std::string & libraryName,
-                     cmnLogMask mask = CMN_LOG_ALLOW_DEFAULT):
-        BaseType(className, typeInfo, parentServices, libraryName, mask)
+                     const std::string & libraryName):
+        BaseType(className, typeInfo, parentServices, libraryName)
     {}
 
     /* documented in base class */

@@ -32,12 +32,10 @@ set (SOURCE_FILES
      cmnDataFunctionsVectorTest.cpp
      cmnDataFunctionsEigenTest.cpp
      cmnDataGeneratorTest.cpp
-     cmnLoggerTest.cpp
-     cmnLogLoDTest.cpp
+     cmnLogTest.cpp
      cmnObjectRegisterTest.cpp
      cmnSearchPathTest.cpp
      cmnPortabilityTest.cpp
-     cmnPrintfTest.cpp
      cmnRequiresDeepCopyTest.cpp
      cmnTypeTraitsTest.cpp
      )
@@ -51,13 +49,11 @@ set (HEADER_FILES
      cmnDataFunctionsVectorTest.h
      cmnDataFunctionsEigenTest.h
      cmnDataGeneratorTest.h
-     cmnLoggerTest.h
-     cmnLogLoDTest.h
+     cmnLogTest.h
      cmnObjectRegisterTest.h
      cmnSearchPathTest.h
      cmnPortabilityTest.h
      cmnPortabilityTestCMake.h.in
-     cmnPrintfTest.h
      cmnRequiresDeepCopyTest.h
      cmnTypeTraitsTest.h
     )

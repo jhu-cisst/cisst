@@ -49,7 +49,7 @@
   \sa cmnSerializer cmnGenericObject
 */
 class CISST_EXPORT cmnDeSerializer: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
     /*! Type used to identify objects over the network.  It uses the
@@ -122,9 +122,8 @@ public:
             } else {
                 cmnClassServicesBase * servicesPointerLocal = iterator->second;
                 if (servicesPointerLocal != object.Services()) {
-                    CMN_LOG_CLASS_RUN_ERROR << "DeSerialize: Object types don't match, local class = "
-                        << servicesPointerLocal->GetName() << ", object class = " << object.Services()->GetName()
-                        << std::endl;
+                    this->Logger()->error("DeSerialize: Object types don't match, local class = {}, object class = {}",
+                                          servicesPointerLocal->GetName(), object.Services()->GetName());
                     cmnThrow("DeSerialize: Object types don't match");
                 } else {
                     if (serializeObject) {

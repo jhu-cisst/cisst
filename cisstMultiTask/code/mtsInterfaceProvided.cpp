@@ -47,14 +47,12 @@ mtsInterfaceProvided::mtsInterfaceProvided(const std::string & name, mtsComponen
 {
     // make sure queueing policy is set
     if (queueingPolicy == MTS_COMPONENT_POLICY) {
-        CMN_LOG_CLASS_INIT_ERROR << "constructor: interface queueing policy has not been set correctly for component \""
-                                 << name << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "constructor: interface queueing policy has not been set correctly for component \"", name, "\"");
     }
 
     // consistency check
     if (postCommandQueuedCallable && (queueingPolicy == MTS_COMMANDS_SHOULD_NOT_BE_QUEUED)) {
-        CMN_LOG_CLASS_INIT_ERROR << "constructor: a post command queued callable has been provided while queueing is turned off for component \""
-                                 << name << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "constructor: a post command queued callable has been provided while queueing is turned off for component \"", name, "\"");
     }
 
     // set queue size, 0 means no queue to be used (e.g., mtsComponent)
@@ -86,14 +84,12 @@ void mtsInterfaceProvided::CloneCommands(const std::string &cmdType, const _MapT
         commandQueued = dynamic_cast<_QueuedType *>(iter->second);
         if (commandQueued) {
             command = commandQueued->Clone(this->MailBox, ArgumentQueuesSize);
-            CMN_LOG_CLASS_INIT_VERBOSE << "factory constructor: cloned queued " << cmdType << " command \"" << iter->first
-                                       << "\" for \"" << this->GetFullName() << "\"" << std::endl;
+            this->Logger()->info("factory constructor: cloned queued {}{}{}{}{}{}", cmdType, " command \"", iter->first, "\" for \"", this->GetFullName(), "\"");
         } else {
             command = iter->second;
-            CMN_LOG_CLASS_INIT_VERBOSE << "factory constructor: using existing pointer on " << cmdType << " command \"" << iter->first
-                                       << "\" for \"" << this->GetFullName() << "\"" << std::endl;
+            this->Logger()->info("factory constructor: using existing pointer on {}{}{}{}{}{}", cmdType, " command \"", iter->first, "\" for \"", this->GetFullName(), "\"");
         }
-        CommandMapOut.AddItem(iter->first, command, CMN_LOG_LEVEL_INIT_ERROR);
+        CommandMapOut.AddItem(iter->first, command, spdlog::level::err);
     }
 }
 
@@ -160,7 +156,7 @@ mtsInterfaceProvided::mtsInterfaceProvided(mtsInterfaceProvided * originalInterf
 
 mtsInterfaceProvided::~mtsInterfaceProvided()
 {
-	CMN_LOG_CLASS_INIT_VERBOSE << "Class mtsInterfaceProvided: Class destructor" << std::endl;
+	this->Logger()->info("Class mtsInterfaceProvided: Class destructor");
     // ADV: Need to add all cleanup, i.e. make sure all mailboxes are
     // properly deleted.
 }
@@ -189,16 +185,14 @@ void mtsInterfaceProvided::Cleanup(void)
     if (BlockingCommandReturnExecuted)
         BlockingCommandReturnExecuted->Execute(MTS_NOT_BLOCKING);
 #endif
-	CMN_LOG_CLASS_INIT_VERBOSE << "Done base class Cleanup " << Name << std::endl;
+	this->Logger()->info("Done base class Cleanup {}", Name);
 }
 
 
 void mtsInterfaceProvided::SetMailBoxSize(size_t desiredSize)
 {
     if (this->QueueingPolicy == MTS_COMMANDS_SHOULD_NOT_BE_QUEUED) {
-        CMN_LOG_CLASS_INIT_WARNING << "SetMailBoxSize: interface \"" << this->GetFullName()
-                                   << "\" is not queuing commands, calling SetMailBoxSize has no effect"
-                                   << std::endl;
+        this->Logger()->warn("{}{}{}", "SetMailBoxSize: interface \"", this->GetFullName(), "\" is not queuing commands, calling SetMailBoxSize has no effect");
     }
     this->MailBoxSize = desiredSize;
 }
@@ -207,15 +201,10 @@ void mtsInterfaceProvided::SetMailBoxSize(size_t desiredSize)
 void mtsInterfaceProvided::SetArgumentQueuesSize(size_t desiredSize)
 {
     if (this->QueueingPolicy == MTS_COMMANDS_SHOULD_NOT_BE_QUEUED) {
-        CMN_LOG_CLASS_INIT_WARNING << "SetArgumentQueuesSize: interface \"" << this->GetFullName()
-                                   << "\" is not queuing commands, calling SetArgumentQueuesSize has no effect"
-                                   << std::endl;
+        this->Logger()->warn("{}{}{}", "SetArgumentQueuesSize: interface \"", this->GetFullName(), "\" is not queuing commands, calling SetArgumentQueuesSize has no effect");
     }
     if (desiredSize > this->MailBoxSize) {
-        CMN_LOG_CLASS_INIT_WARNING << "SetArgumentQueuesSize: interface \"" << this->GetFullName()
-                                   << "\" new size (" << desiredSize
-                                   << ") is smaller than command mail box size (" << this->MailBoxSize
-                                   << "), the extra space won't be used" << std::endl;
+        this->Logger()->warn("{}{}{}{}) is smaller than command mail box size ({}), the extra space won't be used", "SetArgumentQueuesSize: interface \"", this->GetFullName(), "\" new size (", desiredSize, this->MailBoxSize);
     }
     this->ArgumentQueuesSize = desiredSize;
 }
@@ -263,7 +252,7 @@ size_t mtsInterfaceProvided::ProcessMailBoxes(void)
         }
         return numberOfCommands;
     }
-    CMN_LOG_CLASS_RUN_ERROR << "ProcessMailBoxes: called on end user interface for " << this->GetFullName() << std::endl;
+    this->Logger()->error("ProcessMailBoxes: called on end user interface for {}", this->GetFullName());
     return 0;
 }
 
@@ -305,18 +294,10 @@ bool mtsInterfaceProvided::UseQueueBasedOnInterfacePolicy(mtsCommandQueueingPoli
     if (queueingPolicy == MTS_COMMAND_NOT_QUEUED) {
         // send warning if queueing is "disabled"
         if (this->QueueingPolicy == MTS_COMMANDS_SHOULD_BE_QUEUED) {
-            CMN_LOG_CLASS_INIT_VERBOSE << methodName << ": adding non queued command \""
-                                       << commandName << "\" to provided interface \""
-                                       << this->GetFullName()
-                                       << "\" which has been created with policy MTS_COMMANDS_SHOULD_BE_QUEUED, thread safety has to be provided by the underlying method"
-                                       << std::endl;
+            this->Logger()->info("{}{}{}{}{}{}", methodName, ": adding non queued command \"", commandName, "\" to provided interface \"", this->GetFullName(), "\" which has been created with policy MTS_COMMANDS_SHOULD_BE_QUEUED, thread safety has to be provided by the underlying method");
         } else {
             // send message to tell explicit queueing policy is useless
-            CMN_LOG_CLASS_INIT_DEBUG << methodName << ": adding non queued command \""
-                                     << commandName << "\" to provided interface \""
-                                     << this->GetFullName()
-                                     << "\" which has been created with policy MTS_COMMANDS_SHOULD_NOT_BE_QUEUED, this is the default therefore there is no need to explicitly define the queueing policy"
-                                     << std::endl;
+            this->Logger()->debug("{}{}{}{}{}{}", methodName, ": adding non queued command \"", commandName, "\" to provided interface \"", this->GetFullName(), "\" which has been created with policy MTS_COMMANDS_SHOULD_NOT_BE_QUEUED, this is the default therefore there is no need to explicitly define the queueing policy");
         }
         return false;
     }
@@ -324,23 +305,15 @@ bool mtsInterfaceProvided::UseQueueBasedOnInterfacePolicy(mtsCommandQueueingPoli
         // send error if the interface has no mailbox, cannot queue
         if (this->QueueingPolicy == MTS_COMMANDS_SHOULD_BE_QUEUED) {
             // send message to tell explicit queueing policy is useless
-            CMN_LOG_CLASS_INIT_DEBUG << methodName << ": adding queued command \""
-                                     << commandName << "\" to provided interface \""
-                                     << this->GetFullName()
-                                     << "\" which has been created with policy MTS_COMMANDS_SHOULD_BE_QUEUED, this is the default therefore there is no need to explicitly define the queueing policy"
-                                     << std::endl;
+            this->Logger()->debug("{}{}{}{}{}{}", methodName, ": adding queued command \"", commandName, "\" to provided interface \"", this->GetFullName(), "\" which has been created with policy MTS_COMMANDS_SHOULD_BE_QUEUED, this is the default therefore there is no need to explicitly define the queueing policy");
             return true;
         } else {
             // this is a case we cannot handle
-            CMN_LOG_CLASS_INIT_ERROR << methodName << ": adding queued command \""
-                                     << commandName << "\" to provided interface \""
-                                     << this->GetFullName()
-                                     << "\" which has been created with policy MTS_COMMANDS_SHOULD_NOT_BE_QUEUED is not possible.  The command will NOT be queued"
-                                     << std::endl;
+            this->Logger()->error("{}{}{}{}{}{}", methodName, ": adding queued command \"", commandName, "\" to provided interface \"", this->GetFullName(), "\" which has been created with policy MTS_COMMANDS_SHOULD_NOT_BE_QUEUED is not possible.  The command will NOT be queued");
             return false;
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "UseQueueBasedOnInterfacePolicy: this case should nerver happen" << std::endl;
+    this->Logger()->error("UseQueueBasedOnInterfacePolicy: this case should nerver happen");
     return false;
 }
 
@@ -355,9 +328,8 @@ mtsCommandVoid * mtsInterfaceProvided::AddCommandVoid(const mtsCallableVoid & ca
         bool queued = this->UseQueueBasedOnInterfacePolicy(queueingPolicy, "AddCommandVoid", name);
         if (!queued) {
             mtsCommandVoid * command = new mtsCommandVoid(callable, name);
-            if (!CommandsVoid.AddItem(name, command, CMN_LOG_LEVEL_INIT_ERROR)) {
-                CMN_LOG_CLASS_INIT_ERROR << "AddCommandVoid: unable to add command \""
-                                         << command->GetName() << "\"" << std::endl;
+            if (!CommandsVoid.AddItem(name, command, spdlog::level::err)) {
+                this->Logger()->error("{}{}{}", "AddCommandVoid: unable to add command \"", command->GetName(), "\"");
                 delete command;
                 command = 0;
             }
@@ -365,17 +337,15 @@ mtsCommandVoid * mtsInterfaceProvided::AddCommandVoid(const mtsCallableVoid & ca
         } else {
             // create with no mailbox
             mtsCommandQueuedVoid * queuedCommand = new mtsCommandQueuedVoid(callable, name, 0, 0);
-            if (!CommandsVoid.AddItem(name, queuedCommand, CMN_LOG_LEVEL_INIT_ERROR)) {
-                CMN_LOG_CLASS_INIT_ERROR << "AddCommandVoid: unable to add queued command \""
-                                         << queuedCommand->GetName() << "\"" << std::endl;
+            if (!CommandsVoid.AddItem(name, queuedCommand, spdlog::level::err)) {
+                this->Logger()->error("{}{}{}", "AddCommandVoid: unable to add queued command \"", queuedCommand->GetName(), "\"");
                 delete queuedCommand;
                 queuedCommand = 0;
             }
             return queuedCommand;
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddCommandVoid: attempt to add undefined command (null callable pointer) to interface \""
-                             << this->GetFullName() << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddCommandVoid: attempt to add undefined command (null callable pointer) to interface \"", this->GetFullName(), "\"");
     return 0;
 }
 
@@ -384,15 +354,13 @@ mtsCommandVoid * mtsInterfaceProvided::AddCommandVoid(mtsCommandVoid * command)
 {
     // check that the input is valid
     if (command) {
-        if (!CommandsVoid.AddItem(command->GetName(), command, CMN_LOG_LEVEL_INIT_ERROR)) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddCommandVoid: unable to add command \""
-                                     << command->GetName() << "\"" << std::endl;
+        if (!CommandsVoid.AddItem(command->GetName(), command, spdlog::level::err)) {
+            this->Logger()->error("{}{}{}", "AddCommandVoid: unable to add command \"", command->GetName(), "\"");
             command = 0;
         }
         return command;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddCommandVoid: attempt to add undefined command (null command pointer) to interface \""
-                             << this->GetFullName() << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddCommandVoid: attempt to add undefined command (null command pointer) to interface \"", this->GetFullName(), "\"");
     return 0;
 }
 
@@ -408,9 +376,8 @@ mtsCommandVoidReturn * mtsInterfaceProvided::AddCommandVoidReturn(const mtsCalla
         bool queued = this->UseQueueBasedOnInterfacePolicy(queueingPolicy, "AddCommandVoidReturn", name);
         if (!queued) {
             mtsCommandVoidReturn * command = new mtsCommandVoidReturn(callable, name, resultPrototype);
-            if (!CommandsVoidReturn.AddItem(name, command, CMN_LOG_LEVEL_INIT_ERROR)) {
-                CMN_LOG_CLASS_INIT_ERROR << "AddCommandVoidReturn: unable to add command \""
-                                         << command->GetName() << "\"" << std::endl;
+            if (!CommandsVoidReturn.AddItem(name, command, spdlog::level::err)) {
+                this->Logger()->error("{}{}{}", "AddCommandVoidReturn: unable to add command \"", command->GetName(), "\"");
                 delete command;
                 command = 0;
             }
@@ -418,17 +385,15 @@ mtsCommandVoidReturn * mtsInterfaceProvided::AddCommandVoidReturn(const mtsCalla
         } else {
             // create with no mailbox
             mtsCommandQueuedVoidReturn * queuedCommand = new mtsCommandQueuedVoidReturn(callable, name, resultPrototype, 0, 0);
-            if (!CommandsVoidReturn.AddItem(name, queuedCommand, CMN_LOG_LEVEL_INIT_ERROR)) {
-                CMN_LOG_CLASS_INIT_ERROR << "AddCommandVoidReturn: unable to add queued command \""
-                                         << queuedCommand->GetName() << "\"" << std::endl;
+            if (!CommandsVoidReturn.AddItem(name, queuedCommand, spdlog::level::err)) {
+                this->Logger()->error("{}{}{}", "AddCommandVoidReturn: unable to add queued command \"", queuedCommand->GetName(), "\"");
                 delete queuedCommand;
                 queuedCommand = 0;
             }
             return queuedCommand;
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddCommandVoidReturn: attempt to add undefined command (null callable pointer) to interface \""
-                             << this->GetFullName() << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddCommandVoidReturn: attempt to add undefined command (null callable pointer) to interface \"", this->GetFullName(), "\"");
     return 0;
 }
 
@@ -437,15 +402,13 @@ mtsCommandVoidReturn * mtsInterfaceProvided::AddCommandVoidReturn(mtsCommandVoid
 {
     // check that the input is valid
     if (command) {
-        if (!CommandsVoidReturn.AddItem(command->GetName(), command, CMN_LOG_LEVEL_INIT_ERROR)) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddCommandVoidReturn: unable to add command \""
-                                     << command->GetName() << "\"" << std::endl;
+        if (!CommandsVoidReturn.AddItem(command->GetName(), command, spdlog::level::err)) {
+            this->Logger()->error("{}{}{}", "AddCommandVoidReturn: unable to add command \"", command->GetName(), "\"");
             command = 0;
         }
         return command;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddCommandVoidReturn: attempt to add undefined command (null command pointer) to interface \""
-                             << this->GetFullName() << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddCommandVoidReturn: attempt to add undefined command (null command pointer) to interface \"", this->GetFullName(), "\"");
     return 0;
 }
 
@@ -460,12 +423,10 @@ mtsCommandWriteBase * mtsInterfaceProvided::AddCommandWrite(mtsCommandWriteBase 
         mtsCommandQueuedWriteBase * queuedCommand = dynamic_cast<mtsCommandQueuedWriteBase *>(command);
         if (!queued) {
             if (queuedCommand) {
-                CMN_LOG_CLASS_INIT_WARNING << "AddCommandWrite: command \"" << command->GetName()
-                                           << "\" is queued, but should not be" << std::endl;
+                this->Logger()->warn("{}{}{}", "AddCommandWrite: command \"", command->GetName(), "\" is queued, but should not be");
             }
-            if (!CommandsWrite.AddItem(command->GetName(), command, CMN_LOG_LEVEL_INIT_ERROR)) {
-                CMN_LOG_CLASS_INIT_ERROR << "AddCommandWrite: unable to add command \""
-                                         << command->GetName() << "\"" << std::endl;
+            if (!CommandsWrite.AddItem(command->GetName(), command, spdlog::level::err)) {
+                this->Logger()->error("{}{}{}", "AddCommandWrite: unable to add command \"", command->GetName(), "\"");
                 command = 0;
             }
             return command;
@@ -476,17 +437,15 @@ mtsCommandWriteBase * mtsInterfaceProvided::AddCommandWrite(mtsCommandWriteBase 
                 queuedCommand = new mtsCommandQueuedWriteGeneric(0, command, 0);
                 wasCreated = true;
             }
-            if (!CommandsWrite.AddItem(command->GetName(), queuedCommand, CMN_LOG_LEVEL_INIT_ERROR)) {
-                CMN_LOG_CLASS_INIT_ERROR << "AddCommandWrite: unable to add queued command \""
-                                         << queuedCommand->GetName() << "\"" << std::endl;
+            if (!CommandsWrite.AddItem(command->GetName(), queuedCommand, spdlog::level::err)) {
+                this->Logger()->error("{}{}{}", "AddCommandWrite: unable to add queued command \"", queuedCommand->GetName(), "\"");
                 if (wasCreated) delete queuedCommand;
                 queuedCommand = 0;
             }
             return queuedCommand;
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddCommandWrite: attempt to add undefined command (null pointer) to interface \""
-                             << this->GetFullName() << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddCommandWrite: attempt to add undefined command (null pointer) to interface \"", this->GetFullName(), "\"");
     return 0;
 }
 
@@ -503,9 +462,8 @@ mtsCommandWriteReturn * mtsInterfaceProvided::AddCommandWriteReturn(const mtsCal
         bool queued = this->UseQueueBasedOnInterfacePolicy(queueingPolicy, "AddCommandWriteReturn", name);
         if (!queued) {
             mtsCommandWriteReturn * command = new mtsCommandWriteReturn(callable, name, argumentPrototype, resultPrototype);
-            if (!CommandsWriteReturn.AddItem(name, command, CMN_LOG_LEVEL_INIT_ERROR)) {
-                CMN_LOG_CLASS_INIT_ERROR << "AddCommandWriteReturn: unable to add command \""
-                                         << command->GetName() << "\"" << std::endl;
+            if (!CommandsWriteReturn.AddItem(name, command, spdlog::level::err)) {
+                this->Logger()->error("{}{}{}", "AddCommandWriteReturn: unable to add command \"", command->GetName(), "\"");
                 delete command;
                 command = 0;
             }
@@ -513,17 +471,15 @@ mtsCommandWriteReturn * mtsInterfaceProvided::AddCommandWriteReturn(const mtsCal
         } else {
             // create with no mailbox
             mtsCommandQueuedWriteReturn * queuedCommand = new mtsCommandQueuedWriteReturn(callable, name, argumentPrototype, resultPrototype, 0, 0);
-            if (!CommandsWriteReturn.AddItem(name, queuedCommand, CMN_LOG_LEVEL_INIT_ERROR)) {
-                CMN_LOG_CLASS_INIT_ERROR << "AddCommandWriteReturn: unable to add queued command \""
-                                         << queuedCommand->GetName() << "\"" << std::endl;
+            if (!CommandsWriteReturn.AddItem(name, queuedCommand, spdlog::level::err)) {
+                this->Logger()->error("{}{}{}", "AddCommandWriteReturn: unable to add queued command \"", queuedCommand->GetName(), "\"");
                 delete queuedCommand;
                 queuedCommand = 0;
             }
             return queuedCommand;
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddCommandWriteReturn: attempt to add undefined command (null callable pointer) to interface \""
-                             << this->GetFullName() << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddCommandWriteReturn: attempt to add undefined command (null callable pointer) to interface \"", this->GetFullName(), "\"");
     return 0;
 }
 
@@ -532,15 +488,13 @@ mtsCommandWriteReturn * mtsInterfaceProvided::AddCommandWriteReturn(mtsCommandWr
 {
     // check that the input is valid
     if (command) {
-        if (!CommandsWriteReturn.AddItem(command->GetName(), command, CMN_LOG_LEVEL_INIT_ERROR)) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddCommandWriteReturn: unable to add command \""
-                                     << command->GetName() << "\"" << std::endl;
+        if (!CommandsWriteReturn.AddItem(command->GetName(), command, spdlog::level::err)) {
+            this->Logger()->error("{}{}{}", "AddCommandWriteReturn: unable to add command \"", command->GetName(), "\"");
             command = 0;
         }
         return command;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddCommandWriteReturn: attempt to add undefined command (null command pointer) to interface \""
-                             << this->GetFullName() << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddCommandWriteReturn: attempt to add undefined command (null command pointer) to interface \"", this->GetFullName(), "\"");
     return 0;
 }
 
@@ -552,16 +506,14 @@ mtsCommandRead * mtsInterfaceProvided::AddCommandRead(const mtsCallableRead & ca
     // check that the input is valid
     if (callable) {
         mtsCommandRead * command = new mtsCommandRead(callable, name, argumentPrototype);
-        if (!CommandsRead.AddItem(name, command, CMN_LOG_LEVEL_INIT_ERROR)) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddCommandRead: unable to add command \""
-                                     << command->GetName() << "\"" << std::endl;
+        if (!CommandsRead.AddItem(name, command, spdlog::level::err)) {
+            this->Logger()->error("{}{}{}", "AddCommandRead: unable to add command \"", command->GetName(), "\"");
             delete command;
             command = 0;
         }
         return command;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddCommandRead: attempt to add undefined command (null callable pointer) to interface \""
-                             << this->GetFullName() << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddCommandRead: attempt to add undefined command (null callable pointer) to interface \"", this->GetFullName(), "\"");
     return 0;
 }
 
@@ -569,14 +521,12 @@ mtsCommandRead * mtsInterfaceProvided::AddCommandRead(const mtsCallableRead & ca
 mtsCommandRead * mtsInterfaceProvided::AddCommandRead(mtsCommandRead * command)
 {
     if (command) {
-        if (!CommandsRead.AddItem(command->GetName(), command, CMN_LOG_LEVEL_INIT_ERROR)) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddCommandRead: unable to add command \""
-                                     << command->GetName() << "\"" << std::endl;
+        if (!CommandsRead.AddItem(command->GetName(), command, spdlog::level::err)) {
+            this->Logger()->error("{}{}{}", "AddCommandRead: unable to add command \"", command->GetName(), "\"");
             command = 0;
         }
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "AddCommandRead: unable to create command \""
-                                 << command->GetName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "AddCommandRead: unable to create command \"", command->GetName(), "\"");
     }
     return command;
 }
@@ -591,16 +541,14 @@ mtsCommandQualifiedRead * mtsInterfaceProvided::AddCommandQualifiedRead(const mt
     if (callable) {
         mtsCommandQualifiedRead * command =
             new mtsCommandQualifiedRead(callable, name, argument1Prototype, argument2Prototype);
-        if (!CommandsQualifiedRead.AddItem(name, command, CMN_LOG_LEVEL_INIT_ERROR)) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddCommandQualifiedRead: unable to add command \""
-                                     << command->GetName() << "\"" << std::endl;
+        if (!CommandsQualifiedRead.AddItem(name, command, spdlog::level::err)) {
+            this->Logger()->error("{}{}{}", "AddCommandQualifiedRead: unable to add command \"", command->GetName(), "\"");
             delete command;
             command = 0;
         }
         return command;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddCommandQualifiedRead: attempt to add undefined command (null callable pointer) to interface \""
-                             << this->GetName() << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddCommandQualifiedRead: attempt to add undefined command (null callable pointer) to interface \"", this->GetName(), "\"");
     return 0;
 }
 
@@ -608,14 +556,12 @@ mtsCommandQualifiedRead * mtsInterfaceProvided::AddCommandQualifiedRead(const mt
 mtsCommandQualifiedRead * mtsInterfaceProvided::AddCommandQualifiedRead(mtsCommandQualifiedRead * command)
 {
     if (command) {
-        if (!CommandsQualifiedRead.AddItem(command->GetName(), command, CMN_LOG_LEVEL_INIT_ERROR)) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddCommandQualifiedRead: unable to add command \""
-                                     << command->GetName() << "\"" << std::endl;
+        if (!CommandsQualifiedRead.AddItem(command->GetName(), command, spdlog::level::err)) {
+            this->Logger()->error("{}{}{}", "AddCommandQualifiedRead: unable to add command \"", command->GetName(), "\"");
             command = 0;
         }
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "AddCommandQualifiedRead: unable to create command \""
-                                 << command->GetName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "AddCommandQualifiedRead: unable to create command \"", command->GetName(), "\"");
     }
     return command;
 }
@@ -626,17 +572,15 @@ mtsCommandWriteBase * mtsInterfaceProvided::AddCommandFilteredWrite(mtsCommandQu
                                                                     mtsCommandQueueingPolicy queueingPolicy)
 {
     if (filter && command) {
-        if (!CommandsInternal.AddItem(filter->GetName(), filter, CMN_LOG_LEVEL_INIT_ERROR)) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddCommandFilteredWrite: unable to add filter \""
-                                     << command->GetName() << "\"" << std::endl;
+        if (!CommandsInternal.AddItem(filter->GetName(), filter, spdlog::level::err)) {
+            this->Logger()->error("{}{}{}", "AddCommandFilteredWrite: unable to add filter \"", command->GetName(), "\"");
             return 0;
         }
         // The mtsCommandWrite is called commandName because that name will be used by mtsCommandFilteredQueuedWrite.
         //  For clarity, we store it in the internal map under the name commandName+"Write".
-        if (!CommandsInternal.AddItem(command->GetName()+"Write", command, CMN_LOG_LEVEL_INIT_ERROR)) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddCommandFilteredWrite: unable to add command \""
-                                     << command->GetName() << "\"" << std::endl;
-            CommandsInternal.RemoveItem(filter->GetName(), CMN_LOG_LEVEL_INIT_ERROR);
+        if (!CommandsInternal.AddItem(command->GetName()+"Write", command, spdlog::level::err)) {
+            this->Logger()->error("{}{}{}", "AddCommandFilteredWrite: unable to add command \"", command->GetName(), "\"");
+            CommandsInternal.RemoveItem(filter->GetName(), spdlog::level::err);
             return 0;
         }
         bool queued = this->UseQueueBasedOnInterfacePolicy(queueingPolicy, "AddCommandFilteredWrite", command->GetName());
@@ -646,16 +590,15 @@ mtsCommandWriteBase * mtsInterfaceProvided::AddCommandFilteredWrite(mtsCommandQu
         } else {
             filteredCommand = new mtsCommandFilteredQueuedWrite(filter, command);
         }
-        if (filteredCommand && CommandsWrite.AddItem(command->GetName(), filteredCommand, CMN_LOG_LEVEL_INIT_ERROR)) {
+        if (filteredCommand && CommandsWrite.AddItem(command->GetName(), filteredCommand, spdlog::level::err)) {
             return filteredCommand;
         } else {
-            CommandsInternal.RemoveItem(filter->GetName(), CMN_LOG_LEVEL_INIT_ERROR);
-            CommandsInternal.RemoveItem(command->GetName(), CMN_LOG_LEVEL_INIT_ERROR);
+            CommandsInternal.RemoveItem(filter->GetName(), spdlog::level::err);
+            CommandsInternal.RemoveItem(command->GetName(), spdlog::level::err);
             if (filteredCommand) {
                 delete filteredCommand;
             }
-            CMN_LOG_CLASS_INIT_ERROR << "AddCommandFilteredWrite: unable to add queued command \""
-                                     << command->GetName() << "\"" << std::endl;
+            this->Logger()->error("{}{}{}", "AddCommandFilteredWrite: unable to add queued command \"", command->GetName(), "\"");
             return 0;
         }
     }
@@ -677,9 +620,7 @@ mtsInterfaceProvided * mtsInterfaceProvided::GetEndUserInterface(const std::stri
     // to care whether there are duplicates)
     this->UserCounter++;
     this->UserName = userName;
-    CMN_LOG_CLASS_INIT_VERBOSE << "GetEndUserInterface: interface \"" << this->GetFullName()
-                               << "\" creating new copy (#" << this->UserCounter
-                               << ") for user \"" << userName << "\"" << std::endl;
+    this->Logger()->info("{}{}{}{}{}{}{}", "GetEndUserInterface: interface \"", this->GetFullName(), "\" creating new copy (#", this->UserCounter, ") for user \"", userName, "\"");
     // new end user interface created with default size for mailbox; also adds system events
     mtsInterfaceProvided * interfaceProvided = new mtsInterfaceProvided(this,
                                                                         userName,
@@ -722,20 +663,17 @@ mtsInterfaceProvided * mtsInterfaceProvided::RemoveEndUserInterface(mtsInterface
     // First, do some error checking
     // 1) Make sure interfaceProvided is non-zero
     if (!interfaceProvided) {
-        CMN_LOG_CLASS_RUN_ERROR << "RemoveEndUserInterface: interface \"" << this->GetFullName()
-                                << "\": null provided interface" << std::endl;
+        this->Logger()->error("{}{}{}", "RemoveEndUserInterface: interface \"", this->GetFullName(), "\": null provided interface");
         return interfaceProvided;
     }
     // 2) The interfaceProvided parameter should be an end-user interface
     if (!interfaceProvided->EndUserInterface) {
-        CMN_LOG_CLASS_RUN_ERROR << "RemoveEndUserInterface: interface \"" << this->GetFullName()
-                                << "\": parameter not an end-user interface" << std::endl;
+        this->Logger()->error("{}{}{}", "RemoveEndUserInterface: interface \"", this->GetFullName(), "\": parameter not an end-user interface");
         return interfaceProvided;
     }
     // 3) This object should be an original interface (i.e., the OriginalInterface pointer should be 0)
     if (this->OriginalInterface) {
-        CMN_LOG_CLASS_RUN_ERROR << "RemoveEndUserInterface: interface \"" << this->GetFullName()
-                                << "\": called on object that is not an original interface" << std::endl;
+        this->Logger()->error("{}{}{}", "RemoveEndUserInterface: interface \"", this->GetFullName(), "\": called on object that is not an original interface");
         return (interfaceProvided ? interfaceProvided : this->OriginalInterface);
     }
 
@@ -743,11 +681,9 @@ mtsInterfaceProvided * mtsInterfaceProvided::RemoveEndUserInterface(mtsInterface
     // interface, which would occur when there are no queued commands.
     if (this->EndUserInterface) {
         if (interfaceProvided && (interfaceProvided != this)) {
-            CMN_LOG_CLASS_RUN_WARNING << "RemoveEndUserInterface: interface \"" << this->GetFullName()
-                                      << "\": original interface inconsistent with provided end-user interface" << std::endl;
+            this->Logger()->warn("{}{}{}", "RemoveEndUserInterface: interface \"", this->GetFullName(), "\": original interface inconsistent with provided end-user interface");
         }
-        CMN_LOG_CLASS_RUN_VERBOSE << "RemoveEndUserInterface: interface \"" << this->GetFullName()
-                                  << "\": original interface is also the end-user interface" << std::endl;
+        this->Logger()->info("{}{}{}", "RemoveEndUserInterface: interface \"", this->GetFullName(), "\": original interface is also the end-user interface");
         return 0;
     }
 
@@ -759,18 +695,14 @@ mtsInterfaceProvided * mtsInterfaceProvided::RemoveEndUserInterface(mtsInterface
          iterator != end;
          ++iterator) {
         if (iterator->second == interfaceProvided) {
-            CMN_LOG_CLASS_RUN_VERBOSE << "RemoveEndUserInterface: interface \"" << this->GetFullName()
-                                      << "\" removing copy (#" << iterator->first
-                                      << ") for user \"" << userName << "\"" << std::endl;
+            this->Logger()->info("{}{}{}{}{}{}{}", "RemoveEndUserInterface: interface \"", this->GetFullName(), "\" removing copy (#", iterator->first, ") for user \"", userName, "\"");
             InterfacesProvidedCreated.erase(iterator);
             delete interfaceProvided;
             return 0;
         }
     }
 
-    CMN_LOG_CLASS_RUN_ERROR << "RemoveEndUserInterface: interface \"" << this->GetFullName()
-                            << "\" could not find end-user interface for user \""
-                            << userName << "\"" << std::endl;
+    this->Logger()->error("{}{}{}{}{}", "RemoveEndUserInterface: interface \"", this->GetFullName(), "\" could not find end-user interface for user \"", userName, "\"");
     return interfaceProvided;
 }
 
@@ -814,12 +746,10 @@ mtsCommandVoid * mtsInterfaceProvided::AddEventVoid(const std::string & eventNam
             return eventMulticastCommand;
         }
         delete eventMulticastCommand;
-        CMN_LOG_CLASS_INIT_ERROR << "AddEventVoid: unable to add event \""
-                                 << eventName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "AddEventVoid: unable to add event \"", eventName, "\"");
         return 0;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddEventVoid: unable to create multi-cast command for event \""
-                             << eventName << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddEventVoid: unable to create multi-cast command for event \"", eventName, "\"");
     return 0;
 }
 
@@ -845,12 +775,10 @@ mtsCommandWriteBase * mtsInterfaceProvided::AddEventWriteGeneric(const std::stri
             return eventMulticastCommand;
         }
         delete eventMulticastCommand;
-        CMN_LOG_CLASS_INIT_ERROR << "AddEventWriteGeneric: unable to add event \""
-                                 << eventName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "AddEventWriteGeneric: unable to add event \"", eventName, "\"");
         return 0;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddEventWriteGeneric: unable to create multi-cast command for event \""
-                             << eventName << "\"" << std::endl;
+    this->Logger()->error("{}{}{}", "AddEventWriteGeneric: unable to create multi-cast command for event \"", eventName, "\"");
     return 0;
 }
 
@@ -869,23 +797,23 @@ bool mtsInterfaceProvided::AddEventWriteGeneric(mtsFunctionWrite & eventTrigger,
 
 bool mtsInterfaceProvided::AddEvent(const std::string & name, mtsMulticastCommandVoid * generator)
 {
-    if (EventWriteGenerators.GetItem(name, CMN_LOG_LEVEL_NONE)) {
+    if (EventWriteGenerators.GetItem(name, spdlog::level::off)) {
         // Is this check really needed?
-        CMN_LOG_CLASS_INIT_VERBOSE << "AddEvent (void): event " << name << " already exists as write event, ignored." << std::endl;
+        this->Logger()->debug("AddEvent (void): event {} already exists as write event, ignored.", name);
         return false;
     }
-    return EventVoidGenerators.AddItem(name, generator, CMN_LOG_LEVEL_INIT_ERROR);
+    return EventVoidGenerators.AddItem(name, generator, spdlog::level::err);
 }
 
 
 bool mtsInterfaceProvided::AddEvent(const std::string & name, mtsMulticastCommandWriteBase * generator)
 {
-    if (EventVoidGenerators.GetItem(name, CMN_LOG_LEVEL_NONE)) {
+    if (EventVoidGenerators.GetItem(name, spdlog::level::off)) {
         // Is this check really needed?
-        CMN_LOG_CLASS_INIT_VERBOSE << "AddEvent (write): event " << name << " already exists as void event, ignored." << std::endl;
+        this->Logger()->debug("AddEvent (write): event {} already exists as void event, ignored.", name);
         return false;
     }
-    return EventWriteGenerators.AddItem(name, generator, CMN_LOG_LEVEL_INIT_ERROR);
+    return EventWriteGenerators.AddItem(name, generator, spdlog::level::err);
 }
 
 bool mtsInterfaceProvided::IsSystemEventVoid(const std::string & name)
@@ -897,28 +825,24 @@ bool mtsInterfaceProvided::AddSystemEvents(void)
 {
     this->BlockingCommandExecuted = AddEventVoid("BlockingCommandExecuted");
     if (!(this->BlockingCommandExecuted)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddSystemEvents: unable to add void event \"BlockingCommandExecuted\" to interface \""
-                                 << this->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "AddSystemEvents: unable to add void event \"BlockingCommandExecuted\" to interface \"", this->GetFullName(), "\"");
         return false;
     }
     if (this->MailBox) {
         MailBox->SetPostCommandDequeuedCommand(this->BlockingCommandExecuted);
     } else {
-        CMN_LOG_CLASS_INIT_VERBOSE << "AddSystemEvents: cannot set mailbox post dequeued command for blocking commands for interface \""
-                                   << this->GetFullName() << "\"" << std::endl;
+        this->Logger()->info("{}{}{}", "AddSystemEvents: cannot set mailbox post dequeued command for blocking commands for interface \"", this->GetFullName(), "\"");
     }
 
     this->BlockingCommandReturnExecuted = AddEventVoid("BlockingCommandReturnExecuted");
     if (!(this->BlockingCommandReturnExecuted)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddSystemEvents: unable to add void event \"BlockingCommandReturnExecuted\" to interface \""
-                                 << this->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "AddSystemEvents: unable to add void event \"BlockingCommandReturnExecuted\" to interface \"", this->GetFullName(), "\"");
         return false;
     }
     if (this->MailBox) {
         MailBox->SetPostCommandReturnDequeuedCommand(this->BlockingCommandReturnExecuted);
     } else {
-        CMN_LOG_CLASS_INIT_VERBOSE << "AddSystemEvents: cannot set mailbox post dequeued command for blocking return commands for interface \""
-                                   << this->GetFullName() << "\"" << std::endl;
+        this->Logger()->info("{}{}{}", "AddSystemEvents: cannot set mailbox post dequeued command for blocking return commands for interface \"", this->GetFullName(), "\"");
     }
     return true;
 }
@@ -1017,11 +941,11 @@ std::vector<std::string> mtsInterfaceProvided::GetNamesOfEventsWrite(void) const
 mtsCommandVoid * mtsInterfaceProvided::GetCommandVoid(const std::string & commandName,
                                                       const mtsRequiredType required) const
 {
-    cmnLogLevel logLevel;
+    spdlog::level::level_enum logLevel;
     if (required == MTS_REQUIRED) {
-        logLevel = CMN_LOG_LEVEL_INIT_ERROR;
+        logLevel = spdlog::level::err;
     } else {
-        logLevel = CMN_LOG_LEVEL_INIT_VERBOSE;
+        logLevel = spdlog::level::debug;
     }
     if (this->EndUserInterface) {
         if (this->MailBox) {
@@ -1031,10 +955,7 @@ mtsCommandVoid * mtsInterfaceProvided::GetCommandVoid(const std::string & comman
             return this->OriginalInterface->CommandsVoid.GetItem(commandName, logLevel);
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "GetCommandVoid: cannot retrieve command " << commandName << " from \"factory\" interface \""
-                             << this->GetFullName()
-                             << "\", you must call GetEndUserInterface to make sure you are using an end-user interface"
-                             << std::endl;
+    this->Logger()->error("GetCommandVoid: cannot retrieve command {}{}{}{}", commandName, " from \"factory\" interface \"", this->GetFullName(), "\", you must call GetEndUserInterface to make sure you are using an end-user interface");
     return 0;
 }
 
@@ -1042,11 +963,11 @@ mtsCommandVoid * mtsInterfaceProvided::GetCommandVoid(const std::string & comman
 mtsCommandVoidReturn * mtsInterfaceProvided::GetCommandVoidReturn(const std::string & commandName,
                                                                   const mtsRequiredType required) const
 {
-    cmnLogLevel logLevel;
+    spdlog::level::level_enum logLevel;
     if (required == MTS_REQUIRED) {
-        logLevel = CMN_LOG_LEVEL_INIT_ERROR;
+        logLevel = spdlog::level::err;
     } else {
-        logLevel = CMN_LOG_LEVEL_INIT_VERBOSE;
+        logLevel = spdlog::level::debug;
     }
     if (this->EndUserInterface) {
         if (this->MailBox) {
@@ -1056,10 +977,7 @@ mtsCommandVoidReturn * mtsInterfaceProvided::GetCommandVoidReturn(const std::str
             return this->OriginalInterface->CommandsVoidReturn.GetItem(commandName, logLevel);
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "GetCommandVoidReturn: cannot retrieve command " << commandName << " from \"factory\" interface \""
-                             << this->GetFullName()
-                             << "\", you must call GetEndUserInterface to make sure you are using an end-user interface"
-                             << std::endl;
+    this->Logger()->error("GetCommandVoidReturn: cannot retrieve command {}{}{}{}", commandName, " from \"factory\" interface \"", this->GetFullName(), "\", you must call GetEndUserInterface to make sure you are using an end-user interface");
     return 0;
 }
 
@@ -1067,11 +985,11 @@ mtsCommandVoidReturn * mtsInterfaceProvided::GetCommandVoidReturn(const std::str
 mtsCommandWriteBase * mtsInterfaceProvided::GetCommandWrite(const std::string & commandName,
                                                             const mtsRequiredType required) const
 {
-    cmnLogLevel logLevel;
+    spdlog::level::level_enum logLevel;
     if (required == MTS_REQUIRED) {
-        logLevel = CMN_LOG_LEVEL_INIT_ERROR;
+        logLevel = spdlog::level::err;
     } else {
-        logLevel = CMN_LOG_LEVEL_INIT_VERBOSE;
+        logLevel = spdlog::level::debug;
     }
     if (this->EndUserInterface) {
         if (this->MailBox) {
@@ -1081,10 +999,7 @@ mtsCommandWriteBase * mtsInterfaceProvided::GetCommandWrite(const std::string & 
             return this->OriginalInterface->CommandsWrite.GetItem(commandName, logLevel);
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "GetCommandWrite: cannot retrieve command " << commandName << " from \"factory\" interface \""
-                             << this->GetFullName()
-                             << "\", you must call GetEndUserInterface to make sure you are using an end-user interface"
-                             << std::endl;
+    this->Logger()->error("GetCommandWrite: cannot retrieve command {}{}{}{}", commandName, " from \"factory\" interface \"", this->GetFullName(), "\", you must call GetEndUserInterface to make sure you are using an end-user interface");
     return 0;
 }
 
@@ -1092,11 +1007,11 @@ mtsCommandWriteBase * mtsInterfaceProvided::GetCommandWrite(const std::string & 
 mtsCommandWriteReturn * mtsInterfaceProvided::GetCommandWriteReturn(const std::string & commandName,
                                                                     const mtsRequiredType required) const
 {
-    cmnLogLevel logLevel;
+    spdlog::level::level_enum logLevel;
     if (required == MTS_REQUIRED) {
-        logLevel = CMN_LOG_LEVEL_INIT_ERROR;
+        logLevel = spdlog::level::err;
     } else {
-        logLevel = CMN_LOG_LEVEL_INIT_VERBOSE;
+        logLevel = spdlog::level::debug;
     }
     if (this->EndUserInterface) {
         if (this->MailBox) {
@@ -1106,10 +1021,7 @@ mtsCommandWriteReturn * mtsInterfaceProvided::GetCommandWriteReturn(const std::s
             return this->OriginalInterface->CommandsWriteReturn.GetItem(commandName, logLevel);
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "GetCommandWriteReturn: cannot retrieve command " << commandName << " from \"factory\" interface \""
-                             << this->GetFullName()
-                             << "\", you must call GetEndUserInterface to make sure you are using an end-user interface"
-                             << std::endl;
+    this->Logger()->error("GetCommandWriteReturn: cannot retrieve command {}{}{}{}", commandName, " from \"factory\" interface \"", this->GetFullName(), "\", you must call GetEndUserInterface to make sure you are using an end-user interface");
     return 0;
 }
 
@@ -1117,11 +1029,11 @@ mtsCommandWriteReturn * mtsInterfaceProvided::GetCommandWriteReturn(const std::s
 mtsCommandRead * mtsInterfaceProvided::GetCommandRead(const std::string & commandName,
                                                       const mtsRequiredType required) const
 {
-    cmnLogLevel logLevel;
+    spdlog::level::level_enum logLevel;
     if (required == MTS_REQUIRED) {
-        logLevel = CMN_LOG_LEVEL_INIT_ERROR;
+        logLevel = spdlog::level::err;
     } else {
-        logLevel = CMN_LOG_LEVEL_INIT_VERBOSE;
+        logLevel = spdlog::level::debug;
     }
     if (this->EndUserInterface) {
         if (this->MailBox) {
@@ -1131,10 +1043,7 @@ mtsCommandRead * mtsInterfaceProvided::GetCommandRead(const std::string & comman
             return this->OriginalInterface->CommandsRead.GetItem(commandName, logLevel);
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "GetCommandRead: cannot retrieve command " << commandName << " from \"factory\" interface \""
-                             << this->GetFullName()
-                             << "\", you must call GetEndUserInterface to make sure you are using an end-user interface"
-                             << std::endl;
+    this->Logger()->error("GetCommandRead: cannot retrieve command {}{}{}{}", commandName, " from \"factory\" interface \"", this->GetFullName(), "\", you must call GetEndUserInterface to make sure you are using an end-user interface");
     return 0;
 }
 
@@ -1142,11 +1051,11 @@ mtsCommandRead * mtsInterfaceProvided::GetCommandRead(const std::string & comman
 mtsCommandQualifiedRead * mtsInterfaceProvided::GetCommandQualifiedRead(const std::string & commandName,
                                                                         const mtsRequiredType required) const
 {
-    cmnLogLevel logLevel;
+    spdlog::level::level_enum logLevel;
     if (required == MTS_REQUIRED) {
-        logLevel = CMN_LOG_LEVEL_INIT_ERROR;
+        logLevel = spdlog::level::err;
     } else {
-        logLevel = CMN_LOG_LEVEL_INIT_VERBOSE;
+        logLevel = spdlog::level::debug;
     }
     if (this->EndUserInterface) {
         if (this->MailBox) {
@@ -1156,17 +1065,14 @@ mtsCommandQualifiedRead * mtsInterfaceProvided::GetCommandQualifiedRead(const st
             return this->OriginalInterface->CommandsQualifiedRead.GetItem(commandName, logLevel);
         }
     }
-    CMN_LOG_CLASS_INIT_ERROR << "GetCommandQualifiedRead: cannot retrieve command " << commandName << " from \"factory\" interface \""
-                             << this->GetFullName()
-                             << "\", you must call GetEndUserInterface to make sure you are using an end-user interface"
-                             << std::endl;
+    this->Logger()->error("GetCommandQualifiedRead: cannot retrieve command {}{}{}{}", commandName, " from \"factory\" interface \"", this->GetFullName(), "\", you must call GetEndUserInterface to make sure you are using an end-user interface");
     return 0;
 }
 
 
 const cmnClassServicesBase * mtsInterfaceProvided::GetCommandWriteArgumentServices(const std::string & commandName) const
 {
-    const mtsCommandWriteBase * command = this->CommandsWrite.GetItem(commandName, CMN_LOG_LEVEL_INIT_VERBOSE);
+    const mtsCommandWriteBase * command = this->CommandsWrite.GetItem(commandName, spdlog::level::debug);
     if (command) {
         return command->GetArgumentClassServices();
     }
@@ -1175,7 +1081,7 @@ const cmnClassServicesBase * mtsInterfaceProvided::GetCommandWriteArgumentServic
 
 const cmnClassServicesBase * mtsInterfaceProvided::GetCommandReadArgumentServices(const std::string & commandName) const
 {
-    const mtsCommandRead * command = this->CommandsRead.GetItem(commandName, CMN_LOG_LEVEL_INIT_VERBOSE);
+    const mtsCommandRead * command = this->CommandsRead.GetItem(commandName, spdlog::level::debug);
     if (command) {
         return command->GetArgumentPrototype()->Services();
     }
@@ -1187,20 +1093,20 @@ mtsMulticastCommandVoid * mtsInterfaceProvided::GetEventVoid(const std::string &
     // this event might be owned by the end user provided interface, e.g. event for end of blocking command
     if (this->OriginalInterface) {
         // try to find the event locally
-        mtsMulticastCommandVoid * eventGenerator = EventVoidGenerators.GetItem(eventName, CMN_LOG_LEVEL_INIT_DEBUG);
+        mtsMulticastCommandVoid * eventGenerator = EventVoidGenerators.GetItem(eventName, spdlog::level::debug);
         if (eventGenerator) {
-            CMN_LOG_CLASS_INIT_DEBUG << "GetEventVoid: found event \"" << eventName << "\" in provided interface \""
-                                     << this->GetFullName() << "\"" << std::endl;
+            this->Logger()->debug("GetEventVoid: found event \"{}\" in provided interface \"{}\"",
+                                  eventName, this->GetFullName());
             return eventGenerator;
         } else {
-            CMN_LOG_CLASS_INIT_DEBUG << "GetEventVoid: looking for event \"" << eventName << "\" in provided interface \""
-                                     << this->OriginalInterface->GetFullName() << "\"" << std::endl;
+            this->Logger()->debug("GetEventVoid: looking for event \"{}\" in provided interface \"{}\"",
+                                  eventName, this->OriginalInterface->GetFullName());
             // the "master" provided interface might have the event generator
             return this->OriginalInterface->GetEventVoid(eventName);
         }
     }
     // try from the "master" provided interface
-    return EventVoidGenerators.GetItem(eventName, CMN_LOG_LEVEL_INIT_ERROR);
+    return EventVoidGenerators.GetItem(eventName, spdlog::level::err);
 }
 
 
@@ -1209,7 +1115,7 @@ mtsMulticastCommandWriteBase * mtsInterfaceProvided::GetEventWrite(const std::st
     if (this->OriginalInterface) {
         return this->OriginalInterface->GetEventWrite(eventName);
     }
-    return EventWriteGenerators.GetItem(eventName, CMN_LOG_LEVEL_INIT_ERROR);
+    return EventWriteGenerators.GetItem(eventName, spdlog::level::err);
 }
 
 
@@ -1227,11 +1133,7 @@ bool mtsInterfaceProvided::AddObserver(const std::string & eventName,
         return this->OriginalInterface->AddObserver(eventName, handler, required);
     }
     if (required == MTS_REQUIRED) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddObserver (void) for \"" << GetFullName()
-                                 << "\": cannot find event named \"" << eventName
-                                 << "\", the following events are available: "
-                                 << cmnDataHumanReadable(GetNamesOfEventsVoid())
-                                 << std::endl;
+        this->Logger()->error("{}{}{}{}{}{}", "AddObserver (void) for \"", GetFullName(), "\": cannot find event named \"", eventName, "\", the following events are available: ", cmnDataHumanReadable(GetNamesOfEventsVoid()));
     }
     return false;
 }
@@ -1249,11 +1151,7 @@ bool mtsInterfaceProvided::AddObserver(const std::string & eventName,
         return multicastCommand->AddCommand(handler);
     }
     if (required == MTS_REQUIRED) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddObserver (write) for \"" << GetFullName()
-                                 << "\": cannot find event named \"" << eventName
-                                 << "\", the following events are available: "
-                                 << cmnDataHumanReadable(GetNamesOfEventsWrite())
-                                 << std::endl;
+        this->Logger()->error("{}{}{}{}{}{}", "AddObserver (write) for \"", GetFullName(), "\": cannot find event named \"", eventName, "\", the following events are available: ", cmnDataHumanReadable(GetNamesOfEventsWrite()));
     }
     return false;
 }
@@ -1284,12 +1182,11 @@ bool mtsInterfaceProvided::RemoveObserver(const std::string & eventName, mtsComm
     mtsMulticastCommandVoid * multicastCommand = GetEventVoid(eventName); // EventVoidGenerators.GetItem(eventName);
     if (multicastCommand) {
         if (!multicastCommand->RemoveCommand(handler)) {
-            CMN_LOG_CLASS_INIT_ERROR << "RemoveObserver (void): did not find handler for event " << eventName
-                                     << " in " << GetFullName() << std::endl;
+            this->Logger()->error("RemoveObserver (void): did not find handler for event {} in {}", eventName, GetFullName());
             return false;
         }
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "RemoveObserver (void): cannot find event named \"" << eventName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "RemoveObserver (void): cannot find event named \"", eventName, "\"");
         return false;
     }
     return true;
@@ -1304,12 +1201,11 @@ bool mtsInterfaceProvided::RemoveObserver(const std::string & eventName, mtsComm
     mtsMulticastCommandWriteBase * multicastCommand = EventWriteGenerators.GetItem(eventName);
     if (multicastCommand) {
         if (!multicastCommand->RemoveCommand(handler)) {
-            CMN_LOG_CLASS_INIT_ERROR << "RemoveObserver (write): did not find handler for event " << eventName
-                                     << " in " << GetFullName() << std::endl;
+            this->Logger()->error("RemoveObserver (write): did not find handler for event {} in {}", eventName, GetFullName());
             return false;
         }
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "RemoveObserver (write): cannot find event named \"" << eventName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "RemoveObserver (write): cannot find event named \"", eventName, "\"");
         return false;
     }
     return true;
@@ -1335,8 +1231,7 @@ void mtsInterfaceProvided::AddMessageEvents(void)
         || (!AddEventWrite(mMessages.WarningEvent, "warning", mMessages.WarningMessage))
         || (!AddEventWrite(mMessages.ErrorEvent, "error", mMessages.ErrorMessage))
         ) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddMessageEvents for " << GetFullName()
-                                 << " failed, make sure there is no other write event named \"status\", \"warning\" or \"error\"" << std::endl;
+        this->Logger()->error("AddMessageEvents for {}{}", GetFullName(), " failed, make sure there is no other write event named \"status\", \"warning\" or \"error\"");
         return;
     }
 }
@@ -1345,11 +1240,12 @@ void mtsInterfaceProvided::AddMessageEvents(void)
 void mtsInterfaceProvided::SendStatus(const std::string & message)
 {
     mMessages.StatusMessage.SetMessage(message);
-    CMN_LOG_CLASS_INSTANCE(this->Component, CMN_LOG_LEVEL_RUN_VERBOSE) << GetFullName()
-                                                                       << ": " << mMessages.StatusMessage.Timestamp
-                                                                       << "s, #" << mMessages.StatusMessage.Counter
-                                                                       << ": " << mMessages.StatusMessage.Message
-                                                                       << std::endl;
+    const auto & logger = this->Component ? this->Component->Logger() : this->Logger();
+    logger->info("{}: {}s, #{}: {}",
+                 GetFullName(),
+                 mMessages.StatusMessage.Timestamp,
+                 mMessages.StatusMessage.Counter,
+                 mMessages.StatusMessage.Message);
     mMessages.StatusEvent(mMessages.StatusMessage);
 }
 
@@ -1357,11 +1253,12 @@ void mtsInterfaceProvided::SendStatus(const std::string & message)
 void mtsInterfaceProvided::SendWarning(const std::string & message)
 {
     mMessages.WarningMessage.SetMessage(message);
-    CMN_LOG_CLASS_INSTANCE(this->Component, CMN_LOG_LEVEL_RUN_WARNING) << GetFullName()
-                                                                       << ": " << mMessages.WarningMessage.Timestamp
-                                                                       << "s, #" << mMessages.WarningMessage.Counter
-                                                                       << ": " << mMessages.WarningMessage.Message
-                                                                       << std::endl;
+    const auto & logger = this->Component ? this->Component->Logger() : this->Logger();
+    logger->warn("{}: {}s, #{}: {}",
+                 GetFullName(),
+                 mMessages.WarningMessage.Timestamp,
+                 mMessages.WarningMessage.Counter,
+                 mMessages.WarningMessage.Message);
     mMessages.WarningEvent(mMessages.WarningMessage);
 }
 
@@ -1369,11 +1266,12 @@ void mtsInterfaceProvided::SendWarning(const std::string & message)
 void mtsInterfaceProvided::SendError(const std::string & message)
 {
     mMessages.ErrorMessage.SetMessage(message);
-    CMN_LOG_CLASS_INSTANCE(this->Component, CMN_LOG_LEVEL_RUN_ERROR) << GetFullName()
-                                                                     << ": " << mMessages.ErrorMessage.Timestamp
-                                                                     << "s, #" << mMessages.ErrorMessage.Counter
-                                                                     << ": " << mMessages.ErrorMessage.Message
-                                                                     << std::endl;
+    const auto & logger = this->Component ? this->Component->Logger() : this->Logger();
+    logger->error("{}: {}s, #{}: {}",
+                  GetFullName(),
+                  mMessages.ErrorMessage.Timestamp,
+                  mMessages.ErrorMessage.Counter,
+                  mMessages.ErrorMessage.Message);
     mMessages.ErrorEvent(mMessages.ErrorMessage);
 }
 
@@ -1397,7 +1295,7 @@ bool mtsInterfaceProvided::GetDescription(mtsInterfaceProvidedDescription & prov
     for (size_t i = 0; i < namesOfVoidCommand.size(); ++i) {
         voidCommand = CommandsVoid.GetItem(namesOfVoidCommand[i]);
         if (!voidCommand) {
-            CMN_LOG_CLASS_RUN_ERROR << "GetDescription: null void command: " << namesOfVoidCommand[i] << std::endl;
+            this->Logger()->error("GetDescription: null void command: {}", namesOfVoidCommand[i]);
             success = false;
             continue;
         }
@@ -1413,7 +1311,7 @@ bool mtsInterfaceProvided::GetDescription(mtsInterfaceProvidedDescription & prov
     for (size_t i = 0; i < namesOfWriteCommand.size(); ++i) {
         writeCommand = CommandsWrite.GetItem(namesOfWriteCommand[i]);
         if (!writeCommand) {
-            CMN_LOG_CLASS_RUN_ERROR << "GetDescription: null write command: " << namesOfWriteCommand[i] << std::endl;
+            this->Logger()->error("GetDescription: null write command: {}", namesOfWriteCommand[i]);
             success = false;
             continue;
         }
@@ -1434,7 +1332,7 @@ bool mtsInterfaceProvided::GetDescription(mtsInterfaceProvidedDescription & prov
     for (size_t i = 0; i < namesOfReadCommand.size(); ++i) {
         readCommand = CommandsRead.GetItem(namesOfReadCommand[i]);
         if (!readCommand) {
-            CMN_LOG_CLASS_RUN_ERROR << "GetDescription: null read command: " << namesOfReadCommand[i] << std::endl;
+            this->Logger()->error("GetDescription: null read command: {}", namesOfReadCommand[i]);
             success = false;
             continue;
         }
@@ -1455,7 +1353,7 @@ bool mtsInterfaceProvided::GetDescription(mtsInterfaceProvidedDescription & prov
     for (size_t i = 0; i < namesOfQualifiedReadCommand.size(); ++i) {
         qualifiedReadCommand = CommandsQualifiedRead.GetItem(namesOfQualifiedReadCommand[i]);
         if (!qualifiedReadCommand) {
-            CMN_LOG_CLASS_RUN_ERROR << "GetDescription: null qualified read command: " << namesOfQualifiedReadCommand[i] << std::endl;
+            this->Logger()->error("GetDescription: null qualified read command: {}", namesOfQualifiedReadCommand[i]);
             success = false;
             continue;
         }
@@ -1481,7 +1379,7 @@ bool mtsInterfaceProvided::GetDescription(mtsInterfaceProvidedDescription & prov
     for (size_t i = 0; i < namesOfVoidReturnCommand.size(); ++i) {
         voidReturnCommand = CommandsVoidReturn.GetItem(namesOfVoidReturnCommand[i]);
         if (!voidReturnCommand) {
-            CMN_LOG_CLASS_RUN_ERROR << "GetDescription: null void return command: " << namesOfVoidReturnCommand[i] << std::endl;
+            this->Logger()->error("GetDescription: null void return command: {}", namesOfVoidReturnCommand[i]);
             success = false;
             continue;
         }
@@ -1502,7 +1400,7 @@ bool mtsInterfaceProvided::GetDescription(mtsInterfaceProvidedDescription & prov
     for (size_t i = 0; i < namesOfWriteReturnCommand.size(); ++i) {
         writeReturnCommand = CommandsWriteReturn.GetItem(namesOfWriteReturnCommand[i]);
         if (!writeReturnCommand) {
-            CMN_LOG_CLASS_RUN_ERROR << "GetDescription: null write return command: " << namesOfWriteReturnCommand[i] << std::endl;
+            this->Logger()->error("GetDescription: null write return command: {}", namesOfWriteReturnCommand[i]);
             success = false;
             continue;
         }
@@ -1528,7 +1426,7 @@ bool mtsInterfaceProvided::GetDescription(mtsInterfaceProvidedDescription & prov
     for (size_t i = 0; i < namesOfVoidEvent.size(); ++i) {
         voidEvent = EventVoidGenerators.GetItem(namesOfVoidEvent[i]);
         if (!voidEvent) {
-            CMN_LOG_CLASS_RUN_ERROR << "GetDescription: null void event: " << namesOfVoidEvent[i] << std::endl;
+            this->Logger()->error("GetDescription: null void event: {}", namesOfVoidEvent[i]);
             success = false;
             continue;
         }
@@ -1543,7 +1441,7 @@ bool mtsInterfaceProvided::GetDescription(mtsInterfaceProvidedDescription & prov
     for (size_t i = 0; i < namesOfWriteEvent.size(); ++i) {
         writeEvent = EventWriteGenerators.GetItem(namesOfWriteEvent[i]);
         if (!writeEvent) {
-            CMN_LOG_CLASS_RUN_ERROR << "GetDescription: null write event: " << namesOfWriteEvent[i] << std::endl;
+            this->Logger()->error("GetDescription: null write event: {}", namesOfWriteEvent[i]);
             success = false;
             continue;
         }

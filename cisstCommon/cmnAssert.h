@@ -20,9 +20,9 @@
 
 #include <assert.h>
 #include <cstdlib>
-#include <sstream>
+#include <iostream>
 
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 
 /*!
   \ingroup cisstCommon
@@ -72,11 +72,8 @@
 #define CMN_ASSERT(expr) \
     { \
         if (!(expr)) { \
-            std::stringstream messageBuffer; \
-            messageBuffer << __FILE__ << ": Assertion '" << #expr \
-                          << "' failed in: " << CMN_PRETTY_FUNCTION \
-                          << ", line #" << __LINE__; \
-            cmnThrow(std::logic_error(messageBuffer.str())); \
+            cmnThrow(std::logic_error(fmt::format("{}: Assertion '{}' failed in: {}, line #{}", \
+                                                  __FILE__, #expr, CMN_PRETTY_FUNCTION, __LINE__))); \
         } \
     }
 
@@ -85,12 +82,11 @@
 #define CMN_ASSERT(expr) \
     { \
         if (!(expr)) { \
-            std::stringstream messageBuffer; \
-            messageBuffer << __FILE__ << ": Assertion '" << #expr \
-                          << "' failed in: " << CMN_PRETTY_FUNCTION \
-                          << ", line #" << __LINE__; \
-            std::cerr << messageBuffer.str() << std::endl; \
-            CMN_LOG_INIT_ERROR << messageBuffer.str() << std::endl; \
+            const std::string _cmn_assert_msg = fmt::format("{}: Assertion '{}' failed in: {}, line #{}", \
+                                                            __FILE__, #expr, CMN_PRETTY_FUNCTION, __LINE__); \
+            std::cerr << _cmn_assert_msg << std::endl; \
+            cmnLog::Logger()->critical("{}", _cmn_assert_msg); \
+            cmnLog::Flush(); \
             abort(); \
         } \
     }

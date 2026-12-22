@@ -53,17 +53,17 @@ void ireTask::Startup(void)
             << GetName() << " = cisstCommon.cmnObjectRegister.FindObject('" << GetName() << "'); "
             << StartupCommands;
     try {
-        // Set last parameter true to use cmnCallbackStreambuf (standard CMN_LOG)
+        // Set last parameter true to use cmnCallbackStreambuf via cmnLog::AddStream
         // Set last parameter false if using system-wide log (threaded logging)
         ireFramework::LaunchIREShell(startup.str().c_str(), true, Shell, true);
     }
     catch (...) {
         if (Shell == IRE_IPYTHON)
-            CMN_LOG_CLASS_INIT_ERROR << "Could not launch IPython shell" << std::endl;
+            this->Logger()->error("Could not launch IPython shell");
         else if (Shell == IRE_JUPYTER)
-            CMN_LOG_CLASS_INIT_ERROR << "Could not launch Jupyter kernel" << std::endl;
+            this->Logger()->error("Could not launch Jupyter kernel");
         else
-            CMN_LOG_CLASS_INIT_ERROR << "Could not launch IRE shell (wxPython)" << std::endl;
+            this->Logger()->error("Could not launch IRE shell (wxPython)");
         return;
     }
     while (ireFramework::IsStarting()) {

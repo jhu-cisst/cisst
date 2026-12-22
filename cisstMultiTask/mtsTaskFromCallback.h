@@ -64,7 +64,7 @@
 
 class CISST_EXPORT mtsTaskFromCallback : public mtsTask
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 protected:
     typedef mtsTask BaseType;
@@ -143,7 +143,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(mtsTaskFromCallback)
 
 class CISST_EXPORT mtsTaskFromCallbackAdapter : public mtsTaskFromCallback
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 protected:
     typedef mtsTaskFromCallback BaseType;
@@ -199,12 +199,12 @@ template <class _callbackReturnType>
 _callbackReturnType MTS_TASK_CALLBACK_CONVENTION mtsTaskFromCallbackAdapter::CallbackAdapter(void *obj)
 {
     if (!obj) {
-        CMN_LOG_INIT_ERROR << "CallbackAdapter got null pointer" << std::endl;
+        cmnLog::Logger()->error("CallbackAdapter got null pointer");
         return _callbackReturnType();
     }
     CallbackData* _this = static_cast<CallbackData*>(obj);
     if (_this->signature != VALID) {
-        CMN_LOG_INIT_ERROR << "CallbackAdapter received invalid signature: " << _this->signature << std::endl;
+        cmnLog::Logger()->error("CallbackAdapter received invalid signature: {}", static_cast<int>(_this->signature));
         return _callbackReturnType();
     }
     void *ret =_this->obj->DoCallback(0);

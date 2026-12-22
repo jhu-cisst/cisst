@@ -2,7 +2,7 @@
 
 #include <cppunit/TestFixture.h>
 #include <cppunit/extensions/HelperMacros.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 
 class DummyCisstTest : public CppUnit::TestFixture {
     CPPUNIT_TEST_SUITE(DummyCisstTest);
@@ -11,7 +11,7 @@ class DummyCisstTest : public CppUnit::TestFixture {
 
 public:
     void TestLogger(void) {
-        cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
+        cmnLog::SetLevel(spdlog::level::debug);
         CPPUNIT_ASSERT(true);
     }
 };

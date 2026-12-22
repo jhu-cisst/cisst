@@ -43,13 +43,12 @@ void mtsTaskFromSignal::PostCommandQueuedMethod(void) {
 void * mtsTaskFromSignal::RunInternal(void * CMN_UNUSED(data)) {
 
     if (ExecIn && ExecIn->GetConnectedInterface()) {
-        CMN_LOG_CLASS_RUN_ERROR << "RunInternal for " << this->GetName()
-                                << " called, even though task receives thread from "
-                                << ExecIn->GetConnectedInterface()->GetComponent()->GetName() << std::endl;
+        this->Logger()->error("RunInternal for {} called, even though task receives thread from {}",
+                              this->GetName(), ExecIn->GetConnectedInterface()->GetComponent()->GetName());
         return 0;
     }
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "RunInternal: begin task " << this->GetName() << std::endl;
+    this->Logger()->info("RunInternal: begin task {}", this->GetName());
     if (this->State == mtsComponentState::INITIALIZING) {
         this->StartupInternal();
     }
@@ -61,7 +60,7 @@ void * mtsTaskFromSignal::RunInternal(void * CMN_UNUSED(data)) {
     while ((currentState == mtsComponentState::ACTIVE) || (currentState == mtsComponentState::READY)) {
         while (this->State == mtsComponentState::READY) {
             // Suspend the task until there is a call to Start().
-            CMN_LOG_CLASS_INIT_VERBOSE << "RunInternal: wait to start task \"" << this->GetName() << "\"" << std::endl;
+            this->Logger()->info("RunInternal: wait to start task \"{}\"", this->GetName());
             WaitForWakeup();
         }
         if (this->State == mtsComponentState::ACTIVE) {
@@ -73,7 +72,7 @@ void * mtsTaskFromSignal::RunInternal(void * CMN_UNUSED(data)) {
     }
 
     if (this->State == mtsComponentState::FINISHING) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "RunInternal: end of task \"" << this->GetName() << "\"" << std::endl;
+        this->Logger()->info("RunInternal: end of task \"{}\"", this->GetName());
         this->CleanupInternal();
     }
     void * returnValue = this->ReturnValue;
@@ -83,7 +82,7 @@ void * mtsTaskFromSignal::RunInternal(void * CMN_UNUSED(data)) {
 
 void mtsTaskFromSignal::Kill(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Kill: task \"" << this->GetName() << "\", current state \"" << this->State << "\"" << std::endl;
+    this->Logger()->info("Kill: task \"{}\", current state \"{}\"", this->GetName(), this->State);
     mtsTask::Kill();
     // only difference is that we need to wake up the thread to make sure it processes the request
     Wakeup();
@@ -106,8 +105,7 @@ mtsInterfaceRequired * mtsTaskFromSignal::AddInterfaceRequiredWithoutSystemEvent
         }
         return result;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceRequired: unable to create mailbox for \""
-                             << interfaceRequiredName << "\"" << std::endl;
+    this->Logger()->error("AddInterfaceRequired: unable to create mailbox for \"{}\"", interfaceRequiredName);
     delete mailBox;
     return 0;
 }
@@ -127,23 +125,20 @@ mtsInterfaceProvided * mtsTaskFromSignal::AddInterfaceProvidedWithoutSystemEvent
             postCommandQueuedCallable = InterfaceProvidedToManagerCallable;
         interfaceProvided = new mtsInterfaceProvided(interfaceProvidedName, this, MTS_COMMANDS_SHOULD_BE_QUEUED, postCommandQueuedCallable);
     } else {
-        CMN_LOG_CLASS_INIT_WARNING << "AddInterfaceProvided: adding provided interface \"" << interfaceProvidedName
-                                   << "\" with policy MTS_COMMANDS_SHOULD_NOT_BE_QUEUED to task \""
-                                   << this->GetName() << "\". This bypasses built-in thread safety mechanisms, make sure your commands are thread safe.  "
-                                   << "Furthermore, the thread will not wake up since the post queued command will not be executed. "
-                                   << std::endl;
+        this->Logger()->warn("AddInterfaceProvided: adding provided interface \"{}\" with policy MTS_COMMANDS_SHOULD_NOT_BE_QUEUED to task \"{}\". This bypasses built-in thread safety mechanisms, make sure your commands are thread safe. Furthermore, the thread will not wake up since the post queued command will not be executed.",
+                             interfaceProvidedName, this->GetName());
         interfaceProvided = new mtsInterfaceProvided(interfaceProvidedName, this, MTS_COMMANDS_SHOULD_NOT_BE_QUEUED, 0);
     }
     if (interfaceProvided) {
         if (InterfacesProvided.AddItem(interfaceProvidedName, interfaceProvided)) {
             return interfaceProvided;
         }
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceProvided: task \"" << this->GetName() << "\" unable to add interface \""
-                                 << interfaceProvidedName << "\"" << std::endl;
+        this->Logger()->error("AddInterfaceProvided: task \"{}\" unable to add interface \"{}\"",
+                              this->GetName(), interfaceProvidedName);
         delete interfaceProvided;
         return 0;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceProvided: task \"" << this->GetName() << "\" unable to create interface \""
-                             << interfaceProvidedName << "\"" << std::endl;
+    this->Logger()->error("AddInterfaceProvided: task \"{}\" unable to create interface \"{}\"",
+                          this->GetName(), interfaceProvidedName);
     return 0;
 }

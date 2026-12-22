@@ -94,7 +94,7 @@ bool cmnCommandLineOptions::Parse(int argc, const char * argv[], std::string & e
 
     // dummy case
     if (this->Options.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "Parse: no option added, need to use cmnCommandLineOptions::Add before Parse (programmer error!)" << std::endl;
+        this->Logger()->error("Parse: no option added, need to use cmnCommandLineOptions::Add before Parse (programmer error!)");
         return false;
     }
 
@@ -283,21 +283,19 @@ bool cmnCommandLineOptions::ValidOptions(const std::string & shortOption, const 
     position = cleanedShort.find('-');
     if (position == 0) {
         cleanedShort.erase(0, 1);
-        CMN_LOG_CLASS_INIT_WARNING << "AddOption: short option provided with a starting \"-\", it should have just been \""
-                                   << cleanedShort << "\"" << std::endl;
+        this->Logger()->warn("AddOption: short option provided with a starting \"-\", it should have just been \"{}\"", cleanedShort);
     }
     position = cleanedLong.find("--");
     if (position == 0) {
         cleanedLong.erase(0, 2);
-        CMN_LOG_CLASS_INIT_WARNING << "AddOption: long option provided with a starting \"--\", it should have just been \""
-                                   << cleanedLong << "\"" << std::endl;
+        this->Logger()->warn("AddOption: long option provided with a starting \"--\", it should have just been \"{}\"", cleanedLong);
     }
     if (this->GetShortNoDash(cleanedShort)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddOption: option \"-" << cleanedShort << "\" already defined" << std::endl;
+        this->Logger()->error("AddOption: option \"-{}\" already defined", cleanedShort);
         return false;
     }
     if (this->GetLongNoDashDash(cleanedLong)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddOption: option \"--" << cleanedLong << "\" already defined" << std::endl;
+        this->Logger()->error("AddOption: option \"--{}\" already defined", cleanedLong);
         return false;
     }
     return true;

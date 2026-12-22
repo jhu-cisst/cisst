@@ -21,7 +21,7 @@
 // end of code for the DLL generation
 
 class CISST_EXPORT SineGenerator: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_LOD_RUN_ERROR);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
     
 protected:
     double Amplitude;
@@ -34,14 +34,15 @@ public:
 
     double GetAmplitude() const { return Amplitude; }
     void SetAmplitude(double amp) {
-		CMN_LOG_CLASS_RUN_ERROR << "Setting amplitude to " << amp << std::endl;
-		Amplitude = amp;
-	}
+        this->Logger()->error("Setting amplitude to {}", amp);
+        Amplitude = amp;
+    }
 
     double GetFrequency() const { return Frequency; }
     void SetFrequency(double freq) {
-		CMN_LOG_CLASS_RUN_ERROR << "Setting frequency to " << freq << std::endl;
-		Frequency = freq; }
+        this->Logger()->error("Setting frequency to {}", freq);
+        Frequency = freq;
+    }
 
     double ComputeOutput(double time)
     { Output = Amplitude*sin(2.0*cmnPI*Frequency*time); return Output; }

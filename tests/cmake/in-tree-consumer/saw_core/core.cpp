@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstParameterTypes/prmPositionCartesianGet.h>
 
 int sawCoreSmoke(void) {
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLevel(spdlog::level::debug);
     const prmPositionCartesianGet position;
     return position.Valid() ? 1 : 0;
 }

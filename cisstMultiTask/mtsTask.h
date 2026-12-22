@@ -46,7 +46,7 @@
 
 class CISST_EXPORT mtsTask: public mtsComponent
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     friend class mtsManagerLocal;
 
@@ -239,7 +239,7 @@ public:
     /*! Return a pointer to the default state table.  See
       GetStateTable and GetDefaultStateTableName. */
     inline mtsStateTable * GetDefaultStateTable(void) {
-        return this->StateTables.GetItem(this->GetDefaultStateTableName(), CMN_LOG_LEVEL_INIT_ERROR);
+        return this->StateTables.GetItem(this->GetDefaultStateTableName(), spdlog::level::err);
     }
 
     /********************* Methods to manage interfaces *******************/

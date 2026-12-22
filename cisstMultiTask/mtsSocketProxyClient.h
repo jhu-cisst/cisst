@@ -26,7 +26,7 @@ class CommandWrapperBase;
 
 class CISST_EXPORT mtsSocketProxyClientConstructorArg : public mtsGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 public:
     std::string Name;
     std::string IP;
@@ -55,7 +55,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(mtsSocketProxyClientConstructorArg);
 
 class CISST_EXPORT mtsSocketProxyClient : public mtsTaskContinuous
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
  protected:
 

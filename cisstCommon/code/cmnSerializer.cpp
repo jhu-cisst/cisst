@@ -11,7 +11,7 @@ cmnSerializer::cmnSerializer(std::ostream & outputStream):
     OutputStream(outputStream)
 {
     if (!OutputStream) {
-        CMN_LOG_CLASS_INIT_ERROR << "Output stream provided is not valid" << std::endl;
+        this->Logger()->error("Output stream provided is not valid");
     }
 }
 
@@ -48,7 +48,7 @@ void cmnSerializer::Serialize(const cmnGenericObject & object, const bool serial
 void cmnSerializer::SerializeServices(const cmnClassServicesBase * servicesPointer) {
     if (!ServicesSerialized(servicesPointer)) {
         // if the class "services" has not yet been sent
-        CMN_LOG_CLASS_RUN_VERBOSE << "Sending information related to class " << servicesPointer->GetName() << std::endl;
+        this->Logger()->debug("Sending information related to class {}", servicesPointer->GetName());
         // sent the info with null pointer so that reader can
         // differentiate from other services pointers
         TypeId invalidClassServices = 0;

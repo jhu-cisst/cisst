@@ -12,7 +12,7 @@
 
 class serverTask: public mtsTaskPeriodic {
 
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_LOD_RUN_ERROR);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 protected:
     void QualifiedRead(const mtsDouble & tic, mtsDouble & toc) const;

@@ -35,7 +35,7 @@ mtsManagerLocal * mtsManagerLocal::Instance = 0;
 
 class ManagerLocalComponent : public mtsComponent {
 
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
     /*! Default constructor. */
@@ -88,7 +88,7 @@ bool mtsManagerLocal::CreateManagerComponent(void)
 {
     // Create manager component
     ManagerComponent = new mtsManagerComponent;
-    CMN_LOG_CLASS_INIT_VERBOSE << "CreateManagerComponent: created " << ManagerComponent->GetName() << std::endl;
+    this->Logger()->info("CreateManagerComponent: created {}", ManagerComponent->GetName());
 
     ManagerComponent->Create();
 
@@ -98,22 +98,20 @@ bool mtsManagerLocal::CreateManagerComponent(void)
     std::string requiredName = mtsManagerComponentBase::GetNameOfInterfaceInternalRequired();
     mtsInterfaceRequired *required = LocalComponent->GetInterfaceRequired(requiredName);
     if (!required) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateManagerComponent: failed to find required interface "
-                                 << requiredName << std::endl;
+        this->Logger()->error("CreateManagerComponent: failed to find required interface {}", requiredName);
         return false;
     }
 
     std::string providedName = mtsManagerComponentBase::GetNameOfInterfaceComponentProvided();
     mtsInterfaceProvided *provided = ManagerComponent->GetInterfaceProvided(providedName);
     if (!provided) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateManagerComponent: failed to find provided interface "
-                                 << providedName << std::endl;
+        this->Logger()->error("CreateManagerComponent: failed to find provided interface {}", providedName);
         return false;
     }
 
     // Here, we know that Manager Component is not yet running, so can call internal ConnectTo method
     if (!required->ConnectTo(provided)) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateManagerComponent: failed to connect LCM to ComponentManager" << std::endl;
+        this->Logger()->error("CreateManagerComponent: failed to connect LCM to ComponentManager");
         return false;
     }
 
@@ -143,15 +141,15 @@ void mtsManagerLocal::DestroyManagerComponent(void)
             required->GetEventList(eventList);
             provided->RemoveObserverList(eventList, eventList);
             if (!required->CheckEventList(eventList)) {
-                CMN_LOG_RUN_WARNING << "DestroyManagerComponent: failed to remove event observers" << std::endl;
+                cmnLog::Logger()->warn("DestroyManagerComponent: failed to remove event observers");
             }
             required->DetachCommands();
             if (provided->RemoveEndUserInterface(endUserInterface, LocalComponent->GetName()) != 0) {
-                CMN_LOG_RUN_WARNING << "DestroyManagerComponent: failed to remove end user interface" << std::endl;
+                cmnLog::Logger()->warn("DestroyManagerComponent: failed to remove end user interface");
             }
         }
         else {
-            CMN_LOG_RUN_WARNING << "DestroyManagerComponent: null interface pointer" << std::endl;
+            cmnLog::Logger()->warn("DestroyManagerComponent: null interface pointer");
         }
     }
 
@@ -181,7 +179,7 @@ const mtsManagerComponentServices * mtsManagerLocal::GetManagerComponentServices
     // (e.g., embedded Python interpreter), and use a mutex to handle any other threads.
     if (Instance->MainThreadId != osaGetCurrentThreadId()) {
         // Warn about potential thread safety issue
-        CMN_LOG_CLASS_RUN_WARNING << "GetManagerComponentServices: additional thread detected" << std::endl;
+        this->Logger()->warn("GetManagerComponentServices: additional thread detected");
     }
 #endif
     // Avoid calling LocalComponent->GetManagerComponentServices() because in theory it could lead to
@@ -214,7 +212,7 @@ mtsManagerLocal * mtsManagerLocal::GetInstance(void)
 
         // Create manager component
         if (!Instance->CreateManagerComponent()) {
-            CMN_LOG_INIT_ERROR << "class mtsManagerLocal: GetInstance: Failed to add internal manager component" << std::endl;
+            cmnLog::Logger()->error("class mtsManagerLocal: GetInstance: Failed to add internal manager component");
         }
     }
 
@@ -239,16 +237,14 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
     mtsComponent * newComponent = 0;
     const cmnClassServicesBase * services = cmnClassRegister::FindClassServices(className);
     if (!services) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamically: unable to create component of type \""
-                                 << className << "\" -- no services (make sure the macros CMN_DECLARE_SERVICES and CMN_IMPLEMENT_SERVICES have been used)" << std::endl;
+        this->Logger()->error("{}{}{}", "CreateComponentDynamically: unable to create component of type \"", className, "\" -- no services (make sure the macros CMN_DECLARE_SERVICES and CMN_IMPLEMENT_SERVICES have been used)");
         return 0;
     }
     bool isComponent = (services->IsDerivedFrom<mtsComponent>()) || (className == "mtsComponent");
     const cmnClassServicesBase *argServices = services->GetConstructorArgServices();
     if (services->OneArgConstructorAvailable() && argServices) {
         if (!isComponent) {
-            CMN_LOG_CLASS_INIT_WARNING << "Class " << className << " has one arg constructor, "
-                                       << "but class services does not show inheritance from mtsComponent " << std::endl;
+            this->Logger()->warn("Class {} has one arg constructor, but class services does not show inheritance from mtsComponent", className);
         }
         // We can create the object using the "one argument" constructor.  This includes the case where
         // the "one argument" constructor is just an std::string (including the combination of default
@@ -263,8 +259,7 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
             try {
                 tempArg = dynamic_cast<cmnGenericObject *>(deserializer.DeSerialize());
             } catch (std::exception &e) {
-                CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamically: failed to deserialize constructor arg for class \""
-                                         << className << "\", error = " << e.what() << std::endl;
+                this->Logger()->error("{}{}{}{}", "CreateComponentDynamically: failed to deserialize constructor arg for class \"", className, "\", error = ", e.what());
                 return 0;
             }
 
@@ -290,34 +285,28 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
                         tempArg->DeSerializeText(ss);
                         baseObject = services->CreateWithArg(*tempArg);
                     } catch (const std::runtime_error &) {
-                        CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamically: Could not parse \""
-                                                 << componentName << "\" for constructor of "
-                                                 << className << std::endl;
+                        this->Logger()->error("{}{}{}{}", "CreateComponentDynamically: Could not parse \"", componentName, "\" for constructor of ", className);
                     }
                     delete tempArg;
                 }
                 else
-                    CMN_LOG_CLASS_INIT_ERROR << "Could not create constructor argument for " << className << std::endl;
+                    this->Logger()->error("Could not create constructor argument for {}", className);
             }
         }
         if (baseObject) {
             // If we were able to create an object, dynamic cast it to an mtsComponent so that we can return it.
             newComponent = dynamic_cast<mtsComponent *>(baseObject);
             if (newComponent) {
-                CMN_LOG_CLASS_INIT_VERBOSE << "CreateComponentDynamically: successfully created new component: "
-                               << "\"" << newComponent->GetName() << "\" of type \""
-                                           << className << "\" with arg " << argServices->GetName() << std::endl;
+                this->Logger()->info("CreateComponentDynamically: successfully created new component: {}{}{}{}{}{}", "\"", newComponent->GetName(), "\" of type \"", className, "\" with arg ", argServices->GetName());
 
                 return newComponent;
             }
             else
-                CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamically: class \"" << className
-                                         << "\" is not derived from mtsComponent" << std::endl;
+                this->Logger()->error("{}{}{}", "CreateComponentDynamically: class \"", className, "\" is not derived from mtsComponent");
         }
     }
     else if (!constructorArgSerialized.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamically: class \"" << className
-                                 << "\" cannot handle serialized constructor arg" << std::endl;
+        this->Logger()->error("{}{}{}", "CreateComponentDynamically: class \"", className, "\" cannot handle serialized constructor arg");
         return 0;
     }
 
@@ -325,31 +314,26 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
     // looking in class register to create this component
     baseObject = cmnClassRegister::Create(className);
     if (!baseObject) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamically: unable to create component of type \""
-                                 << className << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "CreateComponentDynamically: unable to create component of type \"", className, "\"");
         return 0;
     }
 
     // make sure this is an mtsComponent
     newComponent = dynamic_cast<mtsComponent *>(baseObject);
     if (!newComponent) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamically: class \"" << className
-                                 << "\" is not derived from mtsComponent" << std::endl;
+        this->Logger()->error("{}{}{}", "CreateComponentDynamically: class \"", className, "\" is not derived from mtsComponent");
         delete baseObject;
         return 0;
     }
 
     if (!isComponent) {
-        CMN_LOG_CLASS_INIT_WARNING << "Class " << className << " is derived from mtsComponent, "
-                                   << "but class services does not show inheritance from mtsComponent." << std::endl;
+        this->Logger()->warn("Class {} is derived from mtsComponent, but class services does not show inheritance from mtsComponent.", className);
     }
 
     // rename the component
     newComponent->SetName(componentName);
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "CreateComponentDynamically: successfully created new component: "
-                               << "\"" << newComponent->GetName() << "\" of type \""
-                               << className << "\"" << std::endl;
+    this->Logger()->info("CreateComponentDynamically: successfully created new component: {}{}{}{}{}", "\"", newComponent->GetName(), "\" of type \"", className, "\"");
 
     return newComponent;
 }
@@ -370,9 +354,7 @@ bool mtsManagerLocal::ConfigureJSON(const std::string & filename)
     // make sure the file exists
     std::filesystem::path fullname = configPath.Find(filename);
     if (fullname == "") {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureJSON: file \"" << filename
-                                 << "\" not found in path: "<< std::endl
-                                 << configPath << std::endl;
+        this->Logger()->error("{}{}{}{}", "ConfigureJSON: file \"", filename, "\" not found in path: ", configPath);
         return false;
     }
     // extract path of main json config file to search other files relative to it
@@ -385,16 +367,12 @@ bool mtsManagerLocal::ConfigureJSON(const std::string & filename)
     Json::Value jsonConfig;
     Json::Reader jsonReader;
     if (!jsonReader.parse(jsonStream, jsonConfig)) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureJSON: failed to parse configuration" << std::endl
-                                 << "File: " << filename << std::endl
-                                 << "Error(s):" << std::endl
-                                 << jsonReader.getFormattedErrorMessages();
+        this->Logger()->error("ConfigureJSON: failed to parse configurationFile: {}Error(s):{}", filename, jsonReader.getFormattedErrorMessages());
         return false;
     }
 
     if (jsonConfig.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureJSON: failed to configure component-manager, the file "
-                                 << filename << " seems to be empty" << std::endl;
+        this->Logger()->error("ConfigureJSON: failed to configure component-manager, the file {} seems to be empty", filename);
         return false;
     }
 
@@ -421,8 +399,7 @@ bool mtsManagerLocal::ConfigureJSON(const Json::Value & configuration, const cmn
          index < components.size();
          ++index) {
         if (!ConfigureComponentJSON(components[index], configPath)) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureJSON: failed to configure component ["
-                                     << index << "]" << std::endl;
+            this->Logger()->error("ConfigureJSON: failed to configure component [{}]", index);
             return false;
         }
     }
@@ -431,8 +408,7 @@ bool mtsManagerLocal::ConfigureJSON(const Json::Value & configuration, const cmn
          index < connections.size();
          ++index) {
         if (!ConfigureConnectionJSON(connections[index])) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureJSON: failed to configure connection ["
-                                     << index << "]" << std::endl;
+            this->Logger()->error("ConfigureJSON: failed to configure connection [{}]", index);
             return false;
         }
     }
@@ -456,7 +432,7 @@ bool mtsManagerLocal::ConfigureComponentJSON(const Json::Value & componentConfig
     if (!jsonValue.empty()) {
         className = jsonValue.asString();
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureComponentJSON: can't find \"class-name\"" << std::endl;
+        this->Logger()->error("{}", "ConfigureComponentJSON: can't find \"class-name\"");
         return false;
     }
     // constructor argument is required
@@ -465,7 +441,7 @@ bool mtsManagerLocal::ConfigureComponentJSON(const Json::Value & componentConfig
         Json::FastWriter fastWriter;
         constructorArgJSON = fastWriter.write(jsonValue);
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureComponentJSON: can't find \"constructor-arg\"" << std::endl;
+        this->Logger()->error("{}", "ConfigureComponentJSON: can't find \"constructor-arg\"");
         return false;
     }
     // create (the method CreateComponentDynamicallyJSON should handle case w/o shared library
@@ -474,8 +450,7 @@ bool mtsManagerLocal::ConfigureComponentJSON(const Json::Value & componentConfig
                                                className,
                                                constructorArgJSON);
     if (!component) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureComponentJSON: failed to dynamically create component of type \""
-                                 << className << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "ConfigureComponentJSON: failed to dynamically create component of type \"", className, "\"");
         return false;
     }
     // configure as needed
@@ -499,7 +474,7 @@ bool mtsManagerLocal::ConfigureComponentJSON(const Json::Value & componentConfig
         return true;
     }
     if (!this->AddComponent(component)) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureComponentJSON: failed to add component to component manager" << std::endl;
+        this->Logger()->error("ConfigureComponentJSON: failed to add component to component manager");
         return false;
     }
     return true;
@@ -512,61 +487,53 @@ bool mtsManagerLocal::ConfigureConnectionJSON(const Json::Value & connectionConf
     // required
     required = connectionConfiguration["required"];
     if (required.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureConnectionJSON: failed to find \"required\"" << std::endl;
+        this->Logger()->error("{}", "ConfigureConnectionJSON: failed to find \"required\"");
         return false;
     }
     jsonValue = required["component"];
     if (jsonValue.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureConnectionJSON: failed to find \"required\", \"component\""
-                                 << std::endl;
+        this->Logger()->error("{}", "ConfigureConnectionJSON: failed to find \"required\", \"component\"");
         return false;
     }
     const std::string requiredComponent = jsonValue.asString();
     if (requiredComponent.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureConnectionJSON: \"required\", \"component\" is not a valid string"
-                                 << std::endl;
+        this->Logger()->error("{}", "ConfigureConnectionJSON: \"required\", \"component\" is not a valid string");
         return false;
     }
     jsonValue = required["interface"];
     if (jsonValue.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureConnectionJSON: failed to find \"required\", \"interface\""
-                                 << std::endl;
+        this->Logger()->error("{}", "ConfigureConnectionJSON: failed to find \"required\", \"interface\"");
         return false;
     }
     const std::string requiredInterface = jsonValue.asString();
     if (requiredInterface.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureConnectionJSON: \"required\", \"interface\" is not a valid string"
-                                 << std::endl;
+        this->Logger()->error("{}", "ConfigureConnectionJSON: \"required\", \"interface\" is not a valid string");
         return false;
     }
     // provided
     provided = connectionConfiguration["provided"];
     if (provided.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureConnectionJSON: failed to find \"provided\"" << std::endl;
+        this->Logger()->error("{}", "ConfigureConnectionJSON: failed to find \"provided\"");
         return false;
     }
     jsonValue = provided["component"];
     if (jsonValue.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureConnectionJSON: failed to find \"provided\", \"component\""
-                                 << std::endl;
+        this->Logger()->error("{}", "ConfigureConnectionJSON: failed to find \"provided\", \"component\"");
         return false;
     }
     const std::string providedComponent = jsonValue.asString();
     if (providedComponent.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureConnectionJSON: \"provided\", \"component\" is not a valid string"
-                                 << std::endl;
+        this->Logger()->error("{}", "ConfigureConnectionJSON: \"provided\", \"component\" is not a valid string");
         return false;
     }
     jsonValue = provided["interface"];
     if (jsonValue.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureConnectionJSON: failed to find \"provided\", \"interface\""
-                                 << std::endl;
+        this->Logger()->error("{}", "ConfigureConnectionJSON: failed to find \"provided\", \"interface\"");
         return false;
     }
     const std::string providedInterface = jsonValue.asString();
     if (providedInterface.empty()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureConnectionJSON: \"provided\", \"interface\" is not a valid string"
-                                 << std::endl;
+        this->Logger()->error("{}", "ConfigureConnectionJSON: \"provided\", \"interface\" is not a valid string");
         return false;
     }
     // finally, request connection
@@ -596,19 +563,13 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamicallyJSON(const std::string
             full_path = path.Find(cmnSearchPath::SharedLibrary(sharedLibrary));
             if (full_path.empty())  {
                 full_path = pathFromUTF8(sharedLibrary);
-                CMN_LOG_CLASS_INIT_WARNING << "CreateComponentDynamicallyJSON: using path: "
-                                           << path << ", couldn't find \""
-                                           << cmnSearchPath::SharedLibrary(sharedLibrary)
-                                           << "\"" << std::endl;;
+                this->Logger()->warn("CreateComponentDynamicallyJSON: using path: {}{}{}{}", path, ", couldn't find \"", cmnSearchPath::SharedLibrary(sharedLibrary), "\"");;
             } else {
-                CMN_LOG_CLASS_INIT_VERBOSE << "CreateComponentDynamicallyJSON: using path: "
-                                           << path << ", found full path name \""
-                                           << full_path << "\"" << std::endl;;
+                this->Logger()->info("CreateComponentDynamicallyJSON: using path: {}{}{}{}", path, ", found full path name \"", full_path, "\"");;
             }
         }
         if (!loader.Load(full_path)) {
-            CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamicallyJSON: failed to load shared library "
-                                     << sharedLibrary << std::endl;
+            this->Logger()->error("CreateComponentDynamicallyJSON: failed to load shared library {}", sharedLibrary);
             return 0;
         }
     }
@@ -616,8 +577,7 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamicallyJSON(const std::string
     // -2- try to dynamically create an instance of that class
     cmnClassServicesBase * componentClassServices = cmnClassRegister::FindClassServices(className);
     if (!componentClassServices) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamicallyJSON: unable to find class services for type "
-                                 << className << std::endl;
+        this->Logger()->error("CreateComponentDynamicallyJSON: unable to find class services for type {}", className);
         return 0;
     }
 
@@ -630,10 +590,7 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamicallyJSON(const std::string
     CMN_ASSERT(argumentClassServices); // this should not fail
     cmnGenericObject * argument = argumentClassServices->Create();
     if (!argument) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamicallyJSON: unable to create a constructor argument for "
-                                 << className
-                                 << ".  Make sure the macro CMN_IMPLEMENT_SERVICE_xx is correct for this class."
-                                 << std::endl;
+        this->Logger()->error("CreateComponentDynamicallyJSON: unable to create a constructor argument for {}.  Make sure the macro CMN_IMPLEMENT_SERVICE_xx is correct for this class.", className);
         return 0;
     }
     // then deserialize from JSON value...
@@ -648,9 +605,7 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamicallyJSON(const std::string
     try {
         argument->DeSerializeTextJSON(jsonValue);
     } catch (std::runtime_error & e) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamicallyJSON: unable to deserialize constructor for "
-                                 << className << " from JSON file, got exception: "
-                                 << e.what() << std::endl;
+        this->Logger()->error("CreateComponentDynamicallyJSON: unable to deserialize constructor for {} from JSON file, got exception: {}", className, e.what());
         delete argument;
         return 0;
     }
@@ -658,8 +613,7 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamicallyJSON(const std::string
     cmnGenericObject * componentBase
         = componentClassServices->CreateWithArg(*argument);
     if (!componentBase) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamicallyJSON: failed to create component of type "
-                                 << className << std::endl;
+        this->Logger()->error("CreateComponentDynamicallyJSON: failed to create component of type {}", className);
         delete argument;
         return 0;
     }
@@ -669,8 +623,7 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamicallyJSON(const std::string
     // make sure this is a component
     mtsComponent * component = dynamic_cast<mtsComponent *>(componentBase);
     if (!component) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateComponentDynamicallyJSON: failed to cast newly created object of type "
-                                 << className << " to mtsComponent" << std::endl;
+        this->Logger()->error("CreateComponentDynamicallyJSON: failed to cast newly created object of type {} to mtsComponent", className);
         delete componentBase;
         return 0;
     }
@@ -682,7 +635,7 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamicallyJSON(const std::string
 bool mtsManagerLocal::AddComponent(mtsComponent * component)
 {
     if (!component) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddComponent: invalid component" << std::endl;
+        this->Logger()->error("AddComponent: invalid component");
         return false;
     }
     return GetManagerComponentServices()->ComponentAdd(component);
@@ -706,8 +659,7 @@ size_t mtsManagerLocal::RemoveAllUserComponents(void)
     for (size_t i = 0; i < componentNames.size(); i++) {
         if (!mtsManagerComponentBase::IsManagerComponent(componentNames[i])) {
             if (!RemoveComponent(componentNames[i])) {
-                CMN_LOG_CLASS_RUN_WARNING << "RemoveAllUserComponents: failed to remove "
-                                          << componentNames[i] << std::endl;
+                this->Logger()->warn("RemoveAllUserComponents: failed to remove {}", componentNames[i]);
             }
             else {
                 numRemoved++;
@@ -715,8 +667,7 @@ size_t mtsManagerLocal::RemoveAllUserComponents(void)
         }
     }
     if (numRemoved > 0) {
-        CMN_LOG_CLASS_RUN_VERBOSE << "RemoveAllUserComponents: removed " << numRemoved << " user components, leaving "
-                                  << (componentNames.size()-numRemoved) << " system components" << std::endl;
+        this->Logger()->info("RemoveAllUserComponents: removed {} user components, leaving {} system components", numRemoved, (componentNames.size()-numRemoved));
     }
     return numRemoved;
 }
@@ -776,28 +727,24 @@ bool mtsManagerLocal::WaitForStateAll(mtsComponentState desiredState, double tim
             if (!isManager && isIndependent) {
                 allAtState = component->WaitForState(desiredState, timeLeft);
                 if (!allAtState) {
-                    CMN_LOG_CLASS_INIT_ERROR << "WaitForStateAll: component \"" << (*iterator) << "\" failed to reach state \""
-                                             << desiredState << "\"" << std::endl;
+                    this->Logger()->error("{}{}{}{}{}", "WaitForStateAll: component \"", (*iterator), "\" failed to reach state \"", desiredState, "\"");
                 }
             }
             if (std::chrono::steady_clock::now() > timeEnd) {
                 // looks like we don't have any time left to start the remaining components.
                 timedOut = true;
                 allAtState = false;
-                CMN_LOG_CLASS_INIT_ERROR << "WaitForStateAll: timed out while waiting for state \""
-                                         << desiredState << "\"" << std::endl;
+                this->Logger()->error("{}{}{}", "WaitForStateAll: timed out while waiting for state \"", desiredState, "\"");
             }
         }
         // report results
         if (allAtState && !timedOut) {
-            CMN_LOG_CLASS_INIT_VERBOSE << "WaitForStateAll: all components reached state \""
-                                       << desiredState << "\" in " << durationToSeconds(std::chrono::steady_clock::now() - timeStartedAll) << " seconds" << std::endl;
+            this->Logger()->info("{}{}{}{} seconds", "WaitForStateAll: all components reached state \"", desiredState, "\" in ", durationToSeconds(std::chrono::steady_clock::now() - timeStartedAll));
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "WaitForStateAll: failed to reached state \""
-                                     << desiredState << "\" for all components" << std::endl;
+            this->Logger()->error("{}{}{}", "WaitForStateAll: failed to reached state \"", desiredState, "\" for all components");
         }
     } else {
-        CMN_LOG_CLASS_INIT_VERBOSE << "WaitForStateAll: called with null timeout (not blocking)" << std::endl;
+        this->Logger()->info("WaitForStateAll: called with null timeout (not blocking)");
     }
     return allAtState;
 }
@@ -833,7 +780,7 @@ void mtsManagerLocal::StartAll(void)
     // If so, start that task last.
     const std::thread::id threadId = std::this_thread::get_id();
     if (threadId != this->MainThreadId) {
-        CMN_LOG_CLASS_RUN_WARNING << "StartAll: current thread is not main thread." << std::endl;
+        this->Logger()->warn("StartAll: current thread is not main thread.");
     }
 
     mtsTask * lastTask = 0;   // Last task to be started (if non-zero)
@@ -856,18 +803,13 @@ void mtsManagerLocal::StartAll(void)
             // Check if the task will use the current thread.
             if (componentTask->Thread.get_id() == threadId) {
                 if (dynamic_cast<mtsTaskFromCallback*>(componentTask)) {
-                    CMN_LOG_CLASS_INIT_VERBOSE << "StartAll: component \"" << (*iterator)
-                                               << "\" uses current thread, but is a callback task;"
-                                               << " expect that it will be called by dispatcher." << std::endl;
+                    this->Logger()->info("{}{}{} expect that it will be called by dispatcher.", "StartAll: component \"", (*iterator), "\" uses current thread, but is a callback task;");
                     componentTask->Start();
                 }
                 else {
-                    CMN_LOG_CLASS_INIT_WARNING << "StartAll: component \"" << (*iterator)
-                                               << "\" uses current thread, will be started last." << std::endl;
+                    this->Logger()->warn("{}{}{}", "StartAll: component \"", (*iterator), "\" uses current thread, will be started last.");
                     if (lastTask) {
-                        CMN_LOG_CLASS_INIT_ERROR << "StartAll: found another task using current thread (\""
-                                                 << (*iterator) << "\"), only first will be started (\""
-                                                 << lastTask->GetName() << "\")." << std::endl;
+                        this->Logger()->error("{}{}{}{}{}", "StartAll: found another task using current thread (\"", (*iterator), "\"), only first will be started (\"", lastTask->GetName(), "\").");
                         // PK: I don't think this task should be started if it uses the current thread
                         componentTask->Start();
                     } else {
@@ -876,16 +818,16 @@ void mtsManagerLocal::StartAll(void)
                     }
                 }
             } else {
-                CMN_LOG_CLASS_INIT_DEBUG << "StartAll: starting task \"" << (*iterator) << "\"" << std::endl;
+                this->Logger()->debug("{}{}{}", "StartAll: starting task \"", (*iterator), "\"");
                 if (componentTask->Thread.get_id() == MainThreadId) {
                     if (dynamic_cast<mtsTaskContinuous *>(componentTask)) {
-                        CMN_LOG_CLASS_INIT_WARNING << "StartAll: is the main task really " << (*iterator) << "???" << std::endl;
+                        this->Logger()->warn("StartAll: is the main task really {}???", (*iterator));
                     }
                 }
                 componentTask->Start();  // If task will not use current thread, start it immediately.
             }
         } else {
-            CMN_LOG_CLASS_INIT_DEBUG << "StartAll: starting component \"" << (*iterator) << "\"" << std::endl;
+            this->Logger()->debug("{}{}{}", "StartAll: starting component \"", (*iterator), "\"");
             component->Start();  // this is a component, it doesn't have a thread
         }
     }
@@ -919,8 +861,7 @@ void mtsManagerLocal::KillAll(void)
             component->Kill();
         }
         else {
-            CMN_LOG_CLASS_RUN_DEBUG << "KillAll: null component \""
-                                    << (*iterator) << "\"" << std::endl;
+            this->Logger()->debug("{}{}{}", "KillAll: null component \"", (*iterator), "\"");
         }
     }
 }
@@ -1187,7 +1128,7 @@ void mtsManagerLocal::GetDescriptionOfCommand(std::string & description,
             }
             break;
         default:
-            CMN_LOG_CLASS_INIT_ERROR << "GetDescriptionOfCommand: type of command not handled for command \"" << commandName << "\"" << std::endl;
+            this->Logger()->error("{}{}{}", "GetDescriptionOfCommand: type of command not handled for command \"", commandName, "\"");
             description = "Failed to get command description";
             return;
     }
@@ -1212,7 +1153,7 @@ void mtsManagerLocal::GetDescriptionOfEventGenerator(std::string & description,
     switch (eventGeneratorType) {
         case 'V':
             {
-                mtsCommandVoid * eventGenerator = interfaceProvided->EventVoidGenerators.GetItem(actualEventGeneratorName, CMN_LOG_LEVEL_NONE);
+                mtsCommandVoid * eventGenerator = interfaceProvided->EventVoidGenerators.GetItem(actualEventGeneratorName, spdlog::level::off);
                 if (!eventGenerator) {
                     description = "No void event generator found";
                     return;
@@ -1222,7 +1163,7 @@ void mtsManagerLocal::GetDescriptionOfEventGenerator(std::string & description,
             break;
         case 'W':
             {
-                mtsCommandWriteBase * eventGenerator = interfaceProvided->EventWriteGenerators.GetItem(actualEventGeneratorName, CMN_LOG_LEVEL_NONE);
+                mtsCommandWriteBase * eventGenerator = interfaceProvided->EventWriteGenerators.GetItem(actualEventGeneratorName, spdlog::level::off);
                 if (!eventGenerator) {
                     description = "No write event generator found";
                     return;
@@ -1256,7 +1197,7 @@ void mtsManagerLocal::GetDescriptionOfFunction(std::string & description,
     switch (functionType) {
         case 'V':
             {
-                mtsInterfaceRequired::CommandInfo<mtsCommandVoidBase> * function = requiredInterface->CommandPointersVoid.GetItem(actualFunctionName, CMN_LOG_LEVEL_NONE);
+                mtsInterfaceRequired::CommandInfo<mtsCommandVoidBase> * function = requiredInterface->CommandPointersVoid.GetItem(actualFunctionName, spdlog::level::off);
                 if (!function) {
                     description = "No void function found";
                     return;
@@ -1266,7 +1207,7 @@ void mtsManagerLocal::GetDescriptionOfFunction(std::string & description,
             break;
         case 'W':
             {
-                mtsInterfaceRequired::CommandInfo<mtsCommandWriteBase> * function = requiredInterface->CommandPointersWrite.GetItem(actualFunctionName, CMN_LOG_LEVEL_NONE);
+                mtsInterfaceRequired::CommandInfo<mtsCommandWriteBase> * function = requiredInterface->CommandPointersWrite.GetItem(actualFunctionName, spdlog::level::off);
                 if (!function) {
                     description = "No write function found";
                     return;
@@ -1280,7 +1221,7 @@ void mtsManagerLocal::GetDescriptionOfFunction(std::string & description,
             break;
         case 'R':
             {
-                mtsInterfaceRequired::CommandInfo<mtsCommandReadBase> * function = requiredInterface->CommandPointersRead.GetItem(actualFunctionName, CMN_LOG_LEVEL_NONE);
+                mtsInterfaceRequired::CommandInfo<mtsCommandReadBase> * function = requiredInterface->CommandPointersRead.GetItem(actualFunctionName, spdlog::level::off);
                 if (!function) {
                     description = "No read function found";
                     return;
@@ -1294,7 +1235,7 @@ void mtsManagerLocal::GetDescriptionOfFunction(std::string & description,
             break;
         case 'Q':
             {
-                mtsInterfaceRequired::CommandInfo<mtsCommandQualifiedReadBase> * function = requiredInterface->CommandPointersQualifiedRead.GetItem(actualFunctionName, CMN_LOG_LEVEL_NONE);
+                mtsInterfaceRequired::CommandInfo<mtsCommandQualifiedReadBase> * function = requiredInterface->CommandPointersQualifiedRead.GetItem(actualFunctionName, spdlog::level::off);
                 if (!function) {
                     description = "No qualified read function found";
                     return;
@@ -1314,7 +1255,7 @@ void mtsManagerLocal::GetDescriptionOfFunction(std::string & description,
             }
             break;
         default:
-            CMN_LOG_CLASS_INIT_ERROR << "GetDescriptionOfFunction: type of function not handled for command \"" << functionName << "\"" << std::endl;
+            this->Logger()->error("{}{}{}", "GetDescriptionOfFunction: type of function not handled for command \"", functionName, "\"");
             description = "Failed to get function description";
             return;
     }
@@ -1340,7 +1281,7 @@ void mtsManagerLocal::GetDescriptionOfEventHandler(std::string & description,
     switch (eventHandlerType) {
         case 'V':
             {
-                mtsCommandVoid * command = requiredInterface->EventHandlersVoid.GetItem(actualEventHandlerName, CMN_LOG_LEVEL_NONE);
+                mtsCommandVoid * command = requiredInterface->EventHandlersVoid.GetItem(actualEventHandlerName, spdlog::level::off);
                 if (!command) {
                     description = "No void event handler found";
                     return;
@@ -1350,7 +1291,7 @@ void mtsManagerLocal::GetDescriptionOfEventHandler(std::string & description,
             break;
         case 'W':
             {
-                mtsCommandWriteBase * command = requiredInterface->EventHandlersWrite.GetItem(actualEventHandlerName, CMN_LOG_LEVEL_NONE);
+                mtsCommandWriteBase * command = requiredInterface->EventHandlersWrite.GetItem(actualEventHandlerName, spdlog::level::off);
                 if (!command) {
                     description = "No write event handler found";
                     return;

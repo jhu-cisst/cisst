@@ -77,7 +77,7 @@
 
 */
 class CISST_EXPORT mtsInterfaceProvided: public mtsInterface {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     // To get information about event generators in this interface
     friend class mtsManagerLocal;
@@ -547,7 +547,7 @@ class CISST_EXPORT mtsInterfaceProvided: public mtsInterface {
       and a counter.  The event triggers are protected, users can only
       call the methods SendStatus, SendWarning and SendError with a
       user message.  These methods will maintain the event counter,
-      timestamp the messages, log using cmnLogger and finally emit the
+      timestamp the messages, log using cmnLog and finally emit the
       message event. */
     //@{
     void AddMessageEvents(void);
@@ -784,7 +784,7 @@ mtsCommandRead * mtsInterfaceProvided::AddCommandReadState(const mtsStateTable &
 
     AccessorType * stateAccessor = dynamic_cast<AccessorType *>(stateTable.GetAccessorByInstance(stateData));
     if (!stateAccessor) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddCommandReadState: invalid accessor for command " << commandName << std::endl;
+        this->Logger()->error("AddCommandReadState: invalid accessor for command {}", commandName);
         return 0;
     }
     // NOTE: qualified-read and read destructors will free the memory allocated below for the prototype objects.
@@ -806,7 +806,7 @@ mtsCommandRead * mtsInterfaceProvided::AddCommandFilteredReadStateInternal(const
 
     AccessorType * stateAccessor = dynamic_cast<AccessorType *>(stateTable.GetAccessorByInstance(stateData));
     if (!stateAccessor) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddCommandFilteredReadState: invalid accessor for command " << commandName << std::endl;
+        this->Logger()->error("AddCommandFilteredReadState: invalid accessor for command {}", commandName);
         return 0;
     }
     // Create state table filter object
@@ -859,7 +859,7 @@ mtsCommandRead * mtsInterfaceProvided::AddCommandReadStateDelayed(const mtsState
 
     AccessorType * stateAccessor = dynamic_cast<AccessorType *>(stateTable.GetAccessorByInstance(stateData));
     if (!stateAccessor) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddCommandReadState: invalid accessor for command " << commandName << std::endl;
+        this->Logger()->error("AddCommandReadState: invalid accessor for command {}", commandName);
         return 0;
     }
     // NOTE: qualified-read and read destructors will free the memory allocated below for the prototype objects.
@@ -877,7 +877,7 @@ mtsCommandWriteBase * mtsInterfaceProvided::AddCommandWriteState(const mtsStateT
     typedef typename mtsStateTable::Accessor<_elementType> AccessorType;
     AccessorType * stateAccessor = dynamic_cast<AccessorType *>(stateTable.GetAccessorByInstance(stateData));
     if (!stateAccessor) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddCommandWriteState: invalid accessor for command " << commandName << std::endl;
+        this->Logger()->error("AddCommandWriteState: invalid accessor for command {}", commandName);
         return 0;
     }
     return this->AddCommandWrite(new mtsCommandWrite<AccessorType, FinalType>
@@ -894,12 +894,10 @@ mtsCommandWriteBase * mtsInterfaceProvided::AddEventWrite(const std::string & ev
             return eventMulticastCommand;
         }
         delete eventMulticastCommand;
-        CMN_LOG_CLASS_INIT_ERROR << "AddEventWrite: unable to add event \""
-                                 << eventName << "\"" << std::endl;
+        this->Logger()->error("AddEventWrite: unable to add event \"{}\"", eventName);
         return 0;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddEventWrite: unable to create multi-cast command for event \""
-                             << eventName << "\"" << std::endl;
+    this->Logger()->error("AddEventWrite: unable to create multi-cast command for event \"{}\"", eventName);
     return 0;
 }
 

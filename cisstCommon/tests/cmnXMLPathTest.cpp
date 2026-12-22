@@ -21,11 +21,7 @@ using namespace std::string_literals;
 
 void cmnXMLPathTest::setUp(void)
 {
-    // set log to see all
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskFunction(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClassMatching("cmnXMLPath", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLevel(spdlog::level::trace);
 #if CISST_HAS_QT_XML
     int argc = 1;
     char * argv = "";
@@ -36,11 +32,7 @@ void cmnXMLPathTest::setUp(void)
 
 void cmnXMLPathTest::tearDown(void)
 {
-    // reset log
-    cmnLogger::SetMask(CMN_LOG_ALLOW_DEFAULT);
-    cmnLogger::SetMaskFunction(CMN_LOG_ALLOW_DEFAULT);
-    cmnLogger::SetMaskClassMatching("cmnXMLPath", cmnXMLPath::InitialLoD);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_DEFAULT);
+    cmnLog::SetLevel(spdlog::level::info);
 #if CISST_HAS_QT_XML
     delete GlobalQApplication;
 #endif

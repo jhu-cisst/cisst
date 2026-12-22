@@ -15,8 +15,10 @@
 #define _cmnClassServicesBase_h
 
 #include <cisstCommon/cmnForwardDeclarations.h>
-#include <cisstCommon/cmnLogLoD.h>
+#include <cisstCommon/cmnLog.h>
 
+#include <memory>
+#include <mutex>
 #include <string>
 #include <typeinfo>
 
@@ -44,8 +46,7 @@ class CISST_EXPORT cmnClassServicesBase
     cmnClassServicesBase(const std::string & className,
                          const std::type_info * typeInfo,
                          const cmnClassServicesBase * parentServices,
-                         const std::string & libraryName,
-                         cmnLogMask mask = CMN_LOG_ALLOW_DEFAULT);
+                         const std::string & libraryName);
 
 
     /*! Virtual destructor.  Does nothing. */
@@ -139,23 +140,8 @@ class CISST_EXPORT cmnClassServicesBase
     */
     const std::type_info * TypeInfoPointer(void) const;
 
-    /*! Get the log Level of Detail associated with the class.  This
-      is the level used to filter the log messages.
-
-      \return The log Level of Detail.
-    */
-    const cmnLogMask & GetLogMask(void) const;
-
-    const cmnLogMask & GetLoD(void) const {
-        return GetLogMask();
-    }
-
-
-    /*! Change the log mask for the class.
-
-    \param mask The log mask.
-    */
-    void SetLogMask(cmnLogMask mask);
+    /*! Return the spdlog logger associated with this class (lazily registered on first use). */
+    const std::shared_ptr<spdlog::logger> & Logger(void) const;
 
     const cmnClassServicesBase * GetParentServices(void) const {
         return ParentServices;
@@ -185,8 +171,9 @@ private:
       LIBRARY_NAME_FOR_CISST_REGISTER. */
     const std::string LibraryName;
 
-    /*! The log Level of Detail. */
-    cmnLogMask LogMask;
+    /*! Lazily initialized spdlog logger for this class. */
+    mutable std::once_flag LoggerInitFlag;
+    mutable std::shared_ptr<spdlog::logger> ClassLogger;
 };
 
 

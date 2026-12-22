@@ -46,8 +46,7 @@ void mtsEventReceiverBase::SetThreadSignal(osaThreadSignal* signal)
 bool mtsEventReceiverBase::CheckRequired() const
 {
     if (Required == nullptr) {
-        CMN_LOG_INIT_WARNING << "mtsEventReceiverBase: required interface not initialized. "
-                             << "Please add event receiver to required interface before calling SetHandler." << std::endl;
+        cmnLog::Logger()->warn("mtsEventReceiverBase: required interface not initialized. Please add event receiver to required interface before calling SetHandler.");
     }
     return Required != nullptr;
 }
@@ -102,7 +101,7 @@ void mtsEventReceiverVoid::SetHandlerCommand(mtsCommandVoid * commandHandler)
 {
     if (commandHandler != UserHandler) {
         if ((UserHandler != nullptr) && (commandHandler != nullptr)) {
-            CMN_LOG_INIT_WARNING << "SetHandlerCommand: changing event handler for void event \"" << GetName() << "\"" << std::endl;
+            cmnLog::Logger()->warn("SetHandlerCommand: changing event handler for void event \"{}\"", GetName());
         }
         UserHandler = commandHandler;
     }
@@ -144,8 +143,8 @@ void mtsEventReceiverWrite::EventHandler(const mtsGenericObject &arg)
     // Copy from arg to *ArgPtr. In many cases (e.g., for VoidReturn and WriteReturn commands)
     // &arg == ArgPtr (point to same memory), but this is handled in cmnClassServices::Create.
     if (ArgPtr && !ArgPtr->Services()->Create(ArgPtr, arg)) {
-        CMN_LOG_RUN_ERROR << "mtsEventReceiverWrite: could not copy from " << arg.Services()->GetName()
-                          << " to " << ArgPtr->Services()->GetName() << std::endl;
+        cmnLog::Logger()->error("mtsEventReceiverWrite: could not copy from {} to {}",
+                                arg.Services()->GetName(), ArgPtr->Services()->GetName());
         ArgPtr = nullptr; // Set this to signal an error
     }
     if (UserHandler) {
@@ -159,7 +158,7 @@ void mtsEventReceiverWrite::SetHandlerCommand(mtsCommandWriteBase *cmdHandler)
 {
     if (cmdHandler != UserHandler) {
         if ((UserHandler != 0) && (cmdHandler != nullptr)) {
-            CMN_LOG_INIT_WARNING << "SetHandlerCommand: changing event handler for write event " << GetName() << std::endl;
+            cmnLog::Logger()->warn("SetHandlerCommand: changing event handler for write event {}", GetName());
         }
         UserHandler = cmdHandler;
     }

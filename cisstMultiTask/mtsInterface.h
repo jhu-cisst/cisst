@@ -72,6 +72,10 @@ protected:
 
     /*! Return all tags. */
     const std::set<std::string> & GetTags(void) const;
+
+    /*! Return the spdlog logger for this interface (delegates to the owning
+      component's logger when attached to a component). */
+    const std::shared_ptr<spdlog::logger> & Logger(void) const override;
 };
 
 

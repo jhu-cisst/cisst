@@ -8,7 +8,6 @@
 #include <cisstCommon/cmnPortability.h>
 #include <cisstCommon/cmnGenericObject.h>
 #include <cisstCommon/cmnClassServices.h>
-#include <cisstCommon/cmnLogger.h>
 
 #include <sstream>
 
@@ -60,7 +59,7 @@ void cmnGenericObject::DeSerializeBinary(std::istream &, const cmnDataFormat &, 
     cmnThrow("DeSerializeBinary not implemented for " + Services()->GetName());
 }
 
-cmnLogger::StreamBufType * cmnGenericObject::GetLogMultiplexer(void) const
+const std::shared_ptr<spdlog::logger> & cmnGenericObject::Logger(void) const
 {
-    return cmnLogger::GetMultiplexer();
+    return this->Services()->Logger();
 }

@@ -116,7 +116,7 @@ bool mtsMailBox::ExecuteNext(void)
                commandQualifiedRead->ArgumentPop();  // Remove from parameter queue
                break;
            default:
-               CMN_LOG_RUN_ERROR << "Class mtsMailBox: Invalid parameter in ExecuteNext" << std::endl;
+               cmnLog::Logger()->error("Class mtsMailBox: Invalid parameter in ExecuteNext");
                return false;
            }
        } else {
@@ -143,30 +143,30 @@ bool mtsMailBox::ExecuteNext(void)
                commandWriteReturn->ArgumentPop();  // Remove from parameter queue
                break;
            default:
-               CMN_LOG_RUN_ERROR << "Class mtsMailBox: Invalid parameter in ExecuteNext" << std::endl;
+               cmnLog::Logger()->error("Class mtsMailBox: Invalid parameter in ExecuteNext");
                return false;
            }
        }
    }
    catch (std::exception & exceptionCaught) {
-       CMN_LOG_RUN_WARNING << "mtsMailbox \"" << GetName() << "\": ExecuteNext for command \"" << command->GetName()
-                           << "\" caught exception \"" << exceptionCaught.what() << "\"" << std::endl;
+       cmnLog::Logger()->warn("mtsMailbox \"{}\": ExecuteNext for command \"{}\" caught exception \"{}\"",
+                              GetName(), command->GetName(), exceptionCaught.what());
        CommandQueue.Pop();  // Remove command from mailbox queue
        if (resultPointer || isBlocking)
           TriggerFinishedEventIfNeeded(command->GetName(), finishedEvent, resultPointer, result);
        throw;
    }
    catch (...) {
-       CMN_LOG_RUN_WARNING << "mtsMailbox \"" << GetName() << "\": ExecuteNext for command \"" << command->GetName()
-                           << "\" caught exception, blocking = " << isBlocking << std::endl;
+       cmnLog::Logger()->warn("mtsMailbox \"{}\": ExecuteNext for command \"{}\" caught exception, blocking = {}",
+                              GetName(), command->GetName(), isBlocking);
        CommandQueue.Pop();  // Remove command from mailbox queue
        if (resultPointer || isBlocking)
            TriggerFinishedEventIfNeeded(command->GetName(), finishedEvent, resultPointer, result);
        throw;
    }
    if (!result.IsOK()) {
-       CMN_LOG_RUN_WARNING << "mtsMailbox \"" << GetName() << "\": ExecuteNext for command \"" << command->GetName()
-                           << "\" failed, execution result is \"" << result << "\"" << std::endl;
+       cmnLog::Logger()->warn("mtsMailbox \"{}\": ExecuteNext for command \"{}\" failed, execution result is \"{}\"",
+                              GetName(), command->GetName(), result);
    }
    CommandQueue.Pop();  // Remove command from mailbox queue
    if (resultPointer || isBlocking) {
@@ -184,11 +184,12 @@ void mtsMailBox::TriggerFinishedEventIfNeeded(const std::string &commandName, mt
     mtsExecutionResult evt_result(mtsExecutionResult::COMMAND_SUCCEEDED);
     if (resultPointer) {
         if (resultPointer->Valid() != result.IsOK()) {
-            CMN_LOG_RUN_WARNING << "TriggerFinishedEventIfNeeded: result valid = " << resultPointer->Valid()
-                                << ", result OK = " << result.IsOK()
-                                << ", msg = " << mtsExecutionResult::ToString(result.Value())
-                                << ", msg type = " << resultPointer->Services()->GetName()
-                                << ", command name = " << commandName << std::endl;
+            cmnLog::Logger()->warn("TriggerFinishedEventIfNeeded: result valid = {}, result OK = {}, msg = {}, msg type = {}, command name = {}",
+                                   resultPointer->Valid(),
+                                   result.IsOK(),
+                                   mtsExecutionResult::ToString(result.Value()),
+                                   resultPointer->Services()->GetName(),
+                                   commandName);
         }
         resultPointer->SetValid(result.IsOK());  // Set data valid flag based on execution result
         evt_result = finishedEvent->Execute(*resultPointer, MTS_NOT_BLOCKING);
@@ -197,8 +198,8 @@ void mtsMailBox::TriggerFinishedEventIfNeeded(const std::string &commandName, mt
     }
 
     if (!evt_result.IsOK()) {
-        CMN_LOG_RUN_ERROR << "mtsMailbox: Failed to execute FinishedEvent for command " << commandName
-                            << ", result = " << evt_result << std::endl;
+        cmnLog::Logger()->error("mtsMailbox: Failed to execute FinishedEvent for command {}, result = {}",
+                                commandName, evt_result);
     }
 }
 

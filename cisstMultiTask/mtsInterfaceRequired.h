@@ -67,7 +67,7 @@
 
 class CISST_EXPORT mtsInterfaceRequired: public mtsInterface
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     friend class mtsManagerLocal;
     friend class mtsEventReceiverBase;
@@ -396,7 +396,7 @@ inline mtsCommandWriteBase * mtsInterfaceRequired::AddEventHandlerWrite(void (__
         if (MailBox)
             EventHandlersWrite.AddItem(eventName,  new mtsCommandQueuedWrite<__argumentType>(MailBox, actualCommand, this->ArgumentQueuesSize));
         else
-            CMN_LOG_CLASS_INIT_ERROR << "No mailbox for queued event handler write \"" << eventName << "\"" << std::endl;
+            this->Logger()->error("No mailbox for queued event handler write \"{}\"", eventName);
     } else {
         EventHandlersWrite.AddItem(eventName, actualCommand);
     }
@@ -422,7 +422,7 @@ inline mtsCommandWriteBase * mtsInterfaceRequired::AddEventHandlerWriteGeneric(v
             mtsCommandQueuedWriteGeneric *tmp = new mtsCommandQueuedWriteGeneric(MailBox, actualCommand, this->ArgumentQueuesSize);
             EventHandlersWrite.AddItem(eventName,  tmp);
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "No mailbox for queued event handler write generic \"" << eventName << "\"" << std::endl;
+            this->Logger()->error("No mailbox for queued event handler write generic \"{}\"", eventName);
         }
     } else {
         EventHandlersWrite.AddItem(eventName, actualCommand);

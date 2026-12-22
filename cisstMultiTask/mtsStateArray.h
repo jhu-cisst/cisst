@@ -13,7 +13,7 @@
 #ifndef _mtsStateArray_h
 #define _mtsStateArray_h
 
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnClassRegister.h>
 #include <cisstMultiTask/mtsGenericObjectProxy.h>
 #include <cisstMultiTask/mtsStateArrayBase.h>
@@ -88,11 +88,9 @@ public:
             this->DataClassServices = objectExample->Services();
             CMN_ASSERT(this->DataClassServices);
         } else {
-            CMN_LOG_INIT_ERROR << "mtsStateArray: Create used with an object example of the wrong type, received: "
-                               << objectExample->Services()->GetName()
-                               << " while expecting "
-                               << value_type::ClassServices()->GetName()
-                               << std::endl;
+            cmnLog::Logger()->error("mtsStateArray: Create used with an object example of the wrong type, received: {} while expecting {}",
+                                    objectExample->Services()->GetName(),
+                                    value_type::ClassServices()->GetName());
             return 0;
         }
         return this;
@@ -139,7 +137,7 @@ bool mtsStateArray<_elementType>::Set(index_type index,  const mtsGenericObject 
         Data[index] = *pref;
         return true;
     }
-    CMN_LOG_RUN_ERROR << "mtsStateArray::Set -- type mismatch, expected " << typeid(_elementType).name() << std::endl;
+    cmnLog::Logger()->error("mtsStateArray::Set -- type mismatch, expected {}", typeid(_elementType).name());
     return false;
 }
 
@@ -151,7 +149,7 @@ bool mtsStateArray<_elementType>::Get(index_type index, mtsGenericObject & objec
         *pdata = Data[index];
         return true;
     }
-    CMN_LOG_RUN_ERROR << "mtsStateArray::Get -- type mismatch, expected " << typeid(_elementType).name() << std::endl;
+    cmnLog::Logger()->error("mtsStateArray::Get -- type mismatch, expected {}", typeid(_elementType).name());
     return false;
 }
 

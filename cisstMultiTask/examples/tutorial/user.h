@@ -12,7 +12,7 @@
 
 class user: public mtsTaskContinuous {
     // used to control the log level, "Run Error" by default
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_LOD_RUN_ERROR);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
  protected:
     void SetupInterfaces(void);

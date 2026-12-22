@@ -111,14 +111,16 @@ bool mtsCollectorEvent::CheckCollectingStatus(void)
         if ((this->ScheduledStopTime.has_value()) // stop time is set
             && (currentTime >= this->ScheduledStopTime)) {
             this->SetCollecting(false, currentTime);
-            CMN_LOG_CLASS_RUN_DEBUG << "CheckCollectingStatus: stopping collection at: " << durationToSeconds(currentTime.time_since_epoch()) << std::endl;
+            this->Logger()->debug("CheckCollectingStatus: stopping collection at: {}",
+                                  durationToSeconds(currentTime.time_since_epoch()));
         }
     } else {
         // we are not collecting yet, check if we should start
         if ((this->ScheduledStartTime.has_value())
             && (currentTime >= this->ScheduledStartTime)) {
             this->SetCollecting(true, currentTime);
-            CMN_LOG_CLASS_RUN_DEBUG << "CheckCollectingStatus: starting collection at: " << durationToSeconds(currentTime.time_since_epoch()) << std::endl;
+            this->Logger()->debug("CheckCollectingStatus: starting collection at: {}",
+                                  durationToSeconds(currentTime.time_since_epoch()));
         }
     }
     return this->Collecting;
@@ -131,35 +133,35 @@ mtsInterfaceRequired * mtsCollectorEvent::GetInterfaceRequiredFor(const mtsCompo
     CMN_ASSERT(componentPointer);
     CMN_ASSERT(interfacePointer);
     // check if this component is already "registered"
-    InterfacesRequiredMap * interfacesRequired = this->ObservedComponents.GetItem(componentPointer->GetName(), CMN_LOG_LEVEL_INIT_DEBUG);
+    InterfacesRequiredMap * interfacesRequired = this->ObservedComponents.GetItem(componentPointer->GetName(), spdlog::level::debug);
     if (!interfacesRequired) {
-        CMN_LOG_CLASS_INIT_DEBUG << "GetInterfaceRequiredFor: create required interfaces for component \""
-                                 << componentPointer->GetName() << "\"" << std::endl;
+        this->Logger()->debug("GetInterfaceRequiredFor: create required interfaces for component \"{}\"",
+                              componentPointer->GetName());
         interfacesRequired = new InterfacesRequiredMap(componentPointer->GetName());
         interfacesRequired->SetOwner(*this);
         this->ObservedComponents.AddItem(componentPointer->GetName(), interfacesRequired);
     } else {
-        CMN_LOG_CLASS_INIT_DEBUG << "GetInterfaceRequiredFor: found required interfaces for component \""
-                                 << componentPointer->GetName() << "\"" << std::endl;
+        this->Logger()->debug("GetInterfaceRequiredFor: found required interfaces for component \"{}\"",
+                              componentPointer->GetName());
     }
     // check if the component already has the required interface needed
-    mtsInterfaceRequired * interfaceRequired = interfacesRequired->GetItem(interfacePointer->GetName(), CMN_LOG_LEVEL_INIT_DEBUG);
+    mtsInterfaceRequired * interfaceRequired = interfacesRequired->GetItem(interfacePointer->GetName(), spdlog::level::debug);
     if (!interfaceRequired) {
-        CMN_LOG_CLASS_INIT_DEBUG << "GetInterfaceRequiredFor: create required interface to collect events from interface \""
-                                 << interfacePointer->GetName() << "\"" << std::endl;
+        this->Logger()->debug("GetInterfaceRequiredFor: create required interface to collect events from interface \"{}\"",
+                              interfacePointer->GetName());
         std::string interfaceRequiredName = componentPointer->GetName() + "::" + interfacePointer->GetName();
         interfaceRequired = this->AddInterfaceRequiredWithoutSystemEventHandlers(interfaceRequiredName);
         if (interfaceRequired) {
             interfacesRequired->AddItem(interfacePointer->GetName(), interfaceRequired);
-            CMN_LOG_CLASS_INIT_DEBUG << "GetInterfaceRequiredFor: created required interface \""
-                                     << interfaceRequiredName << "\"" << std::endl;
+            this->Logger()->debug("GetInterfaceRequiredFor: created required interface \"{}\"",
+                                  interfaceRequiredName);
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "GetInterfaceRequiredFor: failed to create required interface \""
-                                     << interfaceRequiredName << "\"" << std::endl;
+            this->Logger()->error("GetInterfaceRequiredFor: failed to create required interface \"{}\"",
+                                  interfaceRequiredName);
         }
     } else {
-        CMN_LOG_CLASS_INIT_DEBUG << "GetInterfaceRequiredFor: found required interface for interface \""
-                                 << interfacePointer->GetName() << "\"" << std::endl;
+        this->Logger()->debug("GetInterfaceRequiredFor: found required interface for interface \"{}\"",
+                              interfacePointer->GetName());
     }
     return interfaceRequired;
 }
@@ -167,7 +169,7 @@ mtsInterfaceRequired * mtsCollectorEvent::GetInterfaceRequiredFor(const mtsCompo
 
 void mtsCollectorEvent::Startup(void)
 {
-    CMN_LOG_CLASS_INIT_DEBUG << "Startup() for collector \"" << this->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Startup() for collector \"{}\"", this->GetName());
     size_t index;
     CollectorEventWrite * collectorEvent;
     mtsCommandWriteBase * eventHandler;
@@ -187,7 +189,7 @@ void mtsCollectorEvent::Startup(void)
 
 void mtsCollectorEvent::Run(void)
 {
-    CMN_LOG_CLASS_RUN_DEBUG << "Run for collector \"" << this->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Run for collector \"{}\"", this->GetName());
     ProcessQueuedCommands();
     ProcessQueuedEvents();
 }
@@ -208,10 +210,9 @@ mtsComponent * mtsCollectorEvent::CheckComponent(const std::string & componentNa
     // todo, replace with GetComponent when available
     mtsComponent * componentPointer = GetManagerComponentServices()->ComponentGet(componentName);
     if (!componentPointer) {
-        CMN_LOG_CLASS_INIT_ERROR << "component \"" << componentName
-                                 << "\" not found in component manager for collector \""
-                                 << this->GetName() << "\". Available components "
-                                 << cmnDataVectorHumanReadable(GetManagerComponentServices()->GetNamesOfComponents()) << std::endl;
+        this->Logger()->error("component \"{}\" not found in component manager for collector \"{}\". Available components {}",
+                              componentName, this->GetName(),
+                              cmnDataVectorHumanReadable(GetManagerComponentServices()->GetNamesOfComponents()));
     }
     return componentPointer;
 }
@@ -223,10 +224,9 @@ mtsInterfaceProvided * mtsCollectorEvent::CheckInterface(const mtsComponent * co
     CMN_ASSERT(componentPointer);
     mtsInterfaceProvided * interfacePointer = componentPointer->GetInterfaceProvided(interfaceName);
     if (!interfacePointer) {
-        CMN_LOG_CLASS_INIT_ERROR << "interface \"" << interfaceName
-                                 << "\" not found in component \"" << componentPointer->GetName()
-                                 << "\" for collector \"" << this->GetName() << "\".  Available interfaces "
-                                 << cmnDataVectorHumanReadable(componentPointer->GetNamesOfInterfacesProvided()) << std::endl;
+        this->Logger()->error("interface \"{}\" not found in component \"{}\" for collector \"{}\".  Available interfaces {}",
+                              interfaceName, componentPointer->GetName(), this->GetName(),
+                              cmnDataVectorHumanReadable(componentPointer->GetNamesOfInterfacesProvided()));
     }
     return interfacePointer;
 }
@@ -248,12 +248,12 @@ bool mtsCollectorEvent::AddObservedComponent(const mtsComponent * componentPoint
     CMN_ASSERT(componentPointer);
     // check if this task has already been connected
     if (this->ConnectedFlag) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddObservedComponent: collector \"" << this->GetName()
-                                 << "\" is already connected, you cannot add an observed component" << std::endl;
+        this->Logger()->error("AddObservedComponent: collector \"{}\" is already connected, you cannot add an observed component",
+                              this->GetName());
         return false;
     }
-    CMN_LOG_CLASS_INIT_DEBUG << "AddObservedComponent: adding component \""
-                             << componentPointer->GetName() << "\"" << std::endl;
+    this->Logger()->debug("AddObservedComponent: adding component \"{}\"",
+                          componentPointer->GetName());
     // get all provided interface names
     typedef std::vector<std::string> VectorOfNames;
     typedef VectorOfNames::const_iterator NameIterator;
@@ -293,15 +293,14 @@ bool mtsCollectorEvent::AddObservedInterface(const mtsComponent * componentPoint
 {
     // check if this task has already been connected
     if (this->ConnectedFlag) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddObservedInterface: collector \"" << this->GetName()
-                                 << "\" is already connected, you cannot add an observed interface" << std::endl;
+        this->Logger()->error("AddObservedInterface: collector \"{}\" is already connected, you cannot add an observed interface",
+                              this->GetName());
         return false;
     }
     CMN_ASSERT(componentPointer);
     CMN_ASSERT(interfacePointer);
-    CMN_LOG_CLASS_INIT_DEBUG << "AddObservedInterface: adding interface \""
-                             << componentPointer->GetName() << "."
-                             << interfacePointer->GetName() << "\"" << std::endl;
+    this->Logger()->debug("AddObservedInterface: adding interface \"{}.{}\"",
+                          componentPointer->GetName(), interfacePointer->GetName());
     // get all event names
     typedef std::vector<std::string> VectorOfNames;
     typedef VectorOfNames::const_iterator NameIterator;
@@ -368,8 +367,8 @@ bool mtsCollectorEvent::AddObservedEventVoid(const mtsComponent * componentPoint
 {
     // check if this task has already been connected
     if (this->ConnectedFlag) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddObservedEventVoid: collector \"" << this->GetName()
-                                 << "\" is already connected, you cannot add an observed event" << std::endl;
+        this->Logger()->error("AddObservedEventVoid: collector \"{}\" is already connected, you cannot add an observed event",
+                              this->GetName());
         return false;
     }
     CMN_ASSERT(componentPointer);
@@ -377,16 +376,13 @@ bool mtsCollectorEvent::AddObservedEventVoid(const mtsComponent * componentPoint
     const auto events = interfacePointer->GetNamesOfEventsVoid();
     const auto found = std::find(events.begin(), events.end(), eventName);
     if (found == events.end()) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddObservedEventVoid: can't find event " << eventName
-                                 << " for component " << componentPointer->GetName() << ", interface "
-                                 << interfacePointer->GetName() << ".  Available events "
-                                 << cmnDataVectorHumanReadable(events) << std::endl;
+        this->Logger()->error("AddObservedEventVoid: can't find event {} for component {}, interface {}.  Available events {}",
+                              eventName, componentPointer->GetName(), interfacePointer->GetName(),
+                              cmnDataVectorHumanReadable(events));
         return false;
     }
-    CMN_LOG_CLASS_INIT_DEBUG << "AddObservedEventVoid: adding event     \"" // extra spaces added for alignment
-                             << componentPointer->GetName() << "."
-                             << interfacePointer->GetName() << "."
-                             << eventName << "\"" << std::endl;
+    this->Logger()->debug("AddObservedEventVoid: adding event     \"{}.{}.{}\"", // extra spaces added for alignment
+                          componentPointer->GetName(), interfacePointer->GetName(), eventName);
     // create a CollectorEventvoid object
     CollectorEventVoid * collector = new CollectorEventVoid(componentPointer->GetName(), interfacePointer->GetName(), eventName,
                                                             this->EventCounter, this);
@@ -405,8 +401,8 @@ bool mtsCollectorEvent::AddObservedEventWrite(const mtsComponent * componentPoin
 {
     // check if this task has already been connected
     if (this->ConnectedFlag) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddObservedEventWrite: collector \"" << this->GetName()
-                                 << "\" is already connected, you cannot add an observed event" << std::endl;
+        this->Logger()->error("AddObservedEventWrite: collector \"{}\" is already connected, you cannot add an observed event",
+                              this->GetName());
         return false;
     }
     CMN_ASSERT(componentPointer);
@@ -414,16 +410,13 @@ bool mtsCollectorEvent::AddObservedEventWrite(const mtsComponent * componentPoin
     const auto events = interfacePointer->GetNamesOfEventsWrite();
     const auto found = std::find(events.begin(), events.end(), eventName);
     if (found == events.end()) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddObservedEventWrite: can't find event " << eventName
-                                 << " for component " << componentPointer->GetName() << ", interface "
-                                 << interfacePointer->GetName() << ".  Available events "
-                                 << cmnDataVectorHumanReadable(events) << std::endl;
+        this->Logger()->error("AddObservedEventWrite: can't find event {} for component {}, interface {}.  Available events {}",
+                              eventName, componentPointer->GetName(), interfacePointer->GetName(),
+                              cmnDataVectorHumanReadable(events));
         return false;
     }
-    CMN_LOG_CLASS_INIT_DEBUG << "AddObservedEventWrite: adding event    \"" // extra spaces added for alignment
-                             << componentPointer->GetName() << "."
-                             << interfacePointer->GetName() << "."
-                             << eventName << "\"" << std::endl;
+    this->Logger()->debug("AddObservedEventWrite: adding event    \"{}.{}.{}\"", // extra spaces added for alignment
+                          componentPointer->GetName(), interfacePointer->GetName(), eventName);
     // create a CollectorEventWrite object
     CollectorEventWrite * collector = new CollectorEventWrite(componentPointer->GetName(), interfacePointer->GetName(), eventName,
                                                               this->EventCounter, this);
@@ -453,18 +446,14 @@ bool mtsCollectorEvent::Connect(void)
         for (iterInterfaces = iterComponents->second->begin();
              iterInterfaces != endInterfaces;
              iterInterfaces++) {
-            CMN_LOG_CLASS_INIT_DEBUG << "Connect: connecting required interface \""
-                                     << this->GetName() << "::" << iterInterfaces->second->GetName()
-                                     << "\" to \""
-                                     << iterComponents->first << "::" << iterInterfaces->first
-                                     << "\"" << std::endl;
+            this->Logger()->debug("Connect: connecting required interface \"{}::{}\" to \"{}::{}\"",
+                                  this->GetName(), iterInterfaces->second->GetName(),
+                                  iterComponents->first, iterInterfaces->first);
             if (GetManagerComponentServices()->Connect(this->GetName(), iterInterfaces->second->GetName(),
                                                        iterComponents->first, iterInterfaces->first)) {
-                CMN_LOG_CLASS_INIT_ERROR << "Connect: connect failed for required interface \""
-                                         << this->GetName() << "::" << iterInterfaces->second->GetName()
-                                         << "\" to \""
-                                         << iterComponents->first << "::" << iterInterfaces->first
-                                         << "\"" << std::endl;
+                this->Logger()->error("Connect: connect failed for required interface \"{}::{}\" to \"{}::{}\"",
+                                      this->GetName(), iterInterfaces->second->GetName(),
+                                      iterComponents->first, iterInterfaces->first);
                 return false;
             }
         }
@@ -543,11 +532,11 @@ void mtsCollectorEvent::PrintHeader(const CollectorFileFormat & fileFormat)
 
         // In case of using binary format
         if (fileFormat == COLLECTOR_FILE_FORMAT_BINARY) {
-            CMN_LOG_CLASS_INIT_ERROR << "PrintHeader: binary format not supported yet" << std::endl;
+            this->Logger()->error("PrintHeader: binary format not supported yet");
         }
     } else {
-        CMN_LOG_CLASS_RUN_ERROR << "PrintHeader: output stream for collector \""
-                                << this->GetName() << "\" is not available." << std::endl;
+        this->Logger()->error("PrintHeader: output stream for collector \"{}\" is not available.",
+                              this->GetName());
     }
     this->FirstRunningFlag = false;
 }
@@ -558,14 +547,16 @@ void mtsCollectorEvent::StartCollection(double delay)
     const auto currentTime = std::chrono::steady_clock::now();
     if (delay == 0.0) {
         this->SetCollecting(true, currentTime);
-        CMN_LOG_CLASS_RUN_DEBUG << "StartCollection: starting collection now (" << durationToSeconds(currentTime.time_since_epoch()) << ")" << std::endl;
+        this->Logger()->debug("StartCollection: starting collection now ({})",
+                              durationToSeconds(currentTime.time_since_epoch()));
     } else {
         const std::chrono::duration<double> delay_d(delay);
         const auto delay_t = std::chrono::duration_cast<std::chrono::steady_clock::duration>(delay_d);
         this->ScheduledStartTime = currentTime + delay_t;
 
         const auto relative_start = ScheduledStartTime->time_since_epoch();
-        CMN_LOG_CLASS_RUN_DEBUG << "StartCollection: collection scheduled to start at " << durationToSeconds(relative_start) << std::endl;
+        this->Logger()->debug("StartCollection: collection scheduled to start at {}",
+                              durationToSeconds(relative_start));
     }
 }
 
@@ -575,14 +566,16 @@ void mtsCollectorEvent::StopCollection(double delay)
     const auto currentTime = std::chrono::steady_clock::now();
     if (delay == 0.0) {
         this->SetCollecting(false, currentTime);
-        CMN_LOG_CLASS_RUN_DEBUG << "StopCollection: stopping collection now (" << durationToSeconds(currentTime.time_since_epoch()) << ")" << std::endl;
+        this->Logger()->debug("StopCollection: stopping collection now ({})",
+                              durationToSeconds(currentTime.time_since_epoch()));
     } else {
         const std::chrono::duration<double> delay_d(delay);
         const auto delay_t = std::chrono::duration_cast<std::chrono::steady_clock::duration>(delay_d);
         this->ScheduledStopTime = currentTime + delay_t;
 
         const auto relative_stop = ScheduledStopTime->time_since_epoch();
-        CMN_LOG_CLASS_RUN_DEBUG << "StopCollection: collection scheduled to stop at " << durationToSeconds(relative_stop) << std::endl;
+        this->Logger()->debug("StopCollection: collection scheduled to stop at {}",
+                              durationToSeconds(relative_stop));
     }
 }
 

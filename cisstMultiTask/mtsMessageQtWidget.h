@@ -48,7 +48,7 @@ protected:
 class CISST_EXPORT mtsMessageQtWidgetComponent: public mtsMessageQtWidget, public mtsComponent
 {
     Q_OBJECT;
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     mtsMessageQtWidgetComponent(const std::string & componentName);

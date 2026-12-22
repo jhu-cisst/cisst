@@ -21,18 +21,18 @@
 
 int main(int argc, char *argv[]) {
     // log configuration
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_DEBUG);
-    cmnLogger::AddChannel(std::cout, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::SetDefaultLogFileLevel(spdlog::level::debug);
+    cmnLog::AddStdOut(spdlog::level::warn);
 
     // set the log level of detail on select tasks
-    cmnLogger::SetMaskClass("sineTask", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("mtsManagerLocal", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("mtsManagerGlobal", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("mtsCollectorQtComponent", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("mtsCollectorState", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("mtsCollectorEvent", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("mtsStateTable", CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLoggerLevel("sineTask", spdlog::level::trace);
+    cmnLog::SetLoggerLevel("mtsManagerLocal", spdlog::level::trace);
+    cmnLog::SetLoggerLevel("mtsManagerGlobal", spdlog::level::trace);
+    cmnLog::SetLoggerLevel("mtsCollectorQtComponent", spdlog::level::trace);
+    cmnLog::SetLoggerLevel("mtsCollectorState", spdlog::level::trace);
+    cmnLog::SetLoggerLevel("mtsCollectorEvent", spdlog::level::trace);
+    cmnLog::SetLoggerLevel("mtsStateTable", spdlog::level::trace);
 
     // create Qt application
     QApplication application(argc, argv);
@@ -97,7 +97,7 @@ int main(int argc, char *argv[]) {
     componentManager->Cleanup();
 
     // stop all logs
-    cmnLogger::SetMask(CMN_LOG_ALLOW_NONE);
+    cmnLog::Shutdown();
 
     return 0;
 }

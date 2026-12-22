@@ -16,7 +16,7 @@
 
 #include <cisstCommon/cmnPortability.h>
 #include <cisstCommon/cmnForwardDeclarations.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 
 #include <iostream>
 #include <sstream>
@@ -120,14 +120,6 @@ class CISST_EXPORT cmnClassRegister {
     RegisterInstance(cmnClassServicesBase * classServicesPointer,
                      const std::string & className);
 
-    /*! Instance specific implementation of SetLogMaskClassAll
-      \sa SetLogMaskClassAll */
-    bool SetLogMaskClassAllInstance(cmnLogMask mask);
-
-    /*! Instance specific implementation of SetLogMaskClassMatching.
-      \sa SetLogMaskClassMatching */
-    bool SetLogMaskClassMatchingInstance(const std::string & stringToMatch, cmnLogMask mask);
-
     /*! Instance specific implementation of ToString.
       \sa ToString */
     std::string ToStringInstance(void) const;
@@ -197,44 +189,6 @@ protected:
                                             className);
     }
 
-
-    /*! The SetLogMaskClass method allows the user to specify the log
-      mask for a specific class. It checks to see if the class is
-      registered. If so, it updates the cmnClassServices object
-      directly. Otherwise, it log a warning message.
-
-      \param className The name of the class
-      \param mask The log mask to be applied
-
-      \return bool True if the class is registered.
-    */
-    static bool SetLogMaskClass(const std::string & className, cmnLogMask mask);
-
-    /*! The SetLogMaskClassAll method allows the user to specify the
-      log mask for all registered classes.
-
-      \param mask The log mask to be applied
-
-      \return bool True if there is at least one class log mask was
-      modified
-    */
-    static inline bool SetLogMaskClassAll(cmnLogMask mask) {
-        return Instance()->SetLogMaskClassAllInstance(mask);
-    }
-
-    /*! The SetLogMaskClassMatching method allows the user to specify
-      the log mask for all classes with a name matching a given
-      string.  The string matching is case sensitive (exact match).
-
-      \param stringToMatch A string found in class names (e.g. "cmn")
-      \param mask The log mask to be applied
-
-      \return bool True if there is at least one class log mask was
-      modified
-    */
-    static inline bool SetLogMaskClassMatching(const std::string & stringToMatch, cmnLogMask mask) {
-        return Instance()->SetLogMaskClassMatchingInstance(stringToMatch, mask);
-    }
 
     /*! Get the class services by name. Returns null if the class is
       not registered.

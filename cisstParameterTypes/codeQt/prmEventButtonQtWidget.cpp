@@ -91,16 +91,15 @@ void prmEventButtonQtWidgetComponent::SetNumberOfColumns(const size_t nbColumns)
         this->NumberOfColumns = nbColumns;
         return;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "SetNumberOfColumns: can't change number of columns after elements have been added" << std::endl;
+    this->Logger()->error("SetNumberOfColumns: can't change number of columns after elements have been added");
 }
 
 bool prmEventButtonQtWidgetComponent::AddEventButton(const std::string & buttonName)
 {
     mtsInterfaceRequired * interfaceRequired = this->AddInterfaceRequired(buttonName);
     if (!interfaceRequired) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddEventButton: unable to add required interface named \""
-                                 << buttonName << "\", make sure this event has not been added already"
-                                 << std::endl;
+        this->Logger()->error("AddEventButton: unable to add required interface named \"{}\", make sure this event has not been added already",
+                              buttonName);
         return false;
     }
 

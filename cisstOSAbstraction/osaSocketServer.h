@@ -31,7 +31,6 @@
 #define _osaSocketServer_h
 
 #include <cisstCommon/cmnClassRegister.h>
-#include <cisstCommon/cmnLogger.h>
 #include <cisstCommon/cmnPortability.h>
 #include <cisstOSAbstraction/osaSocket.h>
 // always include last
@@ -39,7 +38,7 @@
 
 class CISST_EXPORT osaSocketServer: public cmnGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
  public:
     /*! \brief Default constructor */

@@ -21,7 +21,7 @@
 
 class CISST_EXPORT sineTaskWithDelay: public mtsComponentAddLatency {
     // used to control the log level, "Run Error" by default
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
     void Init(void);
 
  public:

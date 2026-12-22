@@ -11,7 +11,6 @@
 
 #include <cisstCommon/cmnPortability.h>
 #include <cisstCommon/cmnUnits.h>
-#include <cisstCommon/cmnLogger.h>
 
 #include <cisstOSAbstraction/osaTime.h>
 

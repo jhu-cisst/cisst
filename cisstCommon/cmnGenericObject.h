@@ -16,11 +16,13 @@
 
 #include <cisstCommon/cmnPortability.h>
 #include <cisstCommon/cmnForwardDeclarations.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnThrow.h>
 #include <cisstCommon/cmnDataFormat.h>
 
 #include <string>
+#include <string_view>
+#include <type_traits>
 #include <iostream>
 
 #include <json/json.h>
@@ -82,11 +84,10 @@ public:
     virtual void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat,
                                    const cmnDataFormat & remoteFormat);
 
-    /*! Get the multiplexer to use for logging.  This is used by the
-      macro CMN_LOG_CLASS to determine the log destination.  By
-      default, it uses cmnLogger.  This method can be overloaded to
-      define a log file/stream per object. */
-    virtual cmnLogger::StreamBufType * GetLogMultiplexer(void) const;
+    /*! Return the spdlog logger for this object. By default, returns the
+      per-class logger from `Services()->Logger()`; `mtsComponent` overrides
+      this to return the per-component instance logger. */
+    virtual const std::shared_ptr<spdlog::logger> & Logger(void) const;
 
     virtual void SerializeTextJSON(Json::Value & CMN_UNUSED(jsonValue)) const {};
     virtual void DeSerializeTextJSON(const Json::Value & CMN_UNUSED(jsonValue))
@@ -100,6 +101,26 @@ std::ostream & operator << (std::ostream & output,
                             const cmnGenericObject & object) {
     output << object.HumanReadable();
     return output;
+}
+
+namespace cmnFmtDetail {
+template <typename T, typename = void>
+struct has_human_readable : std::false_type {};
+template <typename T>
+struct has_human_readable<T, std::void_t<decltype(std::declval<const T &>().HumanReadable())>>
+    : std::is_convertible<decltype(std::declval<const T &>().HumanReadable()), std::string> {};
+} // namespace cmnFmtDetail
+
+namespace fmt {
+template <typename T>
+struct formatter<T, char, std::enable_if_t<cmnFmtDetail::has_human_readable<T>::value>>
+    : formatter<std::string_view> {
+    template <typename FormatContext>
+    auto format(const T & object, FormatContext & ctx) const {
+        const std::string text = object.HumanReadable();
+        return formatter<std::string_view>::format(text, ctx);
+    }
+};
 }
 
 

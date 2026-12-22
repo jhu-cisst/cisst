@@ -89,8 +89,8 @@ class cmnXMLPathData;
   */
 class CISST_EXPORT cmnXMLPath: public cmnGenericObject
 {
-    /*! Register this class with a default log mask */
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    /*! Register this class */
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 protected:
     cmnXMLPathData * Data;

@@ -34,7 +34,7 @@ class mtsComponentPointer;
 
 class CISST_EXPORT mtsManagerComponent : public mtsManagerComponentBase
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 protected:
 

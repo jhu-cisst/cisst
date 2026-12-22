@@ -22,7 +22,7 @@ template <class _elementType>
 class prmMaskedVector: public mtsGenericObject
 {
     // declare services, requires dynamic creation
-    CMN_DECLARE_SERVICES_EXPORT_ALWAYS(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES_EXPORT_ALWAYS(CMN_DYNAMIC_CREATION);
 
 public:
     typedef mtsGenericObject BaseType;

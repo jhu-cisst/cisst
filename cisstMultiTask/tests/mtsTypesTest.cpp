@@ -16,7 +16,7 @@
 #include <sstream>
 
 class mtsTypesTestServer: public mtsTaskFromCallback {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_ALL);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
     inline mtsTypesTestServer(const std::string & name = "server"):
@@ -62,7 +62,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(mtsTypesTestServer);
 CMN_IMPLEMENT_SERVICES(mtsTypesTestServer);
 
 class mtsTypesTestClient: public mtsTaskFromCallback {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_ALL);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
     inline mtsTypesTestClient(const std::string & name = "client"):

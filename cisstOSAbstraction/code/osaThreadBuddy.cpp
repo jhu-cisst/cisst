@@ -9,7 +9,7 @@
 #include <cstring>
 
 #include <cisstCommon/cmnUnits.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstOSAbstraction/osaThreadBuddy.h>
 
 #if (CISST_OS == CISST_WINDOWS)
@@ -87,10 +87,7 @@ osaThreadBuddyInternals::osaThreadBuddyInternals() {
         TIMER_ALL_ACCESS
     );
     if (!WaitTimer) {
-        CMN_LOG_INIT_ERROR << CMN_LOG_DETAILS
-                          << "CreateWaitableTimerExW failed: "
-                          << GetLastError()
-                          << std::endl;
+        cmnLog::Logger()->error("osaThreadBuddyInternals: CreateWaitableTimerExW failed: {}", GetLastError());
         return;
     }
 #endif
@@ -114,10 +111,7 @@ void osaThreadBuddyInternals::setTimerPeriod(double period_in_seconds) {
     BOOL success = SetWaitableTimer(WaitTimer, &DueTime, (LONG)period_ms, NULL, NULL, FALSE);
 
     if (!success) {
-        CMN_LOG_RUN_ERROR << CMN_LOG_DETAILS
-                          << "SetWaitableTimer failed: "
-                          << GetLastError()
-                          << std::endl;
+        cmnLog::Logger()->error("osaThreadBuddyInternals::setTimerPeriod: SetWaitableTimer failed: {}", GetLastError());
         return;
     }
 #elif (CISST_OS == CISST_DARWIN)
@@ -183,8 +177,8 @@ void osaThreadBuddy::MakeHardRealTime(void)
 
     int result = pthread_setschedparam(native_handle, SCHED_FIFO, &param);
     if (result != 0) {
-        CMN_LOG_RUN_ERROR << "Failed to set thread to real-time priority: " 
-                  << std::strerror(result) << " (Muwst run with sudo/CAP_SYS_NICE)\n";
+        cmnLog::Logger()->error("osaThreadBuddy::MakeHardRealTime: failed to set thread to real-time priority: {} (must run with sudo/CAP_SYS_NICE)",
+                                std::strerror(result));
     }
 #else
     // Mach support for Mac OS?
@@ -202,8 +196,8 @@ void osaThreadBuddy::MakeSoftRealTime(void)
 
     int result = pthread_setschedparam(native_handle, SCHED_FIFO, &param);
     if (result != 0) {
-        CMN_LOG_RUN_ERROR << "Failed to set thread to real-time priority: " 
-                  << std::strerror(result) << " (Muwst run with sudo/CAP_SYS_NICE)\n";
+        cmnLog::Logger()->error("osaThreadBuddy::MakeSoftRealTime: failed to set thread to real-time priority: {} (must run with sudo/CAP_SYS_NICE)",
+                                std::strerror(result));
     }
 #else
     // Mach support for Mac OS?

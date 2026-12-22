@@ -51,7 +51,7 @@ void mtsFunctionBase::ThreadSignalWait(void) const
     if (this->ThreadSignal) {
         this->ThreadSignal->Wait();
     } else {
-        CMN_LOG_RUN_WARNING << "mtsFunctionBase::ThreadSignalWait: no thread signal available, function will not block!" << std::endl; 
+        cmnLog::Logger()->warn("mtsFunctionBase::ThreadSignalWait: no thread signal available, function will not block!");
     }
 }
 

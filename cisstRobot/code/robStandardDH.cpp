@@ -15,6 +15,7 @@ http://www.cisst.org/cisst/license.txt.
 
 #include <cisstCommon/cmnConstants.h>
 #include <cisstCommon/cmnJointType.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstRobot/robStandardDH.h>
 
 #include <Eigen/Geometry>
@@ -86,9 +87,8 @@ std::optional<robStandardDH> robStandardDH::Read(const Json::Value& config)
         return std::tolower(c);
     });
     if (mode != "active" && mode != "passive") {
-        CMN_LOG_INIT_ERROR << CMN_LOG_DETAILS << ": unknown joint mode. Got "
-                           << mode << ", expected 'active' or 'passive'"
-                           << std::endl;
+        cmnLog::Logger()->error("robStandardDH::Read: unknown joint mode. Got {}, expected 'active' or 'passive'",
+                                mode);
         return {};
     }
 
@@ -97,8 +97,8 @@ std::optional<robStandardDH> robStandardDH::Read(const Json::Value& config)
     const auto joint_type =
         jointTypeFromString(config.get("type", "").asString());
     if (!joint_type) {
-        CMN_LOG_INIT_ERROR << CMN_LOG_DETAILS << ": Expected a joint type. Got "
-                           << config.get("type", "") << " instead" << std::endl;
+        cmnLog::Logger()->error("robStandardDH::Read: expected a joint type. Got '{}' instead",
+                                config.get("type", "").asString());
         return {};
     }
 

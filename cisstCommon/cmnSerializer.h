@@ -17,6 +17,7 @@
 #include <cisstCommon/cmnPortability.h>
 #include <cisstCommon/cmnTypeTraits.h>
 #include <cisstCommon/cmnGenericObject.h>
+#include <list>
 #include <cisstCommon/cmnClassRegister.h>
 #include <cisstCommon/cmnThrow.h>
 
@@ -54,7 +55,7 @@
   \sa cmnDeSerializer cmnGenericObject
 */
 class CISST_EXPORT cmnSerializer: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
 

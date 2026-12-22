@@ -11,7 +11,7 @@
 #include <cisstMultiTask/mtsComponentAddLatency.h>
 
 class serverWithDelay: public mtsComponentAddLatency {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
  public:
     serverWithDelay(const std::string & componentName, double period); 

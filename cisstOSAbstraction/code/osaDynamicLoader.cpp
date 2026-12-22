@@ -13,7 +13,7 @@
 #include <cisstConfig.h>
 
 #include <cisstCommon/cmnPortability.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnSearchPath.h>
 
 #if (CISST_OS == CISST_WINDOWS)
@@ -34,8 +34,11 @@ inline void *OpenLibrary(const char *libname)
        { return dlopen(libname, RTLD_LAZY); }  // could be RTLD_NOW
 inline void CloseLibrary(void *handle)
        { dlclose(handle); }
-inline const char *GetTheError()
-       { return dlerror(); }
+inline std::string GetTheError()
+{
+    const char * err = dlerror();
+    return err ? err : "unknown";
+}
 #endif
 
 bool osaDynamicLoader::Load(const std::filesystem::path& library_file)
@@ -52,7 +55,7 @@ bool osaDynamicLoader::Load(const std::filesystem::path& library_file)
 
     handle = OpenLibrary(library_file.c_str());
     if (!handle) {
-        CMN_LOG_INIT_ERROR << "osaDynamicLoader: cannot open library " << full_path << ", error = " << GetTheError() << std::endl;
+        cmnLog::Logger()->error("osaDynamicLoader::Load: cannot open library {}, error = {}", full_path, GetTheError());
         return false;
     }
 
@@ -60,9 +63,9 @@ bool osaDynamicLoader::Load(const std::filesystem::path& library_file)
     wchar_t module_name[MAX_PATH];
     GetModuleFileNameW((HMODULE)handle, (LPWSTR)module_name, MAX_PATH);
     std::filesystem::path module_path(module_name);
-    CMN_LOG_INIT_VERBOSE << "osaDynamicLoader: loading " << pathToUTF8(module_path) << std::endl;
+    cmnLog::Logger()->info("osaDynamicLoader::Load: loading {}", pathToUTF8(module_path));
 #else
-    CMN_LOG_INIT_VERBOSE << "osaDynamicLoader: loading " << full_path << std::endl;
+    cmnLog::Logger()->info("osaDynamicLoader::Load: loading {}", full_path);
 #endif
     return true;
 }

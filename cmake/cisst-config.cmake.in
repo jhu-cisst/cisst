@@ -216,6 +216,10 @@ if ("cisstCommon" IN_LIST _cisst_components_to_load AND NOT TARGET JsonCpp::Json
   find_dependency (jsoncpp CONFIG)
 endif ()
 
+if ("cisstCommon" IN_LIST _cisst_components_to_load AND NOT TARGET spdlog::spdlog)
+  find_dependency (spdlog CONFIG)
+endif ()
+
 if ("cisstTestsDriver" IN_LIST _cisst_components_to_load)
   find_dependency (CppUnit MODULE)
 endif ()

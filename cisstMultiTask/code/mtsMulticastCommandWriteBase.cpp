@@ -13,21 +13,18 @@ bool mtsMulticastCommandWriteBase::AddCommand(BaseType * command) {
     if (command) {
         VectorType::iterator it = std::find(Commands.begin(), Commands.end(), command);
         if (it != Commands.end()) {
-            CMN_LOG_INIT_WARNING << "Class mtsMulticastCommandWriteBase: AddCommand: command " 
-                                 << command->GetName() << " already added" << std::endl;
+            cmnLog::Logger()->warn("mtsMulticastCommandWriteBase::AddCommand: command {} already added", command->GetName());
             return false;
         }
         // check if the command already has an argument prototype
         if (command->GetArgumentPrototype()) {
             CMN_ASSERT(this->GetArgumentPrototype());
             if (command->GetArgumentPrototype()->Services() != this->GetArgumentPrototype()->Services()) {
-                CMN_LOG_INIT_ERROR << "Class mtsMulticastCommandWriteBase: AddCommand(" << command->GetName()
-                                   << "): command argument types don't match, multicast command "
-                                   << this->GetName() << " uses "
-                                   << this->GetArgumentPrototype()->Services()->GetName()
-                                   << " but the command added (event handler potentially) uses "
-                                   << command->GetArgumentPrototype()->Services()->GetName()
-                                   << std::endl;
+                cmnLog::Logger()->error("mtsMulticastCommandWriteBase::AddCommand({}): command argument types don't match, multicast command {} uses {} but the command added uses {}",
+                                      command->GetName(),
+                                      this->GetName(),
+                                      this->GetArgumentPrototype()->Services()->GetName(),
+                                      command->GetArgumentPrototype()->Services()->GetName());
                 return false;
             } else {
                 // copy the multicast command prototype to each added command using in place new

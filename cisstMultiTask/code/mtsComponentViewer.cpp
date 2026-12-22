@@ -55,7 +55,7 @@ void mtsComponentViewer::Run(void)
     if (!UDrawPipeConnected) {
        ConnectToUDrawGraph();
        if (UDrawPipeConnected) {
-           CMN_LOG_CLASS_INIT_VERBOSE << "Run: Sending all info" << std::endl;
+           this->Logger()->info("Run: Sending all info");
            SendAllInfo();
        }
     }
@@ -71,12 +71,12 @@ void mtsComponentViewer::Cleanup(void)
     if (UDrawPipeConnected) {
         if (!ReaderThreadFinished) {
             ReaderThreadFinished = true;
-            CMN_LOG_CLASS_RUN_VERBOSE << "Waiting for reader thread to finish" << std::endl;
+            this->Logger()->info("Waiting for reader thread to finish");
             ReaderThread.join();
         }
         UDrawPipe.Close();
         UDrawPipeConnected = false;
-        CMN_LOG_CLASS_RUN_WARNING << "Exited" << std::endl;
+        this->Logger()->warn("Exited");
     }
 }
 
@@ -88,7 +88,7 @@ void mtsComponentViewer::AddComponentHandler(const mtsDescriptionComponent &comp
         {
             mtsComponentState componentState = ManagerComponentServices->ComponentGetState(componentInfo);
             std::string buffer = GetComponentInUDrawGraphFormat(componentInfo.ComponentName, componentState);
-            CMN_LOG_CLASS_RUN_VERBOSE << "Sending " << buffer << std::endl;
+            this->Logger()->info("Sending {}", buffer);
             WriteString(UDrawPipe, buffer);
         }
     }
@@ -100,7 +100,7 @@ void mtsComponentViewer::RemoveComponentHandler(const mtsDescriptionComponent &c
         std::string message("graph(update([delete_node(\"");
         message.append(componentInfo.ComponentName);
         message.append("\")], []))\n");
-        CMN_LOG_CLASS_INIT_VERBOSE << "Sending " << message << std::endl;
+        this->Logger()->info("Sending {}", message);
         WriteString(UDrawPipe, message);
     }
 }
@@ -113,7 +113,7 @@ void mtsComponentViewer::ChangeStateHandler(const mtsComponentStateChange &compo
         buffer.append("\", [");
         buffer.append(GetStateInUDrawGraphFormat(componentStateChange.NewState));
         buffer.append("])]))\n");
-        CMN_LOG_CLASS_RUN_VERBOSE << "Sending " << buffer << std::endl;
+        this->Logger()->info("Sending {}", buffer);
         WriteString(UDrawPipe, buffer);
     }
 }
@@ -124,7 +124,7 @@ void mtsComponentViewer::AddConnectionHandler(const mtsDescriptionConnection &co
         {
             if (connection.Server.InterfaceName != mtsManagerComponentBase::InterfaceNames::InterfaceInternalProvided) {
                 std::string buffer = GetConnectionInUDrawGraphFormat(connection);
-                CMN_LOG_CLASS_RUN_VERBOSE << "Sending " << buffer << std::endl;
+                this->Logger()->info("Sending {}", buffer);
                 WriteString(UDrawPipe, buffer);
             }
         }
@@ -153,7 +153,7 @@ void mtsComponentViewer::RemoveConnectionHandler(const mtsDescriptionConnection 
         std::string message("graph(update([],[delete_edge(\"");
         message.append(UDrawEdgeName(connection));
         message.append("\")]))\n");
-        CMN_LOG_CLASS_INIT_VERBOSE << "Sending " << message << std::endl;
+        this->Logger()->info("Sending {}", message);
         WriteString(UDrawPipe, message);
     }
 }
@@ -181,7 +181,7 @@ bool mtsComponentViewer::ConnectToUDrawGraph(void)
 
         ProcessResponse();
         if (WaitingForResponse) {
-            CMN_LOG_CLASS_RUN_ERROR << "ConnectToUDrawGraph: Failed to receive response" << std::endl;
+            this->Logger()->error("ConnectToUDrawGraph: Failed to receive response");
         }
 
         /// Now initialize the system
@@ -202,7 +202,7 @@ bool mtsComponentViewer::ConnectToUDrawGraph(void)
         // Following is an example of how to create a TCL/TK window; in this case, a window with a single button "Connect"
         // that returns the message "connectPressed".
         // WriteString(UDrawPipe, "tcl(eval(\"button .b -text Connect -command {uDrawGraph tcl_answer connectPressed} ; pack .b\"))\n"); 
-        CMN_LOG_CLASS_INIT_VERBOSE << "Connected to UDraw(Graph)" << std::endl;
+        this->Logger()->info("Connected to UDraw(Graph)");
     }
     return UDrawPipeConnected;
 }
@@ -234,14 +234,13 @@ void mtsComponentViewer::ReadFromUDrawGraph()
             if (GetState() == mtsComponentState::ACTIVE)
                 ReadyToRead.Wait(3.0);  // 3 second timeout
             else {
-                CMN_LOG_CLASS_INIT_WARNING << "ReadFromUDrawGraph: waiting for ComponentViewer to become active"
-                                           << ", current state = " 
-                                           << GetState().HumanReadable() << std::endl;
+                this->Logger()->warn("ReadFromUDrawGraph: waiting for ComponentViewer to become active, current state = {}",
+                                     GetState().HumanReadable());
                 ReadyToRead.Wait();    // no timeout
             }
         }
         else {
-            CMN_LOG_CLASS_INIT_WARNING << "ReadFromUDrawGraph: not ready to read new responses" << std::endl;
+            this->Logger()->warn("ReadFromUDrawGraph: not ready to read new responses");
             // Wake up Component Viewer just in case
             PostCommandQueuedMethod();
         }
@@ -287,10 +286,10 @@ void mtsComponentViewer::ProcessResponse(void)
             WaitingForResponse = false;
         else if (command == "communication_error") {
             WaitingForResponse = false;
-            CMN_LOG_CLASS_RUN_WARNING << "UDrawGraph error: " << args << std::endl;
+            this->Logger()->warn("UDrawGraph error: {}", args);
         }
         else if (command == "quit") {
-            CMN_LOG_CLASS_RUN_WARNING << "Received quit command from UDrawGraph" << std::endl;
+            this->Logger()->warn("Received quit command from UDrawGraph");
             ReaderThreadFinished = true;
             Kill();
             // mtsTaskFromSignal::Kill should wake up thread (no need to call PostCommandQueuedMethod)
@@ -299,7 +298,7 @@ void mtsComponentViewer::ProcessResponse(void)
             // Remove leading and trailing quotes
             args = args.substr(1, args.size()-2);
             if (args == "redraw") {
-                CMN_LOG_CLASS_RUN_VERBOSE << "Redrawing graph" << std::endl;
+                this->Logger()->info("Redrawing graph");
                 SendAllInfo();
             }
             else if (args == "connectStart") {
@@ -307,11 +306,11 @@ void mtsComponentViewer::ProcessResponse(void)
                 ConnectionStarted = true;
                 ActivateMenuItems();
                 WriteString(UDrawPipe, "window(show_status(\"Starting connection: choose required and provided interfaces\"))\n");
-                CMN_LOG_CLASS_RUN_VERBOSE << "Starting connection -- choose required and provided interfaces" << std::endl;
+                this->Logger()->info("Starting connection -- choose required and provided interfaces");
             }
             else if (args == "connectFinish") {
                 WriteString(UDrawPipe, "window(show_status(\"\"))\n");
-                CMN_LOG_CLASS_RUN_VERBOSE << "Attempting connection: " << ConnectionRequest << std::endl;
+                this->Logger()->info("Attempting connection: {}", ConnectionRequest.HumanReadable());
                 ManagerComponentServices->Connect(ConnectionRequest);
                 ChangeComponentBorder(ConnectionRequest.Client.ComponentName, BORDER_SINGLE);
                 ChangeComponentBorder(ConnectionRequest.Server.ComponentName, BORDER_SINGLE);
@@ -326,7 +325,7 @@ void mtsComponentViewer::ProcessResponse(void)
                 ChangeComponentBorder(ConnectionRequest.Server.ComponentName, BORDER_SINGLE);
                 ConnectionRequest.Init();
                 ActivateMenuItems();
-                CMN_LOG_CLASS_RUN_VERBOSE << "Canceling connection request" << std::endl;
+                this->Logger()->info("Canceling connection request");
             }
         }
         else if (command == "popup_selection_edge") {
@@ -346,11 +345,11 @@ void mtsComponentViewer::ProcessResponse(void)
             ParseArgs(args, arg1, arg2);
             std::string componentName = arg1;
             if (arg2 == "start") {
-                CMN_LOG_CLASS_RUN_WARNING << "Starting component " << arg1 << std::endl;
+                this->Logger()->warn("Starting component {}", arg1);
                 ManagerComponentServices->ComponentStart(componentName);
             }
             else if (arg2 == "stop") {
-                CMN_LOG_CLASS_RUN_WARNING << "Stopping component " << arg1 << std::endl;
+                this->Logger()->warn("Stopping component {}", arg1);
                 ManagerComponentServices->ComponentStop(componentName);
             }
             else if (arg2.compare(0, 9, "Required:") == 0) {
@@ -359,9 +358,8 @@ void mtsComponentViewer::ProcessResponse(void)
                     ConnectionRequest.Client.ComponentName = componentName;
                     ConnectionRequest.Client.InterfaceName = arg2.substr(9);
                     ChangeComponentBorder(ConnectionRequest.Client.ComponentName, BORDER_DOUBLE);
-                    CMN_LOG_CLASS_RUN_VERBOSE << "Selected required interface "
-                                                << componentName << ":"
-                                                << ConnectionRequest.Client.InterfaceName << std::endl;
+                    this->Logger()->info("Selected required interface {}:{}",
+                                         componentName, ConnectionRequest.Client.InterfaceName);
                     ActivateMenuItems();
                 }
             }
@@ -371,30 +369,29 @@ void mtsComponentViewer::ProcessResponse(void)
                     ConnectionRequest.Server.ComponentName = componentName;
                     ConnectionRequest.Server.InterfaceName = arg2.substr(9);
                     ChangeComponentBorder(ConnectionRequest.Server.ComponentName, BORDER_DOUBLE);
-                    CMN_LOG_CLASS_RUN_VERBOSE << "Selected provided interface "
-                                                << componentName << ":"
-                                                << ConnectionRequest.Server.InterfaceName << std::endl;
+                    this->Logger()->info("Selected provided interface {}:{}",
+                                         componentName, ConnectionRequest.Server.InterfaceName);
                     ActivateMenuItems();
                 }
             } else {
-                CMN_LOG_CLASS_RUN_WARNING << "Unhandled popup_selection_node: " << args << std::endl;
+                this->Logger()->warn("Unhandled popup_selection_node: {}", args);
             }
         }
         else if (command == "node_selections_labels") {
             // Node (component) is selected -- no action implemented
-            CMN_LOG_CLASS_RUN_VERBOSE << "Selected component(s): " << args << std::endl;
+            this->Logger()->info("Selected component(s): {}", args);
         }
         else if (command == "edge_selection_label") {
             // Edge (connection) is selected -- no action implemented
-            CMN_LOG_CLASS_RUN_VERBOSE << "Selected connection: " << args << std::endl;
+            this->Logger()->info("Selected connection: {}", args);
         }
         else if (command == "create_edge") {
             // Drag & drop -- not implemented (need a way to select interfaces)
-            CMN_LOG_CLASS_RUN_WARNING << "Create connection: " << args << std::endl;
+            this->Logger()->warn("Create connection: {}", args);
         }
         else {
             // Other actions not implemented
-            CMN_LOG_CLASS_RUN_VERBOSE << "Response: " << UDrawResponse << std::endl;
+            this->Logger()->info("Response: {}", UDrawResponse);
         }
 
         UDrawResponse = "";
@@ -549,7 +546,7 @@ void mtsComponentViewer::ChangeComponentBorder(const std::string &componentName,
         else
             buffer.append("");  // default is single
         buffer.append("\")])]))\n");
-        CMN_LOG_CLASS_RUN_VERBOSE << "Sending " << buffer << std::endl;
+        this->Logger()->info("Sending {}", buffer);
         WriteString(UDrawPipe, buffer);
     }
 }

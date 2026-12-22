@@ -42,33 +42,33 @@ osaSocketServer::osaSocketServer(void)
     WSADATA wsaData;
     retval = WSAStartup(WINSOCKVERSION, &wsaData);
     if (retval != 0) {
-        CMN_LOG_CLASS_RUN_ERROR << "osaSocketServer: WSAStartup failed with error code " << retval << std::endl;
+        this->Logger()->error("osaSocketServer: WSAStartup failed with error code {}", retval);
         return;
     }
 #endif
 
     ServerSocketFD = socket(PF_INET, SOCK_STREAM, 0);
     if (ServerSocketFD == INVALID_SOCKET) {
-        CMN_LOG_CLASS_RUN_ERROR << "osaSocketServer: failed to create a socket" << std::endl;
+        this->Logger()->error("osaSocketServer: failed to create a socket");
     }
-    CMN_LOG_CLASS_RUN_VERBOSE << "osaSocketServer: created socket server " << ServerSocketFD << std::endl;
+    this->Logger()->info("osaSocketServer: created socket server {}", ServerSocketFD);
 
     int optval = 1;
     retval = setsockopt(ServerSocketFD, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&optval), sizeof(optval));
     if (retval == SOCKET_ERROR) {
-        CMN_LOG_CLASS_RUN_ERROR << "osaSocketServer: failed to set socket options" << std::endl;
+        this->Logger()->error("osaSocketServer: failed to set socket options");
     }
 
     // Change to non-blocking socket
 #if (CISST_OS == CISST_WINDOWS)
     unsigned long arg = 1L;
     if (ioctlsocket(ServerSocketFD, FIONBIO, &arg) == SOCKET_ERROR) {
-        CMN_LOG_CLASS_RUN_ERROR << "osaSocketServer: failed to set socket to non-blocking mode" << std::endl;
+        this->Logger()->error("osaSocketServer: failed to set socket to non-blocking mode");
     }
 #else
     int arg=0;
     if (ioctl(ServerSocketFD, FIONBIO, &arg) == -1 ) {
-        CMN_LOG_CLASS_RUN_ERROR << "osaSocketServer: failed to set socket to non-blocking mode" << std::endl;
+        this->Logger()->error("osaSocketServer: failed to set socket to non-blocking mode");
     }
 #endif
 }
@@ -92,7 +92,7 @@ bool osaSocketServer::AssignPort(unsigned short port)
 
     int retval = bind(ServerSocketFD, reinterpret_cast<struct sockaddr *>(&serverAddr), sizeof(serverAddr));
     if (retval == SOCKET_ERROR) {
-        CMN_LOG_CLASS_RUN_ERROR << "AssignPort: failed to bind socket" << std::endl;
+        this->Logger()->error("AssignPort: failed to bind socket");
         return false;
     }
     return true;
@@ -103,7 +103,7 @@ bool osaSocketServer::Listen(int backlog)
 {
     int retval = listen(ServerSocketFD, backlog);
     if (retval == SOCKET_ERROR) {
-        CMN_LOG_CLASS_RUN_ERROR << "Listen: failed to listen" << std::endl;
+        this->Logger()->error("Listen: failed to listen");
         return false;
     }
     return true;
@@ -125,15 +125,13 @@ osaSocket * osaSocketServer::Accept(void)
                 osaSleep(10ms);
             }
             else {
-                CMN_LOG_CLASS_RUN_ERROR << "osaSocketServer::Accept failed, error = "
-                                        << err << std::endl;
+                this->Logger()->error("osaSocketServer::Accept failed, error = {}", err);
                 break;
             }
         }
         else {
             if (numTrials > 0)
-                CMN_LOG_CLASS_RUN_VERBOSE << "osaSocketServer::Accept succeeded after "
-                                          << numTrials << " retries" << std::endl;
+                this->Logger()->info("osaSocketServer::Accept succeeded after {} retries", numTrials);
             break;
         }
     }
@@ -143,7 +141,8 @@ osaSocket * osaSocketServer::Accept(void)
     if (newSocketFD == INVALID_SOCKET) {
         return 0;
     }
-    CMN_LOG_CLASS_INIT_DEBUG << "Accept: connection request accepted " <<  inet_ntoa (serverAddr.sin_addr)<<":"<<ntohs(serverAddr.sin_port) << std::endl;
+    this->Logger()->debug("Accept: connection request accepted {}:{}",
+                          inet_ntoa(serverAddr.sin_addr), ntohs(serverAddr.sin_port));
     osaSocket * newSocket = new osaSocket(&newSocketFD);
     //connected so set the sockets state to true;
     newSocket->Connected = true;
@@ -160,7 +159,7 @@ void osaSocketServer::Close(void)
 #else
         close(ServerSocketFD);
 #endif
-        CMN_LOG_CLASS_RUN_VERBOSE << "Close: closed socket server " << ServerSocketFD << std::endl;
+        this->Logger()->info("Close: closed socket server {}", ServerSocketFD);
         ServerSocketFD = -1;
     }
 }

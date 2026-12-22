@@ -53,7 +53,7 @@ typedef int mtsStateDataId;
  */
 class CISST_EXPORT mtsStateTable: public cmnGenericObject {
 
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     friend class mtsCollectorState;
     friend class mtsComponent;
@@ -68,7 +68,7 @@ class CISST_EXPORT mtsStateTable: public cmnGenericObject {
       the state indices for begin/end. */
     class CISST_EXPORT IndexRange: public mtsGenericObject
     {
-        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
     public:
         mtsStateIndex First;
         mtsStateIndex Last;

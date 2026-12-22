@@ -36,18 +36,18 @@ bool cmnStreamRawParser::Parse(std::istream & inputStream)
         EntryBase eb(inputKey); // MJ: support for gcc 4.6 compilation (not to have -fpermissive)
         it = KeyList.find(&eb);
         if (it == KeyList.end()) {
-            CMN_LOG_INIT_WARNING << "cmnStreamRawParser: unknown keyword '" << inputKey << "'" << std::endl;
+            cmnLog::Logger()->warn("cmnStreamRawParser: unknown keyword '{}'", inputKey);
             inputStream.ignore(256, '\n');  // skip rest of this line, attempt to continue
         }
         else if (!(*it)->Parse(inputStream)) {
-            CMN_LOG_INIT_ERROR << "cmnStreamRawParser: error parsing data for " << inputKey << std::endl;
+            cmnLog::Logger()->error("cmnStreamRawParser: error parsing data for {}", inputKey);
             inputStream.ignore(256, '\n');  // skip rest of this line, attempt to continue
         }
     }
     bool success = true;
     for (it = KeyList.begin(); it != KeyList.end(); it++) {
         if ((*it)->isRequired() && !(*it)->isValid()) {
-            CMN_LOG_INIT_WARNING << "cmnStreamRawParser: missing data for " << (*it)->GetKey() << std::endl;
+            cmnLog::Logger()->warn("cmnStreamRawParser: missing data for {}", (*it)->GetKey());
             success = false;
         }
     }

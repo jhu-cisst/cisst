@@ -8,7 +8,7 @@
 #include <iostream>
 #include <cisstRevision.h>
 #include <cisstCommon/cmnPortability.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 
 
 int main (void) {

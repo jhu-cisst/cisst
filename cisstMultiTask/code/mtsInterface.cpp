@@ -69,8 +69,8 @@ void mtsInterface::AddTag(const std::string & tag)
     if (mtsManagerLocal::GetInstance()->IsValidInterfaceTag(tag)) {
         this->mTags.insert(tag);
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "AddTag: " << tag << " is not a valid interface tag. "
-                                 << "Use mtsManagerLocal::AddValidInterfaceTag to register it." << std::endl;
+        this->Logger()->error("AddTag: {} is not a valid interface tag. Use mtsManagerLocal::AddValidInterfaceTag to register it.",
+                              tag);
     }
 }
 
@@ -78,4 +78,13 @@ void mtsInterface::AddTag(const std::string & tag)
 const std::set<std::string> & mtsInterface::GetTags(void) const
 {
     return this->mTags;
+}
+
+
+const std::shared_ptr<spdlog::logger> & mtsInterface::Logger(void) const
+{
+    if (this->Component) {
+        return this->Component->Logger();
+    }
+    return cmnGenericObject::Logger();
 }

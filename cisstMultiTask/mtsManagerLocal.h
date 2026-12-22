@@ -38,7 +38,7 @@ class ManagerLocalComponent;
 
 class CISST_EXPORT mtsManagerLocal: public cmnGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 private:
     /*! Valid component tags */

@@ -6,9 +6,11 @@
 // Copyright (c) 2002-2018 Johns Hopkins University
 
 #include <fstream>
+#include <sstream>
 
 #include <cisstCommon/cmnClassRegister.h>
 #include <cisstCommon/cmnClassServices.h>
+#include <cisstCommon/cmnLog.h>
 
 cmnClassRegister* cmnClassRegister::Instance(void) {
     // create a static variable
@@ -24,21 +26,18 @@ const std::string * cmnClassRegister::RegisterInstance(cmnClassServicesBase* cla
 
     // check if this class is already registered
     if (existingServicesPointer != 0) {
-        CMN_LOG_INIT_ERROR << "Class cmnClassRegister: Register: class \"" << className
-                           << "\" is already registered.  You should not have this problem, this is a bug!" << std::endl;
+        cmnLog::Logger()->error("cmnClassRegister::Register: class \"{}\" is already registered. You should not have this problem, this is a bug!", className);
     } else {
         std::pair<iterator, bool> insertionResult;
         EntryType newEntry(className, classServicesPointer);
         insertionResult = ServicesContainer.insert(newEntry);
         if (insertionResult.second) {
-            if (cmnLogger::IsCreated()) {
-                CMN_LOG_INIT_VERBOSE << "Class cmnClassRegister: Register: class \"" << className
-                                     << "\" has been registered with Log LoD \"" << cmnLogMaskToString(classServicesPointer->GetLoD()) << "\"" << std::endl;
+            if (cmnLog::IsCreated()) {
+                cmnLog::Logger()->debug("cmnClassRegister::Register: class \"{}\" has been registered", className);
             }
             return &((*insertionResult.first).first);
         } else {
-            CMN_LOG_INIT_ERROR << "Class cmnClassRegister: Register: class \"" << className
-                               << "\" can not be inserted.  You should not have this problem, this is a bug!" << std::endl;
+            cmnLog::Logger()->error("cmnClassRegister::Register: class \"{}\" can not be inserted. You should not have this problem, this is a bug!", className);
         }
     }
     return 0;
@@ -49,82 +48,6 @@ std::string cmnClassRegister::ToStringInstance(void) const {
     std::stringstream outputStream;
     ToStream(outputStream);
     return outputStream.str();
-}
-
-
-bool cmnClassRegister::SetLogMaskClass(const std::string & name, cmnLogMask mask)
-{
-    bool result = false;
-    // see if class is registered.  If so, copy preferences (lod)
-    cmnClassServicesBase* classServicesPointer = FindClassServices(name);
-    if (classServicesPointer != NULL) {
-        classServicesPointer->SetLogMask(mask);
-        result = true;
-        CMN_LOG_INIT_VERBOSE << "Class cmnClassRegister: SetLogMask: class \"" << classServicesPointer->GetName()
-                             << "\" log mask has been set to \""
-                             << cmnLogMaskToString(mask) << "\"" << std::endl;
-    } else {
-        // we need to warn the programmer
-        CMN_LOG_INIT_WARNING << "Class cmnClassRegister: SetLogMask: class \"" << name
-                             << "\" is not registered (yet?) " << std::endl;
-    }
-    return result;
-}
-
-
-bool cmnClassRegister::SetLogMaskClassAllInstance(cmnLogMask mask)
-{
-    iterator iter;
-    const iterator end = ServicesContainer.end();
-    bool result = false;
-    std::string allClasses;
-    cmnClassServicesBase * classServicesPointer;
-    for (iter = ServicesContainer.begin();
-         iter != end;
-         iter++) {
-        classServicesPointer = (*iter).second;
-        if (classServicesPointer != 0) {
-            result = true; // at least one class found
-            classServicesPointer->SetLogMask(mask);
-            allClasses = allClasses + classServicesPointer->GetName() + ", ";
-        }
-    }
-    if (result) {
-        CMN_LOG_INIT_VERBOSE << "Class cmnClassRegister: SetLogMaskClassAll: log mask has been set to \""
-                             << cmnLogMaskToString(mask) << "\" for the following classes: "
-                             << allClasses << std::endl;
-    }
-    return result;
-}
-
-
-bool cmnClassRegister::SetLogMaskClassMatchingInstance(const std::string & stringToMatch, cmnLogMask mask)
-{
-    iterator iter;
-    const iterator end = ServicesContainer.end();
-    bool result = false;
-    std::string allClasses;
-    std::string className;
-    cmnClassServicesBase * classServicesPointer = 0;
-    for (iter = ServicesContainer.begin();
-         iter != end;
-         iter++) {
-        className = (*iter).first;
-        if (className.find(stringToMatch) != std::string::npos) {
-            classServicesPointer = (*iter).second;
-            if (classServicesPointer != 0) {
-                result = true; // at least one class found
-                classServicesPointer->SetLogMask(mask);
-                allClasses = allClasses + className + ", ";
-            }
-        }
-    }
-    if (result) {
-        CMN_LOG_INIT_VERBOSE << "Class cmnClassRegister: SetLogMaskClassMatching: log LoD has been set to \""
-                             << cmnLogMaskToString(classServicesPointer->GetLoD()) << "\" for the following classes matching \""
-                             << stringToMatch << "\": " << allClasses << std::endl;
-    }
-    return result;
 }
 
 
@@ -191,7 +114,6 @@ void cmnClassRegister::ToStreamInstance(std::ostream & outputStream) const
     for (iterator = ServicesContainer.begin(); iterator != end; iterator++) {
         outputStream << " - " << iterator->first
                      << " (typeid name \"" << iterator->second->TypeInfoPointer()->name()
-                     << " from library \"" << iterator->second->GetLibraryName()
-                     << "\", LoD \"" << cmnLogLevelToString(iterator->second->GetLoD()) << "\")" << std::endl;
+                     << "\" from library \"" << iterator->second->GetLibraryName() << "\")" << std::endl;
     }
 }

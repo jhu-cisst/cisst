@@ -8,11 +8,17 @@
 #include <iostream>
 
 #include <cisstCommon/cmnCommandLineOptions.h>
+#include <cisstCommon/cmnLog.h>
 #include "cdgFile.h"
 
 
 int main(int argc, char* argv[])
 {
+    // Do not create cisstLog.txt in build directories during code generation
+    cmnLog::SetDefaultLogFileName("");
+    cmnLog::AddStdErr(spdlog::level::warn);
+    auto logger = cmnLog::GetLogger("cisstDataGenerator");
+
     cmnCommandLineOptions options;
     std::string inputName;
     options.AddOptionOneValue("i", "input", "input file",
@@ -39,7 +45,7 @@ int main(int argc, char* argv[])
 
     std::string errorMessage;
     if (!options.Parse(argc, argv, errorMessage)) {
-        std::cerr << "Error: " << errorMessage << std::endl;
+        logger->error("{}", errorMessage);
         options.PrintUsage(std::cerr);
         return -1;
     }
@@ -50,15 +56,16 @@ int main(int argc, char* argv[])
         exit(1);
     }
 
-    bool verbose;
-    verbose = options.IsSet("verbose");
+    const bool verbose = options.IsSet("verbose");
+    if (verbose) {
+        cmnLog::AddStdOut(spdlog::level::info);
+        logger->set_level(spdlog::level::info);
+    }
 
     std::string headerFull = headerDir + "/" + headerName;
     std::string codeFull = codeDir + "/" + codeName;
 
-    if (verbose) {
-        std::cout << "cisstDataGenerator: generating " << headerFull << " and " << codeFull << " from " << inputName << std::endl;
-    }
+    logger->info("generating {} and {} from {}", headerFull, codeFull, inputName);
 
     file.SetHeader(headerName);
     std::ifstream input(inputName.c_str());
@@ -67,55 +74,48 @@ int main(int argc, char* argv[])
         parseSucceeded = file.ParseFile(input, inputName);
         input.close();
         if (!parseSucceeded) {
-            std::cout << "Error, failed to parse file \"" << inputName << "\"" << std::endl;
+            logger->error("failed to parse file \"{}\"", inputName);
             return -1;
-        } else if (verbose) {
-            std::cout << "cisstDataGenerator: parse succeeded" << std::endl;
         }
+        logger->info("parse succeeded");
     } else {
-        std::cout << "Error, can't open file (read mode)\"" << inputName << "\"" << std::endl;
+        logger->error("can't open file (read mode) \"{}\"", inputName);
         return -1;
     }
 
     if (!file.Validate(errorMessage)) {
-        std::cout << "Error, validation failed:" << errorMessage << std::endl;
+        logger->error("validation failed: {}", errorMessage);
         return -1;
     }
 
     std::ofstream header(headerFull.c_str());
     if (header.is_open()) {
-        if (verbose) {
-            std::cout << "cisstDataGenerator: generating header file \"" << headerFull << "\"" << std::endl;
-        }
+        logger->info("generating header file \"{}\"", headerFull);
         file.GenerateHeader(header);
         header.close();
     } else {
-        std::cout << "Error, can't open file (write) \"" << headerFull << "\"" << std::endl;
+        logger->error("can't open file (write) \"{}\"", headerFull);
         return -1;
     }
 
     std::ofstream code(codeFull.c_str());
     if (code.is_open()) {
-        if (verbose) {
-            std::cout << "cisstDataGenerator: generating code file \"" << codeFull << "\"" << std::endl;
-        }
+        logger->info("generating code file \"{}\"", codeFull);
         file.GenerateCode(code);
         code.close();
     } else {
-        std::cout << "Error, can't open file (write) \"" << codeFull << "\"" << std::endl;
+        logger->error("can't open file (write) \"{}\"", codeFull);
         return -1;
     }
 
     if (options.IsSet("python-file")) {
         std::ofstream python(pythonFile.c_str());
         if (python.is_open()) {
-            if (verbose) {
-                std::cout << "cisstDataGenerator: generating python binding file \"" << pythonFile << "\"" << std::endl;
-            }
+            logger->info("generating python binding file \"{}\"", pythonFile);
             file.GeneratePython(python);
             python.close();
         } else {
-            std::cout << "Error, can't open file (write) \"" << pythonFile << "\"" << std::endl;
+            logger->error("can't open file (write) \"{}\"", pythonFile);
             return -1;
         }
     }

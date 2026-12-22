@@ -205,6 +205,10 @@ if (NOT TARGET JsonCpp::JsonCpp)
   find_package (jsoncpp CONFIG REQUIRED)
 endif ()
 
+if (NOT TARGET spdlog::spdlog)
+  find_package (spdlog CONFIG REQUIRED)
+endif ()
+
 # Use a separate directory to find external dependencies, this allows
 # to include some CMake "use" files without polluting the environment
 add_subdirectory (cisst-dependencies)

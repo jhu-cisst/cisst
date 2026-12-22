@@ -8,6 +8,8 @@
 #include <istream>
 #include <iterator>
 
+#include <spdlog/sinks/basic_file_sink.h>
+
 #include <cisstMultiTask/mtsComponent.h>
 #include <cisstMultiTask/mtsInterfaceProvided.h>
 #include <cisstMultiTask/mtsInterfaceRequired.h>
@@ -41,8 +43,9 @@ mtsComponent::mtsComponent(void):
 void mtsComponent::Initialize(void)
 {
     UseSeparateLogFileFlag = false;
-    LoDMultiplexerStreambuf = 0;
-    LogFile = 0;
+    ForwardSeparateLogToDefault = true;
+    SeparateLogFileSink.reset();
+    m_logger = cmnLog::GetLogger(this->Name.empty() ? "mtsComponent" : this->Name);
 
     ManagerComponentServices = 0;
 
@@ -77,30 +80,27 @@ void mtsComponent::ConfigureJSON(const Json::Value & configuration)
 {
     const Json::Value jsonLog = configuration["log"];
     if (!jsonLog.empty()) {
-        const Json::Value jsonAllow = jsonLog["allow"];
-        if (!jsonAllow.empty()) {
-            const std::string allow = jsonAllow.asString();
-            const std::string className = Services()->GetName();
-            if (allow == "none") {
-                cmnLogger::SetMaskClass(className, CMN_LOG_ALLOW_NONE);
-            } else if (allow == "errors") {
-                cmnLogger::SetMaskClass(className, CMN_LOG_ALLOW_ERRORS);
-            } else if (allow == "errors-and-warnings") {
-                cmnLogger::SetMaskClass(className, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
-            } else if (allow == "verbose") {
-                cmnLogger::SetMaskClass(className, CMN_LOG_ALLOW_VERBOSE);
-            } else if (allow == "debug") {
-                cmnLogger::SetMaskClass(className, CMN_LOG_ALLOW_DEBUG);
-            } else if (allow == "all") {
-                cmnLogger::SetMaskClass(className, CMN_LOG_ALLOW_ALL);
+        const Json::Value jsonLevel = !jsonLog["level"].empty() ? jsonLog["level"] : jsonLog["allow"];
+        if (!jsonLevel.empty()) {
+            const std::string levelStr = jsonLevel.asString();
+            if ((levelStr == "none") || (levelStr == "off")) {
+                this->Logger()->set_level(spdlog::level::off);
+            } else if (levelStr == "critical") {
+                this->Logger()->set_level(spdlog::level::critical);
+            } else if ((levelStr == "errors") || (levelStr == "error") || (levelStr == "err")) {
+                this->Logger()->set_level(spdlog::level::err);
+            } else if ((levelStr == "errors-and-warnings") || (levelStr == "warn") || (levelStr == "warning")) {
+                this->Logger()->set_level(spdlog::level::warn);
+            } else if ((levelStr == "verbose") || (levelStr == "info")) {
+                this->Logger()->set_level(spdlog::level::info);
+            } else if (levelStr == "debug") {
+                this->Logger()->set_level(spdlog::level::debug);
+            } else if ((levelStr == "all") || (levelStr == "trace")) {
+                this->Logger()->set_level(spdlog::level::trace);
             } else {
-                CMN_LOG_CLASS_INIT_ERROR << "ConfigureJSON: failed to configure \""
-                                         << this->GetName()
-                                         << "\", the \"log\":\"allow\" value must be one of: "
-                                         << "none, errors, errors-and-warnings, verbose, debug, all.  We found: \""
-                                         << allow << "\"" << std::endl;
+                this->Logger()->error("ConfigureJSON: failed to configure \"{}\", \"log\":\"level\" (or \"allow\") must be one of: off, critical, error, warn, info, debug, trace (or legacy none, errors, errors-and-warnings, verbose, all). Found: \"{}\"",
+                                      this->GetName(), levelStr);
             }
-
         }
         const Json::Value jsonSeparateFile = jsonLog["separate-file"];
         if (!jsonSeparateFile.empty()) {
@@ -133,8 +133,8 @@ void mtsComponent::AddTag(const std::string & tag)
     if (mtsManagerLocal::GetInstance()->IsValidComponentTag(tag)) {
         this->mTags.insert(tag);
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "AddTag: " << tag << " is not a valid component tag for component \"" << this->GetName() << "\". "
-                                 << "Use mtsManagerLocal::AddValidComponentTag to register it." << std::endl;
+        this->Logger()->error("AddTag: {} is not a valid component tag for component \"{}\". Use mtsManagerLocal::AddValidComponentTag to register it.",
+                              tag, this->GetName());
     }
 }
 
@@ -148,13 +148,28 @@ const std::set<std::string> & mtsComponent::GetTags(void) const
 void mtsComponent::SetName(const std::string & componentName)
 {
     this->Name = componentName;
+    const std::string loggerName = this->Name.empty() ? "mtsComponent" : this->Name;
+    if (this->UseSeparateLogFileFlag && this->SeparateLogFileSink) {
+        const auto level = this->m_logger ? this->m_logger->level() : cmnLog::GetLevel();
+        std::vector<spdlog::sink_ptr> sinks;
+        sinks.push_back(this->SeparateLogFileSink);
+        if (this->ForwardSeparateLogToDefault) {
+            sinks.push_back(cmnLog::GetDistSink());
+        }
+        spdlog::drop(loggerName);
+        this->m_logger = std::make_shared<spdlog::logger>(loggerName, sinks.begin(), sinks.end());
+        this->m_logger->set_level(level);
+        this->m_logger->flush_on(spdlog::level::err);
+        spdlog::register_logger(this->m_logger);
+    } else {
+        this->m_logger = cmnLog::GetLogger(loggerName);
+    }
 }
 
 
 void mtsComponent::Create(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Create: default create method for component \""
-                               << this->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Create: default create method for component \"{}\"", this->GetName());
     this->State = mtsComponentState::READY;
 }
 
@@ -168,8 +183,7 @@ bool mtsComponent::CreateAndWait(double timeoutInSeconds)
 
 void mtsComponent::Start(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Start: default start method for component \""
-                               << this->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Start: default start method for component \"{}\"", this->GetName());
     this->Startup();
     this->State = mtsComponentState::ACTIVE;
 }
@@ -184,16 +198,14 @@ bool mtsComponent::StartAndWait(double timeoutInSeconds)
 
 void mtsComponent::Suspend(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Suspend: default suspend method for component \""
-                               << this->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Suspend: default suspend method for component \"{}\"", this->GetName());
     this->State = mtsComponentState::READY;
 }
 
 
 void mtsComponent::Kill(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Kill: default kill method for component \""
-                               << this->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Kill: default kill method for component \"{}\"", this->GetName());
     this->Cleanup();
     this->State = mtsComponentState::FINISHED;
 }
@@ -208,8 +220,7 @@ bool mtsComponent::KillAndWait(double timeoutInSeconds)
 
 void mtsComponent::Configure(const std::string & CMN_UNUSED(filename))
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: default start method for component \""
-                               << this->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Configure: default configure method for component \"{}\"", this->GetName());
 }
 
 
@@ -219,14 +230,18 @@ std::vector<std::string> mtsComponent::GetNamesOfInterfacesProvided(void) const
 }
 
 
-bool mtsComponent::InterfaceExists(const std::string & interfaceName, cmnLogLevel lod) const
+bool mtsComponent::InterfaceExists(const std::string & interfaceName, spdlog::level::level_enum level) const
 {
     if (this->InterfacesProvided.FindItem(interfaceName)) {
-        CMN_LOG_CLASS(lod) << "InterfaceExists: found a provided interface with name \"" << interfaceName << "\"" << std::endl;
+        if (level != spdlog::level::off) {
+            this->Logger()->log(level, "InterfaceExists: found a provided interface with name \"{}\"", interfaceName);
+        }
         return true;
     }
     if (this->InterfacesRequired.FindItem(interfaceName)) {
-        CMN_LOG_CLASS(lod) << "InterfaceExists: found a required interface with name \"" << interfaceName << "\"" << std::endl;
+        if (level != spdlog::level::off) {
+            this->Logger()->log(level, "InterfaceExists: found a required interface with name \"{}\"", interfaceName);
+        }
         return true;
     }
     return false;
@@ -250,8 +265,8 @@ mtsInterfaceProvided * mtsComponent::AddInterfaceProvidedWithoutSystemEvents(con
                                                                              mtsInterfaceQueueingPolicy queueingPolicy)
 {
     if (this->InterfacesProvided.FindItem(interfaceProvidedName)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceProvided: component " << this->GetName() << " already has an interface named \""
-                                 << interfaceProvidedName << "\"" << std::endl;
+        this->Logger()->error("AddInterfaceProvided: component {} already has an interface named \"{}\"",
+                              this->GetName(), interfaceProvidedName);
         return 0;
     }
     mtsInterfaceProvided * interfaceProvided;
@@ -259,22 +274,21 @@ mtsInterfaceProvided * mtsComponent::AddInterfaceProvidedWithoutSystemEvents(con
         || (queueingPolicy == MTS_COMMANDS_SHOULD_NOT_BE_QUEUED)) {
         interfaceProvided = new mtsInterfaceProvided(interfaceProvidedName, this, MTS_COMMANDS_SHOULD_NOT_BE_QUEUED, 0);
     } else {
-        CMN_LOG_CLASS_INIT_WARNING << "AddInterfaceProvided: adding provided interface \"" << interfaceProvidedName
-                                   << "\" with policy MTS_COMMANDS_SHOULD_BE_QUEUED to component \""
-                                   << this->GetName() << "\", make sure you call ProcessQueuedCommands to empty the queues" << std::endl;
+        this->Logger()->warn("AddInterfaceProvided: adding provided interface \"{}\" with policy MTS_COMMANDS_SHOULD_BE_QUEUED to component \"{}\", make sure you call ProcessQueuedCommands to empty the queues",
+                             interfaceProvidedName, this->GetName());
         interfaceProvided = new mtsInterfaceProvided(interfaceProvidedName, this, MTS_COMMANDS_SHOULD_BE_QUEUED, 0);
     }
     if (interfaceProvided) {
-        if (InterfacesProvided.AddItem(interfaceProvidedName, interfaceProvided, CMN_LOG_LEVEL_INIT_ERROR)) {
+        if (InterfacesProvided.AddItem(interfaceProvidedName, interfaceProvided, spdlog::level::err)) {
             return interfaceProvided;
         }
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceProvided: component " << this->GetName() << " unable to add interface \""
-                                 << interfaceProvidedName << "\"" << std::endl;
+        this->Logger()->error("AddInterfaceProvided: component {} unable to add interface \"{}\"",
+                              this->GetName(), interfaceProvidedName);
         delete interfaceProvided;
         return 0;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceProvided: component " << this->GetName() << " unable to create interface \""
-                             << interfaceProvidedName << "\"" << std::endl;
+    this->Logger()->error("AddInterfaceProvided: component {} unable to create interface \"{}\"",
+                          this->GetName(), interfaceProvidedName);
     return 0;
 }
 
@@ -282,7 +296,7 @@ mtsInterfaceProvided * mtsComponent::AddInterfaceProvidedWithoutSystemEvents(con
 mtsInterfaceProvided *
 mtsComponent::GetInterfaceProvided(const std::string & interfaceProvidedName) const
 {
-    return InterfacesProvided.GetItem(interfaceProvidedName, CMN_LOG_LEVEL_RUN_VERBOSE);
+    return InterfacesProvided.GetItem(interfaceProvidedName, spdlog::level::debug);
 }
 
 
@@ -296,26 +310,21 @@ bool mtsComponent::RemoveInterfaceProvided(const std::string & interfaceProvided
 {
     mtsInterfaceProvided * interfaceProvided = GetInterfaceProvided(interfaceProvidedName);
     if (!interfaceProvided) {
-        CMN_LOG_CLASS_RUN_ERROR << "RemoveInterfaceProvided: no provided interface found: \""
-                                << interfaceProvidedName << "\"" << std::endl;
+        this->Logger()->error("RemoveInterfaceProvided: no provided interface found: \"{}\"", interfaceProvidedName);
         return false;
     }
     int userCount = interfaceProvided->GetNumberOfEndUsers();
     if (userCount > 0) {
-        CMN_LOG_CLASS_RUN_ERROR << "RemoveInterfaceProvided: cannot remove interface because it is connected to "
-                                << userCount << " required interfaces" << std::endl;
-        // Could call interfaceProvided->GetListOfUserNames() to display more information
+        this->Logger()->error("RemoveInterfaceProvided: cannot remove interface because it is connected to {} required interfaces", userCount);
         return false;
     }
     if (!InterfacesProvided.RemoveItem(interfaceProvidedName)) {
-        CMN_LOG_CLASS_RUN_ERROR << "RemoveInterfaceProvided: failed to remove interface \""
-                                << interfaceProvidedName << "\"" << std::endl;
+        this->Logger()->error("RemoveInterfaceProvided: failed to remove interface \"{}\"", interfaceProvidedName);
         return false;
     }
 
     delete interfaceProvided;
-    CMN_LOG_CLASS_RUN_VERBOSE << "RemoveInterfaceProvided: removed provided interface \""
-                              << interfaceProvidedName << "\"" << std::endl;
+    this->Logger()->debug("RemoveInterfaceProvided: removed provided interface \"{}\"", interfaceProvidedName);
     return true;
 }
 
@@ -323,7 +332,7 @@ bool mtsComponent::RemoveInterfaceProvided(const std::string & interfaceProvided
 mtsInterfaceRequired *
 mtsComponent::GetInterfaceRequired(const std::string & interfaceRequiredName)
 {
-    return InterfacesRequired.GetItem(interfaceRequiredName, CMN_LOG_LEVEL_RUN_VERBOSE);
+    return InterfacesRequired.GetItem(interfaceRequiredName, spdlog::level::debug);
 }
 
 
@@ -338,24 +347,21 @@ bool mtsComponent::RemoveInterfaceRequired(const std::string & interfaceRequired
     std::string interface_name = interfaceRequiredName; // copy for after we delete the interface
     mtsInterfaceRequired * interfaceRequired = GetInterfaceRequired(interface_name);
     if (!interfaceRequired) {
-        CMN_LOG_CLASS_RUN_ERROR << "RemoveInterfaceRequired: no required interface found: \""
-                                << interface_name << "\"" << std::endl;
+        this->Logger()->error("RemoveInterfaceRequired: no required interface found: \"{}\"", interface_name);
         return false;
     }
     const mtsInterfaceProvided * connectedInterface = interfaceRequired->GetConnectedInterface();
     if (connectedInterface) {
-        CMN_LOG_CLASS_RUN_ERROR << "RemoveInterfaceRequired: cannot remove interface " << interface_name
-                                << " because it is connected to " << connectedInterface->GetFullName() << std::endl;
+        this->Logger()->error("RemoveInterfaceRequired: cannot remove interface {} because it is connected to {}",
+                              interface_name, connectedInterface->GetFullName());
         return false;
     }
     if (!InterfacesRequired.RemoveItem(interface_name)) {
-        CMN_LOG_CLASS_RUN_WARNING << "RemoveInterfaceRequired: failed to remove interface "
-                                  << interface_name << std::endl;
+        this->Logger()->warn("RemoveInterfaceRequired: failed to remove interface {}", interface_name);
         return false;
     }
     delete interfaceRequired;
-    CMN_LOG_CLASS_RUN_VERBOSE << "RemoveInterfaceRequired: removed required interface \""
-                              << interface_name << "\"" << std::endl;
+    this->Logger()->debug("RemoveInterfaceRequired: removed required interface \"{}\"", interface_name);
     return true;
 }
 
@@ -363,8 +369,8 @@ mtsInterfaceRequired * mtsComponent::AddInterfaceRequiredExisting(const std::str
                                                                   mtsInterfaceRequired * interfaceRequired)
 {
     if (this->InterfacesRequired.FindItem(interfaceRequiredName)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceRequired: component " << this->GetName() << " already has an interface named \""
-                                 << interfaceRequiredName << "\"" << std::endl;
+        this->Logger()->error("AddInterfaceRequired: component {} already has an interface named \"{}\"",
+                              this->GetName(), interfaceRequiredName);
         return 0;
     }
     if (InterfacesRequired.AddItem(interfaceRequiredName, interfaceRequired)) {
@@ -379,8 +385,8 @@ mtsInterfaceRequired * mtsComponent::AddInterfaceRequiredUsingMailbox(const std:
                                                                       mtsRequiredType required)
 {
     if (this->InterfacesRequired.FindItem(interfaceRequiredName)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceRequired: component " << this->GetName() << " already has an interface named \""
-                                 << interfaceRequiredName << "\"" << std::endl;
+        this->Logger()->error("AddInterfaceRequired: component {} already has an interface named \"{}\"",
+                              this->GetName(), interfaceRequiredName);
         return 0;
     }
     mtsInterfaceRequired * interfaceRequired = new mtsInterfaceRequired(interfaceRequiredName, this, mailBox, required);
@@ -388,14 +394,10 @@ mtsInterfaceRequired * mtsComponent::AddInterfaceRequiredUsingMailbox(const std:
         if (InterfacesRequired.AddItem(interfaceRequiredName, interfaceRequired)) {
             return interfaceRequired;
         }
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceRequired: unable to add interface \""
-                                 << interfaceRequiredName << "\"" << std::endl;
-        if (interfaceRequired) {
-            delete interfaceRequired;
-        }
+        this->Logger()->error("AddInterfaceRequired: unable to add interface \"{}\"", interfaceRequiredName);
+        delete interfaceRequired;
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceRequired: unable to create interface for \""
-                                 << interfaceRequiredName << "\"" << std::endl;
+        this->Logger()->error("AddInterfaceRequired: unable to create interface for \"{}\"", interfaceRequiredName);
     }
     return 0;
 }
@@ -405,8 +407,8 @@ mtsInterfaceRequired * mtsComponent::AddInterfaceRequired(const std::string & in
                                                           mtsRequiredType required)
 {
     if (this->InterfacesRequired.FindItem(interfaceRequiredName)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceRequired: component " << this->GetName() << " already has an interface named \""
-                                 << interfaceRequiredName << "\"" << std::endl;
+        this->Logger()->error("AddInterfaceRequired: component {} already has an interface named \"{}\"",
+                              this->GetName(), interfaceRequiredName);
         return 0;
     }
     mtsInterfaceRequired * interfaceRequired =
@@ -435,14 +437,14 @@ std::vector<std::string> mtsComponent::GetNamesOfInterfacesRequired(void) const
 
 const mtsInterfaceProvided * mtsComponent::GetInterfaceProvidedFor(const std::string & interfaceRequiredName) {
     mtsInterfaceRequired * interfaceRequired =
-        InterfacesRequired.GetItem(interfaceRequiredName, CMN_LOG_LEVEL_RUN_VERBOSE);
+        InterfacesRequired.GetItem(interfaceRequiredName, spdlog::level::debug);
     return interfaceRequired ? interfaceRequired->GetConnectedInterface() : 0;
 }
 
 
 mtsStateTable * mtsComponent::GetStateTable(const std::string & stateTableName)
 {
-    return this->StateTables.GetItem(stateTableName, CMN_LOG_LEVEL_INIT_ERROR);
+    return this->StateTables.GetItem(stateTableName, spdlog::level::err);
 }
 
 
@@ -452,16 +454,16 @@ bool mtsComponent::AddStateTable(mtsStateTable * existingStateTable, bool addInt
     const std::string interfaceName = "StateTable" + tableName;
     if (!this->StateTables.AddItem(tableName,
                                    existingStateTable,
-                                   CMN_LOG_LEVEL_INIT_ERROR)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddStateTable: can't add state table \"" << tableName
-                                 << "\" to task \"" << this->GetName() << "\"" << std::endl;
+                                   spdlog::level::err)) {
+        this->Logger()->error("AddStateTable: can't add state table \"{}\" to task \"{}\"",
+                              tableName, this->GetName());
         return false;
     }
     if (addInterfaceProvided) {
         mtsInterfaceProvided * providedInterface = this->AddInterfaceProvided(interfaceName);
         if (!providedInterface) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddStateTable: can't add provided interface \"" << interfaceName
-                                     << "\" to task \"" << this->GetName() << "\"" << std::endl;
+            this->Logger()->error("AddStateTable: can't add provided interface \"{}\" to task \"{}\"",
+                                  interfaceName, this->GetName());
             return false;
         }
         providedInterface->AddTag("State table");
@@ -483,9 +485,8 @@ bool mtsComponent::AddStateTable(mtsStateTable * existingStateTable, bool addInt
         providedInterface->AddEventWrite(existingStateTable->DataCollection.Progress,
                                          "Progress", size_t(0));
     }
-    CMN_LOG_CLASS_INIT_DEBUG << "AddStateTable: added state table \"" << tableName
-                             << "\" and corresponding interface \"" << interfaceName
-                             << "\" to task \"" << this->GetName() << "\"" << std::endl;
+    this->Logger()->debug("AddStateTable: added state table \"{}\" and corresponding interface \"{}\" to task \"{}\"",
+                          tableName, interfaceName, this->GetName());
     return true;
 }
 
@@ -547,72 +548,55 @@ void mtsComponent::UseSeparateLogFileDefaultWithDate(bool forwardToLogger)
 }
 
 
-void mtsComponent::UseSeparateLogFile(const std::string & filename, bool forwardToLogger)
+const std::shared_ptr<spdlog::logger> & mtsComponent::Logger(void) const
 {
-    if (this->UseSeparateLogFileFlag) {
-        CMN_LOG_CLASS_INIT_ERROR << "UseSeparateLogFile: flag already set for component \""
-                                 << this->GetName() << "\", no-op" << std::endl;
-        return;
-    }
-    CMN_LOG_CLASS_INIT_DEBUG << "UseSeparateLogFile: called for component \""
-                             << this->GetName() << "\"" << std::endl;
-    // create the multiplexer and log file if needed
-    if (!this->LoDMultiplexerStreambuf) {
-        this->LoDMultiplexerStreambuf = new cmnLogger::StreamBufType();
-    }
-    // if there is already a log file, remove it from multiplexer, close it and delete it
-    if (this->LogFile) {
-        this->LoDMultiplexerStreambuf->RemoveChannel(*(this->LogFile));
-        this->LogFile->close();
-        delete this->LogFile;
-        CMN_LOG_CLASS_INIT_DEBUG << "UseSeparateLogFile: closed and removed previous log file for component \""
-                                 << this->GetName() << "\"" << std::endl;
-    }
-    // create a new log file and add it to the multiplexer
-    this->LogFile = new std::ofstream();
-    this->LogFile->open(filename.c_str());
-    if (this->LogFile->is_open()) {
-        // set the multiplexer and change flag at the end!
-        CMN_LOG_CLASS_INIT_DEBUG << "UseSeparateLogFile: opened log file \"" << filename
-                                 << "\" for component \"" << this->GetName() << "\"" << std::endl;
-        this->LoDMultiplexerStreambuf->AddChannel(*(this->LogFile), CMN_LOG_ALLOW_ALL);
-        if (forwardToLogger) {
-            // note that if the component multiplexer already existed
-            // and the cmnLogger multiplexer was already added, this
-            // line has no effect
-            this->LoDMultiplexerStreambuf->AddMultiplexer(cmnLogger::GetMultiplexer());
-        }
-        this->UseSeparateLogFileFlag = true;
-    } else {
-        // can't open file, do not switch flag
-        CMN_LOG_CLASS_INIT_ERROR << "UseSeparateLogFile: can't open log file \"" << filename
-                                 << "\" for component \"" << this->GetName() << "\"" << std::endl;
-    }
+    return this->m_logger;
 }
 
 
-cmnLogger::StreamBufType * mtsComponent::GetLogMultiplexer(void) const
+void mtsComponent::UseSeparateLogFile(const std::string & filename, bool forwardToLogger)
 {
     if (this->UseSeparateLogFileFlag) {
-        ThisType * nonConstThis = const_cast<ThisType *>(this);
-        return nonConstThis->LoDMultiplexerStreambuf;
+        this->Logger()->error("UseSeparateLogFile: flag already set for component \"{}\", no-op", this->GetName());
+        return;
     }
-    return cmnGenericObject::GetLogMultiplexer();
+    this->Logger()->debug("UseSeparateLogFile: called for component \"{}\"", this->GetName());
+    try {
+        auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(filename, true);
+        fileSink->set_level(spdlog::level::trace);
+        fileSink->set_pattern("[%Y-%m-%d %H:%M:%S.%e] [%n] [%^%l%$] %v");
+        this->SeparateLogFileSink = fileSink;
+        this->ForwardSeparateLogToDefault = forwardToLogger;
+
+        const std::string loggerName = this->Name.empty() ? "mtsComponent" : this->Name;
+        const auto level = this->m_logger ? this->m_logger->level() : cmnLog::GetLevel();
+        std::vector<spdlog::sink_ptr> sinks;
+        sinks.push_back(fileSink);
+        if (forwardToLogger) {
+            sinks.push_back(cmnLog::GetDistSink());
+        }
+        spdlog::drop(loggerName);
+        this->m_logger = std::make_shared<spdlog::logger>(loggerName, sinks.begin(), sinks.end());
+        this->m_logger->set_level(level);
+        this->m_logger->flush_on(spdlog::level::err);
+        spdlog::register_logger(this->m_logger);
+        this->UseSeparateLogFileFlag = true;
+        this->Logger()->debug("UseSeparateLogFile: opened log file \"{}\" for component \"{}\"",
+                              filename, this->GetName());
+    } catch (const spdlog::spdlog_ex &) {
+        this->Logger()->error("UseSeparateLogFile: can't open log file \"{}\" for component \"{}\"",
+                              filename, this->GetName());
+    }
 }
 
 
 void mtsComponent::KillSeparateLogFile(void)
 {
-    if (this->LoDMultiplexerStreambuf) {
-        this->LoDMultiplexerStreambuf->RemoveAllChannels();
-        delete this->LoDMultiplexerStreambuf;
-        this->LoDMultiplexerStreambuf = 0;
+    if (this->SeparateLogFileSink) {
+        this->SeparateLogFileSink->flush();
+        this->SeparateLogFileSink.reset();
     }
-    if (this->LogFile) {
-        this->LogFile->close();
-        delete this->LogFile;
-        this->LogFile = 0;
-    }
+    this->UseSeparateLogFileFlag = false;
 }
 
 
@@ -631,10 +615,8 @@ bool mtsComponent::AreAllInterfacesRequiredConnected(const bool log)
         if (!connectedInterface) {
             if (requiredIterator->second->IsRequired() == MTS_REQUIRED) {
                 if (log) {
-                    CMN_LOG_CLASS_INIT_ERROR << "AreAllInterfacesRequiredConnected: component \"" << this->GetName()
-                                             << "\", void pointer to required/input interface \""
-                                             << requiredIterator->first
-                                             << "\" (required/input not connected to provided/output)" << std::endl;
+                    this->Logger()->error("AreAllInterfacesRequiredConnected: component \"{}\", void pointer to required interface \"{}\" (not connected to provided)",
+                                          this->GetName(), requiredIterator->first);
                     allConnected = false;
                 } else {
                     // no log, we can just abort
@@ -642,10 +624,8 @@ bool mtsComponent::AreAllInterfacesRequiredConnected(const bool log)
                 }
             }
             else if (log) {
-                CMN_LOG_CLASS_INIT_VERBOSE << "AreAllInterfacesRequiredConnected: component \"" << this->GetName()
-                                           << "\", void pointer to optional required/input interface \""
-                                           << requiredIterator->first
-                                           << "\" (required/input not connected to provided/output)" << std::endl;
+                this->Logger()->info("AreAllInterfacesRequiredConnected: component \"{}\", void pointer to optional required interface \"{}\" (not connected to provided)",
+                                     this->GetName(), requiredIterator->first);
             }
         }
     }
@@ -690,8 +670,8 @@ void mtsComponent::GetState(mtsComponentState &state) const
 bool mtsComponent::WaitForState(mtsComponentState desiredState, double timeout)
 {
     if (timeout != 0.0) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "WaitForState: called for component \"" << this->GetName()
-                                   << "\" for state \"" << desiredState << "\" has no effect for mtsComponent" << std::endl;
+        this->Logger()->debug("WaitForState: called for component \"{}\" for state \"{}\" has no effect for mtsComponent",
+                              this->GetName(), desiredState);
     }
     return true;
 }
@@ -701,23 +681,23 @@ mtsInterfaceRequired * mtsComponent::EnableDynamicComponentManagement(void)
     // Extend internal required interface (to Manager Component) to include event handlers
     mtsInterfaceRequired * required = AddInterfaceRequired(mtsManagerComponentBase::GetNameOfInterfaceInternalRequired());
     if (!required) {
-        CMN_LOG_CLASS_INIT_ERROR << "EnableDynamicComponentManagement: failed to add internal required interface to component "
-                                 << "\"" << GetName() << "\"" << std::endl;
+        this->Logger()->error("EnableDynamicComponentManagement: failed to add internal required interface to component \"{}\"",
+                              GetName());
         return 0;
     } else {
-        CMN_LOG_CLASS_INIT_VERBOSE << "EnableDynamicComponentManagement: successfully added internal required interface" << std::endl;
+        this->Logger()->debug("EnableDynamicComponentManagement: successfully added internal required interface");
     }
 
     // Check if manager component service object has already been created
     if (ManagerComponentServices) {
-        CMN_LOG_CLASS_INIT_WARNING << "EnableDynamicComponentManagement: redefine ManagerComponentServices object" << std::endl;
+        this->Logger()->warn("EnableDynamicComponentManagement: redefine ManagerComponentServices object");
         delete ManagerComponentServices;
     }
 
     ManagerComponentServices = new mtsManagerComponentServices(required);
     ManagerComponentServices->InitializeInterfaceInternalRequired();
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "EnableDynamicComponentManagement: successfully initialized dynamic component management services" << std::endl;
+    this->Logger()->debug("EnableDynamicComponentManagement: successfully initialized dynamic component management services");
 
     return required;
 }
@@ -727,31 +707,26 @@ bool mtsComponent::AddInterfaceInternal(const bool useManagerComponentServices)
     // Add required interface
     std::string interfaceName;
     if (useManagerComponentServices) {
-        // If a user component needs to use the dynamic component management services,
-        // mtsComponent::EnableDynamicComponentManagement() should be called beforehand
-        // in the user component's constructor so that the internal required interface and DCC
-        // service object is properly initialized.
-        // Only validity of such internal structures is checked here.
         mtsInterfaceRequired * required = GetInterfaceRequired(mtsManagerComponentBase::GetNameOfInterfaceInternalRequired());
         if (!required) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceInternal: dynamic component management service (1) is not properly initialized" << std::endl;
+            this->Logger()->error("AddInterfaceInternal: dynamic component management service (1) is not properly initialized");
             return false;
         }
         if (!ManagerComponentServices) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceInternal: dynamic component management service (2) is not properly initialized" << std::endl;
+            this->Logger()->error("AddInterfaceInternal: dynamic component management service (2) is not properly initialized");
             return false;
         }
     }
 
     if (InterfaceProvidedToManager) {
-        CMN_LOG_CLASS_INIT_WARNING << "InterfaceProvidedToManager already initialized!" << std::endl;
+        this->Logger()->warn("InterfaceProvidedToManager already initialized!");
         return true;
     }
     // Add provided interface (can't be done in constructor)
     interfaceName = mtsManagerComponentBase::GetNameOfInterfaceInternalProvided();
     mtsInterfaceProvided *provided = AddInterfaceProvided(interfaceName);
     if (!provided) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceInternal: failed to add internal provided interface: " << interfaceName << std::endl;
+        this->Logger()->error("AddInterfaceInternal: failed to add internal provided interface: {}", interfaceName);
         return false;
     }
     provided->AddTag("System");
@@ -778,8 +753,7 @@ const mtsManagerComponentServices *mtsComponent::GetManagerComponentServices(voi
         return ManagerComponentServices;
     }
     else {
-        CMN_LOG_CLASS_RUN_WARNING << GetName()
-                                  << ": ManagerComponentServices not available, using mtsManagerLocal instead" << std::endl;
+        this->Logger()->warn("{}: ManagerComponentServices not available, using mtsManagerLocal instead", GetName());
         return mtsManagerLocal::GetInstance()->GetManagerComponentServices();
     }
 }
@@ -823,7 +797,7 @@ void mtsComponent::InterfaceInternalCommands_RemoveObserverList(const mtsEventHa
 
 bool mtsComponent::SetReplayMode(void) {
     if (!(this->State == mtsComponentState::CONSTRUCTED)) {
-        CMN_LOG_CLASS_RUN_ERROR << "SetReplayMode: component \"" << GetName() << "\" failed to set replay mode." << std::endl;
+        this->Logger()->error("SetReplayMode: component \"{}\" failed to set replay mode.", GetName());
         return false;
     }
     this->ReplayMode = true;
@@ -832,14 +806,14 @@ bool mtsComponent::SetReplayMode(void) {
 
 bool mtsComponent::SetReplayData(const std::string & stateTableName, const std::string & fileName) {
     if (!this->ReplayMode) {
-        CMN_LOG_CLASS_RUN_ERROR << "SetReplayData: component \"" << GetName() << "\" not in replay mode." << std::endl;
+        this->Logger()->error("SetReplayData: component \"{}\" not in replay mode.", GetName());
         return false;
     }
 
     // find state table and disable AutoAdvance
     mtsStateTable * stateTable = this->StateTables.GetItem(stateTableName);
     if (!stateTable) {
-        CMN_LOG_CLASS_RUN_ERROR << "SetReplayData: component \"" << GetName() << "\",  state table \"" << stateTableName << "\" was not found." << std::endl;
+        this->Logger()->error("SetReplayData: component \"{}\", state table \"{}\" was not found.", GetName(), stateTableName);
         return false;
     }
     stateTable->SetAutomaticAdvance(false);
@@ -855,7 +829,7 @@ bool mtsComponent::SetReplayData(const std::string & stateTableName, const std::
 
     std::ifstream input(fileName.c_str());
     if (!input.is_open()) {
-        CMN_LOG_CLASS_RUN_ERROR << "SetReplayData: component \"" << GetName() << "\" unable to open file \"" << fileName << "\"." << std::endl;
+        this->Logger()->error("SetReplayData: component \"{}\" unable to open file \"{}\".", GetName(), fileName);
         return false;
     }
 
@@ -879,23 +853,23 @@ bool mtsComponent::SetReplayData(const std::string & stateTableName, const std::
         for (size_t index = 0; index < numberOfElements; index++) {
             data = stateTable->GetStateVectorElement(index);
             if (!data) {
-                CMN_LOG_CLASS_RUN_ERROR << "SetReplayData: component \"" << GetName() << "\", state table \""
-                                        << stateTableName << "\", failed to retrieve data element " << index << std::endl;
+                this->Logger()->error("SetReplayData: component \"{}\", state table \"{}\", failed to retrieve data element {}",
+                                      GetName(), stateTableName, index);
                 return false;
             }
             try {
                 data->DeSerializeText(input);
             } catch (const std::runtime_error & error) {
-                CMN_LOG_CLASS_RUN_ERROR << "SetReplayData: failed to read element " << index
-                                        << " on line " << line + 1 << ": " << error.what() << std::endl;
+                this->Logger()->error("SetReplayData: failed to read element {} on line {}: {}",
+                                      index, line + 1, error.what());
                 return false;
             }
             if (index != numberOfElements-1) {
                 char c;
                 input >> c;
                 if( c != ',') {
-                    CMN_LOG_CLASS_RUN_ERROR << "SetReplayData: component \"" << GetName() << "\", error parsing state table \""
-                                            << stateTableName << "\" at line " << line << ", element " << index << std::endl;
+                    this->Logger()->error("SetReplayData: component \"{}\", error parsing state table \"{}\" at line {}, element {}",
+                                          GetName(), stateTableName, line, index);
                 }
             }
         }
@@ -907,7 +881,7 @@ bool mtsComponent::SetReplayData(const std::string & stateTableName, const std::
 
 bool mtsComponent::SetReplayTime(const double CMN_UNUSED(time)) {
     if (!this->ReplayMode) {
-        CMN_LOG_CLASS_RUN_ERROR << "SetReplayTime: component \"" << GetName() << "\" not in replay mode." << std::endl;
+        this->Logger()->error("SetReplayTime: component \"{}\" not in replay mode.", GetName());
         return false;
     }
     return true;

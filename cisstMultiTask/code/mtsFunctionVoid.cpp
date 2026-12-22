@@ -38,7 +38,7 @@ bool mtsFunctionVoid::IsValid(void) const
 bool mtsFunctionVoid::Bind(CommandType * command)
 {
     if (this->Command) {
-        CMN_LOG_INIT_WARNING << "Class mtsFunctionVoid: Bind called on already bound function:" << this << std::endl;
+        cmnLog::Logger()->warn("Class mtsFunctionVoid: Bind called on already bound function:{}", fmt::ptr(this));
     }
     this->Command = command;
     if (this->Command) {
@@ -70,13 +70,13 @@ mtsExecutionResult mtsFunctionVoid::ExecuteBlocking(void) const
             executionResult = remoteResult.GetData();
         }
         else {
-            CMN_LOG_RUN_WARNING << "mtsFunctionVoid::ExecuteBlocking: queued execution result = "
-                                << executionResult << std::endl;
+            cmnLog::Logger()->warn("mtsFunctionVoid::ExecuteBlocking: queued execution result = {}",
+                                   executionResult);
         }
     }
     else if (executionResult.GetResult() != mtsExecutionResult::COMMAND_SUCCEEDED) {
-        CMN_LOG_RUN_WARNING << "mtsFunctionVoid::ExecuteBlocking: execution result = "
-                            << executionResult << std::endl;
+        cmnLog::Logger()->warn("mtsFunctionVoid::ExecuteBlocking: execution result = {}",
+                               executionResult);
     }
     return executionResult;
 }

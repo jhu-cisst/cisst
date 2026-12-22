@@ -13,7 +13,7 @@ http://www.cisst.org/cisst/license.txt.
 --- end cisst license ---
 */
 
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstRobot/robLinkDynamics.h>
 #include <json/json.h>
 
@@ -46,10 +46,7 @@ std::optional<robLinkDynamics> robLinkDynamics::Read(
     );
 
     if ((principal_moments.array() < 0.0).any()) {
-        CMN_LOG_INIT_ERROR
-            << CMN_LOG_DETAILS
-            << ": Principal moments of inertia must be non-negative"
-            << std::endl;
+        cmnLog::Logger()->error("robLinkDynamics::Read: principal moments of inertia must be non-negative");
         return {};
     }
 

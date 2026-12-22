@@ -19,13 +19,11 @@ using namespace std::chrono_literals;
 int main(int CMN_UNUSED(argc), char ** CMN_UNUSED(argv))
 {
     // log configuration
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    // get all messages to log file
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_ALL);
-    cmnLogger::AddChannel(std::cout, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
-    // specify a higher, more verbose log level for these classes
-    cmnLogger::SetMaskClass("counter", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("user", CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::SetDefaultLogFileLevel(spdlog::level::trace);
+    cmnLog::AddStdOut(spdlog::level::warn);
+    cmnLog::SetLoggerLevel("counter", spdlog::level::trace);
+    cmnLog::SetLoggerLevel("user", spdlog::level::trace);
 
     // [doc-main-start]
     // component manager is a singleton
@@ -66,6 +64,6 @@ int main(int CMN_UNUSED(argc), char ** CMN_UNUSED(argv))
     // [doc-main-end]
 
     // stop all logs
-    cmnLogger::SetMask(CMN_LOG_ALLOW_NONE);
+    cmnLog::Shutdown();
     return 0;
 }

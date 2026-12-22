@@ -51,7 +51,7 @@ mtsCollectorBase::mtsCollectorBase(const std::string & collectorName,
 
 mtsCollectorBase::~mtsCollectorBase()
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "destructor: collector " << GetName() << " ends." << std::endl;
+    this->Logger()->info("destructor: collector {} ends.", GetName());
 }
 
 
@@ -84,15 +84,15 @@ void mtsCollectorBase::SetupControlInterface(void)
 void mtsCollectorBase::SetOutput(const std::filesystem::path& fileName,
                                  const CollectorFileFormat fileFormat)
 {
-    CMN_LOG_CLASS_INIT_DEBUG << "SetOutput: file \"" << fileName
-                             << "\" using file format \"" << fileFormat << "\"" << std::endl;
+    this->Logger()->debug("SetOutput: file \"{}\" using file format \"{}\"",
+                          fileName, static_cast<int>(fileFormat));
     // test if there was a file opened before
     if (this->OutputFile) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "SetOutput: closing file \"" << this->OutputFileName << "\"" << std::endl;
+        this->Logger()->info("SetOutput: closing file \"{}\"", this->OutputFileName);
         this->OutputFile->close();
     }
     if (this->OutputHeaderFile) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "SetOutput: closing file \"" << this->OutputFileName << "\"" << std::endl;
+        this->Logger()->info("SetOutput: closing file \"{}\"", this->OutputFileName);
         this->OutputHeaderFile->close();
     }
     // create the output file
@@ -156,13 +156,13 @@ void mtsCollectorBase::SetOutput(const std::filesystem::path& fileName,
 void mtsCollectorBase::CloseOutput(void)
 {
     if (this->FileOpened) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "CloseOutput: closing file \"" << this->OutputFileName << "\"" << std::endl;
+        this->Logger()->info("CloseOutput: closing file \"{}\"", this->OutputFileName);
         this->OutputFile->close();
         this->OutputHeaderFile->close();
         this->FileOpened = false;
     }
     else {
-        CMN_LOG_CLASS_INIT_ERROR << "CloseOutput: file not open for \"" << this->GetName() << "\"" << std::endl;
+        this->Logger()->error("CloseOutput: file not open for \"{}\"", this->GetName());
     }
 }
 
@@ -175,7 +175,7 @@ void mtsCollectorBase::OpenFileIfNeeded(void)
     switch (FileFormat) {
     case COLLECTOR_FILE_FORMAT_CSV:
     case COLLECTOR_FILE_FORMAT_PLAIN_TEXT:
-        CMN_LOG_CLASS_INIT_VERBOSE << "SetOutput: opening file \"" << this->OutputFileName << "\" in text/truncated mode" << std::endl;
+        this->Logger()->info("SetOutput: opening file \"{}\" in text/truncated mode", this->OutputFileName);
         this->OutputFile->open(this->OutputFileName.c_str(), std::ios::trunc);
         // set parameters for the output stream!
         this->SetOutputStreamParams();
@@ -184,25 +184,25 @@ void mtsCollectorBase::OpenFileIfNeeded(void)
         break;
         // havnt changed the trunc /app option in the case below!!
     case COLLECTOR_FILE_FORMAT_BINARY:
-        CMN_LOG_CLASS_INIT_VERBOSE << "SetOutput: opening file \"" << this->OutputFileName << "\" in binary/truncated mode" << std::endl;
+        this->Logger()->info("SetOutput: opening file \"{}\" in binary/truncated mode", this->OutputFileName);
         this->OutputFile->open(this->OutputFileName.c_str(), std::ios::binary | std::ios::trunc);
         this->OutputHeaderFile->open(this->OutputHeaderFileName.c_str(), std::ios::trunc);
         this->FileOpened = true;
         break;
     default:
-        CMN_LOG_CLASS_INIT_ERROR << "SetOutput: unexpected file format.";
+        this->Logger()->error("SetOutput: unexpected file format.");
         break;
     }
 
     if (!this->OutputStream->good()) {
-        CMN_LOG_CLASS_INIT_ERROR << "SetOutput: output stream is no good" << std::endl;
+        this->Logger()->error("SetOutput: output stream is no good");
     }
 }
 
 
 void mtsCollectorBase::SetOutputToDefault(const CollectorFileFormat fileFormat)
 {
-    CMN_LOG_CLASS_INIT_DEBUG << "SetOutputDefault: using file format \"" << fileFormat << "\"" << std::endl;
+    this->Logger()->debug("SetOutputDefault: using file format \"{}\"", static_cast<int>(fileFormat));
     std::string suffix;
 
     if (fileFormat == COLLECTOR_FILE_FORMAT_PLAIN_TEXT) {
@@ -236,10 +236,11 @@ void mtsCollectorBase::SetOutputToDefault(void)
 
 void mtsCollectorBase::SetOutput(std::ostream & outputStream, const CollectorFileFormat fileFormat)
 {
-    CMN_LOG_CLASS_INIT_DEBUG << "SetOutput: using user provided output stream with file format \"" << fileFormat << "\"" << std::endl;
+    this->Logger()->debug("SetOutput: using user provided output stream with file format \"{}\"",
+                          static_cast<int>(fileFormat));
     // test if there was a file opened before
     if (this->OutputFile) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "SetOutput: closing file \"" << this->OutputFileName << "\"" << std::endl;
+        this->Logger()->info("SetOutput: closing file \"{}\"", this->OutputFileName);
         this->OutputFile->close();
     }
 
@@ -325,10 +326,11 @@ void mtsCollectorBase::SetOutputStreamFloatingNotation(CollectorFileFloatingNota
 {
     this->FloatingNotation = floatingNotation;
     if (this->Status == COLLECTOR_COLLECTING) {
-        CMN_LOG_CLASS_RUN_WARNING << "SetOutputStreamFloatingNotation: floating notation modified while collecting, the setting will only be applied to future files" << std::endl;
+        this->Logger()->warn("SetOutputStreamFloatingNotation: floating notation modified while collecting, the setting will only be applied to future files");
     }
     else {
-        CMN_LOG_CLASS_RUN_VERBOSE << "SetOutputStreamFloatingNotation: floating notation set to " << this->FloatingNotation << std::endl;
+        this->Logger()->info("SetOutputStreamFloatingNotation: floating notation set to {}",
+                             static_cast<int>(this->FloatingNotation));
     }
 }
 
@@ -336,10 +338,10 @@ void mtsCollectorBase::SetOutputStreamPrecision(int precision)
 {
     this->Precision = precision;
     if (this->Status == COLLECTOR_COLLECTING) {
-        CMN_LOG_CLASS_RUN_WARNING << "SetOutputStreamPrecision: precision modified while collecting, the setting will only be applied to future files" << std::endl;
+        this->Logger()->warn("SetOutputStreamPrecision: precision modified while collecting, the setting will only be applied to future files");
     }
     else {
-        CMN_LOG_CLASS_RUN_VERBOSE << "SetOutputStreamPrecision: precision set to " << this->Precision << std::endl;
+        this->Logger()->info("SetOutputStreamPrecision: precision set to {}", this->Precision);
     }
 }
 
@@ -347,10 +349,10 @@ void mtsCollectorBase::SetOutputStreamWidth(int width)
 {
     this->Width = width;
     if (this->Status == COLLECTOR_COLLECTING) {
-        CMN_LOG_CLASS_RUN_WARNING << "SetOutputStreamWidth: width modified while collecting, the setting will only be applied to future files" << std::endl;
+        this->Logger()->warn("SetOutputStreamWidth: width modified while collecting, the setting will only be applied to future files");
     }
     else {
-        CMN_LOG_CLASS_RUN_VERBOSE << "SetOutputStreamWidth: width set to " << this->Width << std::endl;
+        this->Logger()->info("SetOutputStreamWidth: width set to {}", this->Width);
     }
 }
 
@@ -358,10 +360,10 @@ void mtsCollectorBase::SetOutputStreamFill(char fillCharacter)
 {
     this->FillCharacter = fillCharacter;
     if (this->Status == COLLECTOR_COLLECTING) {
-        CMN_LOG_CLASS_RUN_WARNING << "SetOutputStreamFill: fill character modified while collecting, the setting will only be applied to future files" << std::endl;
+        this->Logger()->warn("SetOutputStreamFill: fill character modified while collecting, the setting will only be applied to future files");
     }
     else {
-        CMN_LOG_CLASS_RUN_VERBOSE << "SetOutputStreamFill: fill character set to " << fillCharacter << std::endl;
+        this->Logger()->info("SetOutputStreamFill: fill character set to {}", fillCharacter);
     }
 }
 

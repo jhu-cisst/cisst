@@ -364,7 +364,7 @@ class {
         visibility public;
     }
     inline-header {
-        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
     }
 }
 inline-header {
@@ -391,7 +391,7 @@ class {
         visibility public;
     }
     inline-header {
-        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
     }
 }
 inline-header {
@@ -424,7 +424,7 @@ class {
         visibility public;
     }
     inline-header {
-        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
     }
 }
 inline-header {
@@ -462,7 +462,7 @@ class {
         visibility public;
     }
     inline-header {
-        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
     }
 }
 inline-header {

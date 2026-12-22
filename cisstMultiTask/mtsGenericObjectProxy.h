@@ -128,7 +128,7 @@ public:
     inline static _class * Create(const cmnGenericObject & arg) {
         const mtsGenericObject *mts = dynamic_cast<const mtsGenericObject *>(&arg);
         if (mts) return new value_type(*mtsGenericTypes<_elementType>::CastArg(*mts));
-        CMN_LOG_INIT_WARNING << "cmnConditionalObjectFactoryOneArg::Create for proxy could not create object" << std::endl;
+        cmnLog::Logger()->warn("cmnConditionalObjectFactoryOneArg::Create for proxy could not create object");
         return 0;
     }
 
@@ -161,10 +161,10 @@ public:
                 obj->SetName(*name);
                 return obj;
             }
-            CMN_LOG_INIT_WARNING << "cmnConditionalObjectFactoryOneArg::Create for string proxy could not get string" << std::endl;
+            cmnLog::Logger()->warn("cmnConditionalObjectFactoryOneArg::Create for string proxy could not get string");
             return 0;
         }
-        CMN_LOG_INIT_WARNING << "cmnConditionalObjectFactoryOneArg::Create for string proxy could not create object" << std::endl;
+        cmnLog::Logger()->warn("cmnConditionalObjectFactoryOneArg::Create for string proxy could not create object");
         return 0;
     }
 
@@ -284,12 +284,9 @@ public:
 
     typedef _elementType value_type;
 
-    // CMN_DECLARE_SERVICES_EXPORT(CMN_DYNAMIC_CREATION, CMN_LOG_LOD_RUN_ERROR);
     // Dirty Trick: this class uses the class services of the dereferenced (derived) type
     //enum {HAS_DYNAMIC_CREATION = DeRefType::HAS_DYNAMIC_CREATION};
-    //enum {InitialLoD = DeRefType::InitialLoD};
     enum {HAS_DYNAMIC_CREATION = true};
-    enum {InitialLoD = CMN_LOG_ALLOW_DEFAULT};
     static cmnClassServicesBase * ClassServices(void) { return DeRefType::ClassServices(); }
     const cmnClassServicesBase * Services(void) const override
     {
@@ -437,7 +434,7 @@ public:
 template <class _elementType, typename>
 class mtsGenericObjectProxy: public mtsGenericObjectProxyIntermediate<_elementType>
 {
-    CMN_DECLARE_SERVICES_EXPORT_ALWAYS(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES_EXPORT_ALWAYS(CMN_DYNAMIC_CREATION);
 
 public:
     using IntermediateType = mtsGenericObjectProxyIntermediate<_elementType>;
@@ -545,8 +542,8 @@ public:
     static T* CastArg(mtsGenericObject &arg) {
         FinalBaseType *tmp = dynamic_cast<FinalBaseType *>(&arg);
         if (!tmp) {
-            CMN_LOG_INIT_ERROR << "CastArg could not cast from " << typeid(arg).name()
-                               << " to " << typeid(FinalBaseType).name() << std::endl;
+            cmnLog::Logger()->error("CastArg could not cast from {} to {}",
+                                    typeid(arg).name(), typeid(FinalBaseType).name());
             return 0;
         }
         return &(tmp->GetData());
@@ -554,8 +551,8 @@ public:
     static const T* CastArg(const mtsGenericObject &arg) {
         const FinalBaseType *tmp = dynamic_cast<const FinalBaseType *>(&arg);
         if (!tmp) {
-            CMN_LOG_INIT_ERROR << "CastArg could not cast from const " << typeid(arg).name()
-                               << " to const " << typeid(FinalBaseType).name() << std::endl;
+            cmnLog::Logger()->error("CastArg could not cast from const {} to const {}",
+                                    typeid(arg).name(), typeid(FinalBaseType).name());
             return 0;
         }
         return &(tmp->GetData());
@@ -575,9 +572,8 @@ public:
     static void ConditionalFree(const FinalRefType *) {}
     static mtsGenericObject* ConditionalCreate(const T &arg, const std::string &name) {
         if (typeid(T) != *arg.Services()->TypeInfoPointer()) {
-            CMN_LOG_INIT_ERROR << "ConditionalCreate: argument prototype is wrong type for command \"" << name << "\" (expected \""
-                               << typeid(T).name() << "\", got \""
-                               << arg.Services()->TypeInfoPointer()->name() << "\")" << std::endl;
+            cmnLog::Logger()->error("ConditionalCreate: argument prototype is wrong type for command \"{}\" (expected \"{}\", got \"{}\")",
+                                    name, typeid(T).name(), arg.Services()->TypeInfoPointer()->name());
         }
         return new FinalType(arg);
     }
@@ -585,8 +581,8 @@ public:
     static T* CastArg(mtsGenericObject &arg) {
         T* temp = dynamic_cast<T * >(&arg);
         if (!temp) {
-            CMN_LOG_INIT_ERROR << "CastArg for mts, could not cast from " << arg.Services()->GetName()
-                               << " to " << T::ClassServices()->GetName() << std::endl;
+            cmnLog::Logger()->error("CastArg for mts, could not cast from {} to {}",
+                                    arg.Services()->GetName(), T::ClassServices()->GetName());
         }
         return temp;
     }
@@ -594,8 +590,8 @@ public:
     static const T* CastArg(const mtsGenericObject &arg) {
         const T* temp = dynamic_cast<const T * >(&arg);
         if (!temp) {
-            CMN_LOG_INIT_ERROR << "CastArg for mts, could not cast from const " << arg.Services()->GetName()
-                               <<" to " << T::ClassServices()->GetName() << std::endl;
+            cmnLog::Logger()->error("CastArg for mts, could not cast from const {} to {}",
+                                    arg.Services()->GetName(), T::ClassServices()->GetName());
         }
         return temp;
     }
@@ -615,8 +611,8 @@ public:
     static mtsGenericObject* ConditionalCreate(const T &arg, const std::string &name) {
         mtsGenericObject *tmp = impl::ConditionalCreate(arg, name);
         if (!tmp) {
-            CMN_LOG_INIT_ERROR << "ConditionalCreate returning NULL for " << name
-                               << " (maybe you should use CMN_DECLARE_SERVICES with CMN_DYNAMIC_CREATION)" << std::endl;
+            cmnLog::Logger()->error("ConditionalCreate returning NULL for {} (maybe you should use CMN_DECLARE_SERVICES with CMN_DYNAMIC_CREATION)",
+                                    name);
         }
         return tmp;
     }
@@ -784,7 +780,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(mtsGenericObjectProxy<std::chrono::steady_clo
 template <typename EigenDerived>
 class mtsGenericObjectProxy<EigenDerived, typename std::enable_if_t<std::is_base_of_v<Eigen::PlainObjectBase<EigenDerived>, EigenDerived>>> : public mtsGenericObjectProxyIntermediate<EigenDerived>
 {
-    CMN_DECLARE_SERVICES_EXPORT_ALWAYS(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES_EXPORT_ALWAYS(CMN_DYNAMIC_CREATION);
 
 public:
     using EnableType = typename std::enable_if_t<std::is_base_of_v<Eigen::PlainObjectBase<EigenDerived>, EigenDerived>>;
@@ -804,8 +800,7 @@ cmnClassServicesBase* mtsGenericObjectProxy<EigenDerived, typename std::enable_i
             std::string(typeid(ProxyType).name()), // potentially mangled name
             &typeid(ProxyType),
             0,
-            LIBRARY_NAME_FOR_CISST_REGISTER,
-            ProxyType::InitialLoD
+            LIBRARY_NAME_FOR_CISST_REGISTER
     );
     return static_cast<cmnClassServicesBase*>(&classServices);
 }

@@ -66,7 +66,7 @@ mtsStateTable::mtsStateTable(size_t size, const std::string & name):
 {
     // make sure history length is at least 3
     if (HistoryLength < 3) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "constructor: history lenght sets to 3 (minimum required)" << std::endl;
+        this->Logger()->info("constructor: history length set to 3 (minimum required)");
         HistoryLength = 3;
     }
 
@@ -178,16 +178,16 @@ bool mtsStateTable::Write(mtsStateDataId id, const mtsGenericObject & object) {
     bool result;
     CMN_ASSERT(id != -1);
     if (id == -1) {
-        CMN_LOG_CLASS_INIT_ERROR << "Write: object must be created using NewElement " << std::endl;
+        this->Logger()->error("Write: object must be created using NewElement");
         return false;
     }
     if (!StateVector[id]) {
-        CMN_LOG_CLASS_INIT_ERROR << "Write: no state data array corresponding to given id: " << id << std::endl;
+        this->Logger()->error("Write: no state data array corresponding to given id: {}", id);
         return false;
     }
     result = StateVector[id]->Set(IndexWriter, object);
     if (!result) {
-        CMN_LOG_CLASS_INIT_ERROR << "Write: error setting data array value in id: " << id << std::endl;
+        this->Logger()->error("Write: error setting data array value in id: {}", id);
     }
     return result;
 }
@@ -265,8 +265,7 @@ void mtsStateTable::Advance(void) {
         // check if a start time is set and has arrived
         if ((this->DataCollection.StartTime.has_value())
             && (Tic.Data >= this->DataCollection.StartTime)) {
-            // start collection
-            CMN_LOG_CLASS_RUN_DEBUG << "Advance: data collection started at " << timestamp << std::endl;
+            this->Logger()->debug("Advance: data collection started at {}", timestamp);
             // send collection started event
             this->DataCollection.CollectionStarted();
             // reset start time
@@ -284,8 +283,7 @@ void mtsStateTable::Advance(void) {
         // check if a stop time is set and has arrived
         if ((this->DataCollection.StopTime.has_value())
             && (Tic.Data >= this->DataCollection.StopTime)) {
-            // stop collection
-            CMN_LOG_CLASS_RUN_DEBUG << "Advance: data collection stopped at " << timestamp << std::endl;
+            this->Logger()->debug("Advance: data collection stopped at {}", timestamp);
             // reset start time
             this->DataCollection.StopTime = std::nullopt;
             this->DataCollection.BatchRange.Last = this->GetIndexReader();
@@ -303,8 +301,8 @@ void mtsStateTable::Advance(void) {
             this->DataCollection.CounterForEvent++;
             // check if we have collected enough element for actual collection
             if (this->DataCollection.BatchCounter >= this->DataCollection.BatchSize) {
-                CMN_LOG_CLASS_RUN_DEBUG << "Advance: " << this->DataCollection.BatchCounter
-                                        << " element(s) available for data collection" << std::endl;
+                this->Logger()->debug("Advance: {} element(s) available for data collection",
+                                      this->DataCollection.BatchCounter);
                 this->DataCollection.BatchRange.Last = this->GetIndexReader();
                 // request data actual for range collection
                 this->DataCollection.BatchRange.SetTimestamp(timestamp);
@@ -363,11 +361,10 @@ bool mtsStateTable::ReplayAdvance(void)
 
 
 void mtsStateTable::Cleanup(void) {
-    CMN_LOG_CLASS_INIT_DEBUG << "Cleanup: state table \"" << this->Name << "\"" << std::endl;
-    // if the state table is still set to collect data, send error message, should have been stopped
+    this->Logger()->debug("Cleanup: state table \"{}\"", this->Name);
     if (this->DataCollection.Collecting) {
-        CMN_LOG_CLASS_INIT_ERROR << "Cleanup: data collection for state table \"" << this->Name
-                                 << "\" has not been stopped.  It is possible that the state collector will look for this state table after it has been deleted." << std::endl;
+        this->Logger()->error("Cleanup: data collection for state table \"{}\" has not been stopped. It is possible that the state collector will look for this state table after it has been deleted.",
+                              this->Name);
     }
 }
 
@@ -488,45 +485,31 @@ int mtsStateTable::GetStateVectorID(const std::string & dataName) const
 
 void mtsStateTable::DataCollectionStart(const mtsDouble & delay)
 {
-    CMN_LOG_CLASS_RUN_DEBUG << "DataCollectionStart: received request to start data collection in "
-                            << delay.Data << " seconds" << std::endl;
-    // set start time based on current time and delay
+    this->Logger()->debug("DataCollectionStart: received request to start data collection in {} seconds", delay.Data);
     const auto startTime = Clock_t::now() + durationFromSeconds<Clock_t>(delay);
-    // if we are not yet collection
     if (!DataCollection.Collecting) {
-        // if there is no collection scheduled
         if (!DataCollection.StartTime) {
-            // set time to start
-            CMN_LOG_CLASS_RUN_DEBUG << "DataCollectionStart: data collection scheduled to start at "
-                                    << durationToSeconds(startTime.time_since_epoch()) << " for state table \"" << GetName() << "\"" << std::endl;
+            this->Logger()->debug("DataCollectionStart: data collection scheduled to start at {} for state table \"{}\"",
+                                  durationToSeconds(startTime.time_since_epoch()), GetName());
             DataCollection.StartTime = startTime;
         } else {
-            // we are set to collect but later, advance the collection
-            // time.  this is a conservative approach, if we have 2
-            // different start times, we take the earliest of both to
-            // collect more data.
             if (DataCollection.StartTime > startTime) {
-                CMN_LOG_CLASS_RUN_DEBUG << "DataCollectionStart: data collection scheduled to start at "
-                                        << durationToSeconds(startTime.time_since_epoch()) << " (moved forward) for state table \"" << GetName() << "\"" << std::endl;
+                this->Logger()->debug("DataCollectionStart: data collection scheduled to start at {} (moved forward) for state table \"{}\"",
+                                      durationToSeconds(startTime.time_since_epoch()), GetName());
                 DataCollection.StartTime = startTime;
             } else {
-                CMN_LOG_CLASS_RUN_WARNING << "DataCollectionStart: received a new request to start data collection after previous request, ignored"
-                                          << std::endl;
+                this->Logger()->warn("DataCollectionStart: received a new request to start data collection after previous request, ignored");
             }
         }
     } else {
-        // we are already collecting, see if a time to stop has been set
         if (!DataCollection.StopTime) {
-            CMN_LOG_CLASS_RUN_WARNING << "DataCollectionStart: received request to start collection while still set to collect, ignored" << std::endl;
+            this->Logger()->warn("DataCollectionStart: received request to start collection while still set to collect, ignored");
         } else {
-            // make sure the request to start comes after the next scheduled stop
             if (startTime <= DataCollection.StartTime) { // TODO BB: should this be startTime <= DataCollection.StopTime?
-                CMN_LOG_CLASS_RUN_WARNING << "DataCollectionStart: received request to start collection before next scheduled stop, ignored" << std::endl;
+                this->Logger()->warn("DataCollectionStart: received request to start collection before next scheduled stop, ignored");
             } else {
-                // this will schedule a start after the scheduled stop
-                CMN_LOG_CLASS_RUN_DEBUG << "DataCollectionStart: data collection scheduled to start at "
-                                        << durationToSeconds(startTime.time_since_epoch()) << " (after a scheduled stop) for state table \""
-                                        << GetName() << "\"" << std::endl;
+                this->Logger()->debug("DataCollectionStart: data collection scheduled to start at {} (after a scheduled stop) for state table \"{}\"",
+                                      durationToSeconds(startTime.time_since_epoch()), GetName());
                 DataCollection.StartTime = startTime;
             }
         }
@@ -536,30 +519,20 @@ void mtsStateTable::DataCollectionStart(const mtsDouble & delay)
 
 void mtsStateTable::DataCollectionStop(const mtsDouble & delay)
 {
-    CMN_LOG_CLASS_RUN_DEBUG << "DataCollectionStop: received request to stop data collection in "
-                            << delay.Data << " seconds for state table \""
-                            << this->GetName() << "\"" << std::endl;
-    // set stop time based on current time and delay
+    this->Logger()->debug("DataCollectionStop: received request to stop data collection in {} seconds for state table \"{}\"",
+                          delay.Data, this->GetName());
     const auto stopTime = Clock_t::now() + durationFromSeconds<Clock_t>(delay);
-    // check is there is already a stop time scheduled
     if (DataCollection.StopTime.has_value()) {
-        CMN_LOG_CLASS_RUN_DEBUG << "DataCollectionStop: data collection scheduled to stop at "
-                                << durationToSeconds(stopTime.time_since_epoch()) << " for state table \""
-                                << GetName() << "\"" << std::endl;
+        this->Logger()->debug("DataCollectionStop: data collection scheduled to stop at {} for state table \"{}\"",
+                              durationToSeconds(stopTime.time_since_epoch()), GetName());
         DataCollection.StopTime = stopTime;
     } else {
-        // we are set to stop but earlier, delay the collection stop
-        // time.  this is a conservative approach, if we have 2
-        // different stop times, we take the latest of both to collect
-        // more data.
         if (DataCollection.StopTime < stopTime) {
-            CMN_LOG_CLASS_RUN_DEBUG << "DataCollectionStop: data collection scheduled to stop at "
-                                    << durationToSeconds(stopTime.time_since_epoch()) << " (moved back) for state table \""
-                                    << GetName() << "\"" << std::endl;
+            this->Logger()->debug("DataCollectionStop: data collection scheduled to stop at {} (moved back) for state table \"{}\"",
+                                  durationToSeconds(stopTime.time_since_epoch()), GetName());
             DataCollection.StopTime = stopTime;
         } else {
-            CMN_LOG_CLASS_RUN_WARNING << "DataCollectionStop: received a new request to stop data collection before previous request, ignored"
-                                      << std::endl;
+            this->Logger()->warn("DataCollectionStop: received a new request to stop data collection before previous request, ignored");
         }
     }
 }

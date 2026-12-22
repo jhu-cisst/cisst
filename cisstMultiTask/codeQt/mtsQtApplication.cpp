@@ -131,7 +131,7 @@ mtsQtApplication::mtsQtApplication(const std::string &name, int &argc, char **ar
 mtsQtApplication::mtsQtApplication(const mtsQtApplicationConstructorArg &arg):
     mtsTaskContinuous(arg.GetName(), 16, false)
 {
-    CMN_LOG_CLASS_RUN_VERBOSE << "mtsQtApplication: " << arg << std::endl;
+    this->Logger()->info("mtsQtApplication: {}", arg);
     ArgcCopy = arg.GetArgc();
     arg.GetArgv(&ArgvCopy);
     QtApp = new QApplication(ArgcCopy, ArgvCopy);

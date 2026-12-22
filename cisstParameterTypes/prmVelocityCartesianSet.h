@@ -31,7 +31,7 @@
 
 class CISST_EXPORT prmVelocityCartesianSet: public prmMotionBase
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 protected:
 
     typedef prmMotionBase BaseType;

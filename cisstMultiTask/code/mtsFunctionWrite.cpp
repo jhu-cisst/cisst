@@ -64,13 +64,13 @@ mtsExecutionResult mtsFunctionWrite::ExecuteBlockingGeneric(const mtsGenericObje
             executionResult = remoteResult.GetData();
         }
         else {
-            CMN_LOG_RUN_WARNING << "mtsFunctionWrite::ExecuteBlockingGeneric: queued execution result = "
-                                << executionResult << std::endl;
+            cmnLog::Logger()->warn("mtsFunctionWrite::ExecuteBlockingGeneric: queued execution result = {}",
+                                   executionResult);
         }
     }
     else if (executionResult.GetResult() != mtsExecutionResult::COMMAND_SUCCEEDED) {
-        CMN_LOG_RUN_WARNING << "mtsFunctionWrite::ExecuteBlockingGeneric: execution result = "
-                            << executionResult << std::endl;
+        cmnLog::Logger()->warn("mtsFunctionWrite::ExecuteBlockingGeneric: execution result = {}",
+                               executionResult);
     }
     return executionResult;
 }

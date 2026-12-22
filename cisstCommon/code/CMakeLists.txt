@@ -25,16 +25,13 @@ set (SOURCE_FILES
      cmnGenericObject.cpp
      cmnGetChar.cpp
      cmnKbHit.cpp
-     cmnLogLoD.cpp
-     cmnLogger.cpp
+     cmnLog.cpp
      cmnObjectRegister.cpp
-     cmnOutputMultiplexer.cpp
      cmnPortability.cpp
      cmnSearchPath.cpp
      cmnSerializer.cpp
      cmnStreamRawParser.cpp
      cmnStrings.cpp
-     cmnPrintf.cpp
      cmnTokenizer.cpp
      cmnTypeTraits.cpp
      )
@@ -72,17 +69,10 @@ set (HEADER_FILES
      cmnGenericObject.h
      cmnGetChar.h
      cmnKbHit.h
-     cmnLogLoD.h
-     cmnLogger.h
-     cmnLODMultiplexerStreambuf.h
-     cmnLODOutputMultiplexer.h
-     cmnMultiplexerStreambuf.h
-     cmnMultiplexerStreambufProxy.h
+     cmnLog.h
      cmnNamedMap.h
      cmnObjectRegister.h
-     cmnOutputMultiplexer.h
      cmnPortability.h
-     cmnPrintf.h
      cmnRequiresDeepCopy.h
      cmnSearchPath.h
      cmnSerializer.h
@@ -109,7 +99,7 @@ install (
   FILES ${cisstCommon_CISST_DG_HDRS_FULLPATH}
   DESTINATION "include/cisstCommon")
 
-target_link_libraries (cisstCommon PUBLIC Eigen3::Eigen JsonCpp::JsonCpp)
+target_link_libraries (cisstCommon PUBLIC Eigen3::Eigen JsonCpp::JsonCpp spdlog::spdlog)
 
 if (CISST_HAS_LINUX_XENOMAI)
   target_include_directories (cisstCommon PUBLIC ${CISST_XENOMAI_INCLUDE_DIRECTORIES})

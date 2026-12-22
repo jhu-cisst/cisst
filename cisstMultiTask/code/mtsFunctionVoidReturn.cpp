@@ -39,7 +39,7 @@ bool mtsFunctionVoidReturn::IsValid(void) const
 bool mtsFunctionVoidReturn::Bind(CommandType * command)
 {
     if (this->Command) {
-        CMN_LOG_INIT_WARNING << "Class mtsFunctionVoidReturn: Bind called on already bound function: " << this << std::endl;
+        cmnLog::Logger()->warn("Class mtsFunctionVoidReturn: Bind called on already bound function: {}", fmt::ptr(this));
     }
     this->Command = command;
     if (this->Command) {

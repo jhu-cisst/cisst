@@ -15,7 +15,7 @@
 
 #include <stdexcept>
 
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnThrow.h>
 
 #include <cisstInteractive/ireTaskConstructorArg.h>
@@ -184,7 +184,7 @@ public:
             LaunchIREShell(startup, false, IRE_WXPYTHON, true);
         }
         catch (...) {
-            CMN_LOG_INIT_ERROR << "Could not launch IRE shell (wxPython)" << std::endl;
+            cmnLog::Logger()->error("ireFramework::RunIRE_wxPython: could not launch IRE shell (wxPython)");
         }
         FinalizeShell();
         return 0;
@@ -201,7 +201,7 @@ public:
             LaunchIREShell(startup, false, IRE_IPYTHON, false);
         }
         catch (...) {
-            CMN_LOG_INIT_ERROR << "Could not launch IRE shell (IPython)" << std::endl;
+            cmnLog::Logger()->error("ireFramework::RunIRE_IPython: could not launch IRE shell (IPython)");
         }
         FinalizeShell();
         return 0;

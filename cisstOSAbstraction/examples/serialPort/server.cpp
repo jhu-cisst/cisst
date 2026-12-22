@@ -19,9 +19,9 @@ using namespace std::chrono_literals;
 // main function
 int main(void) {
     // add cout for all log
-    cmnLogger::AddChannel(std::cout, CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_ALL); // for cisstLog.txt
-    cmnLogger::SetMaskClass("osaSerialPort", CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::AddStdOut(spdlog::level::trace);
+    cmnLog::SetLoggerLevel("osaSerialPort", spdlog::level::trace);
 
     osaSerialPort serialPort;
     serialPort.SetPortNumber(1);

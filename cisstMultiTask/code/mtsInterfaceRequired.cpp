@@ -81,15 +81,11 @@ const mtsInterfaceProvided * mtsInterfaceRequired::GetConnectedInterface(void) c
 bool mtsInterfaceRequired::SetMailBoxSize(size_t desiredSize)
 {
     if (!this->MailBox) {
-        CMN_LOG_CLASS_INIT_WARNING << "SetMailBoxSize: interface \"" << this->GetFullName()
-                                   << "\" is not queuing commands, calling SetMailBoxSize has no effect"
-                                   << std::endl;
+        this->Logger()->warn("{}{}{}", "SetMailBoxSize: interface \"", this->GetFullName(), "\" is not queuing commands, calling SetMailBoxSize has no effect");
         return false;
     }
     if (this->GetConnectedInterface()) {
-        CMN_LOG_CLASS_INIT_ERROR << "SetMailBoxSize: interface \"" << this->GetFullName()
-                                 << "\", can't modify mail box size while the interface is connected."
-                                 << std::endl;
+        this->Logger()->error("{}{}{}", "SetMailBoxSize: interface \"", this->GetFullName(), "\", can't modify mail box size while the interface is connected.");
         return false;
     }
     this->MailBoxSize = desiredSize;
@@ -101,22 +97,15 @@ bool mtsInterfaceRequired::SetMailBoxSize(size_t desiredSize)
 bool mtsInterfaceRequired::SetArgumentQueuesSize(size_t desiredSize)
 {
     if (!this->MailBox) {
-        CMN_LOG_CLASS_INIT_WARNING << "SetArgumentQueuesSize: interface \"" << this->GetFullName()
-                                   << "\" is not queuing commands, calling SetArgumentQueuesSize has no effect"
-                                   << std::endl;
+        this->Logger()->warn("{}{}{}", "SetArgumentQueuesSize: interface \"", this->GetFullName(), "\" is not queuing commands, calling SetArgumentQueuesSize has no effect");
         return false;
     }
     if (this->GetConnectedInterface()) {
-        CMN_LOG_CLASS_INIT_ERROR << "SetArgumentQueuesSize: interface \"" << this->GetFullName()
-                                 << "\", can't modify argument queues size while the interface is connected."
-                                 << std::endl;
+        this->Logger()->error("{}{}{}", "SetArgumentQueuesSize: interface \"", this->GetFullName(), "\", can't modify argument queues size while the interface is connected.");
         return false;
     }
     if (desiredSize > this->MailBoxSize) {
-        CMN_LOG_CLASS_INIT_WARNING << "SetArgumentQueuesSize: interface \"" << this->GetFullName()
-                                   << "\" new size (" << desiredSize
-                                   << ") is smaller than command mail box size (" << this->MailBoxSize
-                                   << "), the extra space won't be used" << std::endl;
+        this->Logger()->warn("{}{}{}{}) is smaller than command mail box size ({}), the extra space won't be used", "SetArgumentQueuesSize: interface \"", this->GetFullName(), "\" new size (", desiredSize, this->MailBoxSize);
     }
     this->ArgumentQueuesSize = desiredSize;
     return true;
@@ -137,18 +126,14 @@ bool mtsInterfaceRequired::UseQueueBasedOnInterfacePolicy(mtsEventQueueingPolicy
     bool interfaceHasMailbox = (this->MailBox != 0);
     if (interfaceHasMailbox) {
         if (queueingPolicy == MTS_EVENT_NOT_QUEUED) {
-            CMN_LOG_CLASS_INIT_DEBUG << methodName << ": event handler for \"" << eventName
-                                     << "\" will not be queued while the corresponding required interface \""
-                                     << this->GetFullName() << "\" uses queued event handlers by default." << std::endl;
+            this->Logger()->debug("{}{}{}{}{}{}", methodName, ": event handler for \"", eventName, "\" will not be queued while the corresponding required interface \"", this->GetFullName(), "\" uses queued event handlers by default.");
             return false;
         } else {
             return true;
         }
     } else {
         if (queueingPolicy == MTS_EVENT_QUEUED) {
-            CMN_LOG_CLASS_INIT_ERROR  << methodName << ": event handler for \"" << eventName
-                                      << "\" has been added as queued while the corresponding required interface \""
-                                      << this->GetFullName() << "\" has been created without a mailbox." << std::endl;
+            this->Logger()->error("{}{}{}{}{}{}", methodName, ": event handler for \"", eventName, "\" has been added as queued while the corresponding required interface \"", this->GetFullName(), "\" has been created without a mailbox.");
             return true;
         } else {
             return false;
@@ -160,7 +145,7 @@ bool mtsInterfaceRequired::UseQueueBasedOnInterfacePolicy(mtsEventQueueingPolicy
 bool mtsInterfaceRequired::AddEventHandlerToReceiver(const std::string & eventName, mtsCommandVoid * handler) const
 {
     bool result = false;
-    ReceiverVoidInfo * receiverInfo = EventReceiversVoid.GetItem(eventName, CMN_LOG_LEVEL_RUN_VERBOSE);
+    ReceiverVoidInfo * receiverInfo = EventReceiversVoid.GetItem(eventName, spdlog::level::debug);
     if (receiverInfo) {
         receiverInfo->Pointer->SetHandlerCommand(handler);
         result = true;
@@ -172,7 +157,7 @@ bool mtsInterfaceRequired::AddEventHandlerToReceiver(const std::string & eventNa
 bool mtsInterfaceRequired::AddEventHandlerToReceiver(const std::string & eventName, mtsCommandWriteBase * handler) const
 {
     bool result = false;
-    ReceiverWriteInfo *receiverInfo = EventReceiversWrite.GetItem(eventName, CMN_LOG_LEVEL_RUN_VERBOSE);
+    ReceiverWriteInfo *receiverInfo = EventReceiversWrite.GetItem(eventName, spdlog::level::debug);
     if (receiverInfo) {
         receiverInfo->Pointer->SetHandlerCommand(handler);
         result = true;
@@ -247,32 +232,32 @@ std::vector<std::string> mtsInterfaceRequired::GetNamesOfFunctionsQualifiedRead(
 
 mtsFunctionVoid * mtsInterfaceRequired::GetFunctionVoid(const std::string & functionName) const
 {
-    return dynamic_cast<mtsFunctionVoid *>(FunctionsVoid.GetItem(functionName, CMN_LOG_LOD_INIT_ERROR)->Pointer);
+    return dynamic_cast<mtsFunctionVoid *>(FunctionsVoid.GetItem(functionName, spdlog::level::err)->Pointer);
 }
 
 mtsFunctionVoidReturn * mtsInterfaceRequired::GetFunctionVoidReturn(const std::string & functionName) const
 {
-    return dynamic_cast<mtsFunctionVoidReturn *>(FunctionsVoidReturn.GetItem(functionName, CMN_LOG_LOD_INIT_ERROR)->Pointer);
+    return dynamic_cast<mtsFunctionVoidReturn *>(FunctionsVoidReturn.GetItem(functionName, spdlog::level::err)->Pointer);
 }
 
 mtsFunctionWrite * mtsInterfaceRequired::GetFunctionWrite(const std::string & functionName) const
 {
-    return dynamic_cast<mtsFunctionWrite *>(FunctionsWrite.GetItem(functionName, CMN_LOG_LOD_INIT_ERROR)->Pointer);
+    return dynamic_cast<mtsFunctionWrite *>(FunctionsWrite.GetItem(functionName, spdlog::level::err)->Pointer);
 }
 
 mtsFunctionWriteReturn * mtsInterfaceRequired::GetFunctionWriteReturn(const std::string & functionName) const
 {
-    return dynamic_cast<mtsFunctionWriteReturn *>(FunctionsWriteReturn.GetItem(functionName, CMN_LOG_LOD_INIT_ERROR)->Pointer);
+    return dynamic_cast<mtsFunctionWriteReturn *>(FunctionsWriteReturn.GetItem(functionName, spdlog::level::err)->Pointer);
 }
 
 mtsFunctionRead * mtsInterfaceRequired::GetFunctionRead(const std::string & functionName) const
 {
-    return dynamic_cast<mtsFunctionRead *>(FunctionsRead.GetItem(functionName, CMN_LOG_LOD_INIT_ERROR)->Pointer);
+    return dynamic_cast<mtsFunctionRead *>(FunctionsRead.GetItem(functionName, spdlog::level::err)->Pointer);
 }
 
 mtsFunctionQualifiedRead * mtsInterfaceRequired::GetFunctionQualifiedRead(const std::string & functionName) const
 {
-    return dynamic_cast<mtsFunctionQualifiedRead *>(FunctionsQualifiedRead.GetItem(functionName, CMN_LOG_LOD_INIT_ERROR)->Pointer);
+    return dynamic_cast<mtsFunctionQualifiedRead *>(FunctionsQualifiedRead.GetItem(functionName, spdlog::level::err)->Pointer);
 }
 
 
@@ -305,20 +290,14 @@ bool mtsInterfaceRequired::ConnectTo(mtsInterfaceProvided * interfaceProvided)
     // get the end user interface
     mtsInterfaceProvided * endUserInterface = interfaceProvided->GetEndUserInterface(this->GetName());
     if (!endUserInterface) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConnectTo: failed to get an end user provided interface for \""
-                                 << interfaceProvided->GetFullName() << "\" while connecting the required interface \""
-                                 << this->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}{}{}", "ConnectTo: failed to get an end user provided interface for \"", interfaceProvided->GetFullName(), "\" while connecting the required interface \"", this->GetFullName(), "\"");
         return false;
     }
     // provide a different log message based on result
     if (endUserInterface == interfaceProvided) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "ConnectTo: connecting required interface \""
-                                   << this->GetFullName() << "\" to existing provided interface \""
-                                   << endUserInterface->GetFullName() << "\"" << std::endl;
+        this->Logger()->info("{}{}{}{}{}", "ConnectTo: connecting required interface \"", this->GetFullName(), "\" to existing provided interface \"", endUserInterface->GetFullName(), "\"");
     } else {
-        CMN_LOG_CLASS_INIT_VERBOSE << "ConnectTo: connecting required interface \""
-                                   << this->GetFullName() << "\" to newly created provided interface \""
-                                   << endUserInterface->GetFullName() << "\"" << std::endl;
+        this->Logger()->info("{}{}{}{}{}", "ConnectTo: connecting required interface \"", this->GetFullName(), "\" to newly created provided interface \"", endUserInterface->GetFullName(), "\"");
     }
 
     bool success = BindCommands(endUserInterface);
@@ -378,8 +357,7 @@ bool mtsInterfaceRequired::AddSystemEventHandlers(void)
                                   this, "BlockingCommandExecuted",
                                   MTS_EVENT_NOT_QUEUED);
     if (!(voidCommand)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddSystemEventHandlers: unable to add void event handler \"BlockingCommandExecuted\" to interface \""
-                                 << this->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "AddSystemEventHandlers: unable to add void event handler \"BlockingCommandExecuted\" to interface \"", this->GetFullName(), "\"");
         return false;
     }
     voidCommand =
@@ -387,8 +365,7 @@ bool mtsInterfaceRequired::AddSystemEventHandlers(void)
                                   this, "BlockingCommandReturnExecuted",
                                   MTS_EVENT_NOT_QUEUED);
     if (!(voidCommand)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddSystemEventHandlers: unable to add void event handler \"BlockingCommandReturnExecuted\" to interface \""
-                                 << this->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "AddSystemEventHandlers: unable to add void event handler \"BlockingCommandReturnExecuted\" to interface \"", this->GetFullName(), "\"");
         return false;
     }
     return true;
@@ -412,8 +389,7 @@ bool mtsInterfaceRequired::BindCommands(mtsInterfaceProvided * interfaceProvided
     bool success = true;
     bool result;
     if (!interfaceProvided) {
-        CMN_LOG_CLASS_INIT_ERROR << "BindCommands: required interface \""
-                                 << this->GetFullName() << "\" is not connected to a valid provided interface" << std::endl;
+        this->Logger()->error("{}{}{}", "BindCommands: required interface \"", this->GetFullName(), "\" is not connected to a valid provided interface");
         return false;
     }
 
@@ -436,41 +412,23 @@ bool mtsInterfaceRequired::BindCommands(mtsInterfaceProvided * interfaceProvided
          iter != FunctionsVoid.end();
          iter++) {
         if (!iter->second->Pointer) {
-            CMN_LOG_CLASS_INIT_ERROR << "BindCommands: found null function pointer for void command \""
-                                     << iter->first << "\" in interface \"" << this->GetFullName() << "\"" << std::endl;
+            this->Logger()->error("{}{}{}{}{}", "BindCommands: found null function pointer for void command \"", iter->first, "\" in interface \"", this->GetFullName(), "\"");
             result = false;
         } else {
             functionVoid = dynamic_cast<mtsFunctionVoid *>(iter->second->Pointer);
             if (!functionVoid) {
-                CMN_LOG_CLASS_INIT_ERROR << "BindCommands: incorrect function pointer for void command \""
-                                         << iter->first << "\" in interface \"" << this->GetFullName() << "\" (got \""
-                                         << typeid(iter->second->Pointer).name() << "\")" << std::endl;
+                this->Logger()->error("{}{}{}{}{}{}{}", "BindCommands: incorrect function pointer for void command \"", iter->first, "\" in interface \"", this->GetFullName(), "\" (got \"", typeid(iter->second->Pointer).name(), "\")");
                 result = false;
             } else {
                 result = functionVoid->Bind(interfaceProvided->GetCommandVoid(iter->first, iter->second->Required));
                 if (!result) {
                     if (iter->second->Required == MTS_OPTIONAL) {
-                        CMN_LOG_CLASS_INIT_VERBOSE << "BindCommands: couldn't find optional void command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsVoid())
-                                                   << std::endl;
+                        this->Logger()->info("{}{}{}{}{}{}{}{}", "BindCommands: couldn't find optional void command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsVoid()));
                     } else {
-                        CMN_LOG_CLASS_INIT_WARNING << "BindCommands: failed for void command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsVoid())
-                                                   << std::endl;
+                        this->Logger()->warn("{}{}{}{}{}{}{}{}", "BindCommands: failed for void command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsVoid()));
                     }
                 } else {
-                    CMN_LOG_CLASS_INIT_DEBUG << "BindCommands: succeeded for void command \""
-                                             << iter->first << "\" (connecting \""
-                                             << this->GetFullName() << "\" to \""
-                                             << interfaceProvided->GetFullName() << "\")"<< std::endl;
+                    this->Logger()->debug("{}{}{}{}{}{}{}", "BindCommands: succeeded for void command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\")");
                 }
             }
         }
@@ -485,41 +443,23 @@ bool mtsInterfaceRequired::BindCommands(mtsInterfaceProvided * interfaceProvided
          iter != FunctionsVoidReturn.end();
          iter++) {
         if (!iter->second->Pointer) {
-            CMN_LOG_CLASS_INIT_ERROR << "BindCommands: found null function pointer for void with return command \""
-                                     << iter->first << "\" in interface \"" << this->GetFullName() << "\"" << std::endl;
+            this->Logger()->error("{}{}{}{}{}", "BindCommands: found null function pointer for void with return command \"", iter->first, "\" in interface \"", this->GetFullName(), "\"");
             result = false;
         } else {
             functionVoidReturn = dynamic_cast<mtsFunctionVoidReturn *>(iter->second->Pointer);
             if (!functionVoidReturn) {
-                CMN_LOG_CLASS_INIT_ERROR << "BindCommands: incorrect function pointer for void with return command \""
-                                         << iter->first << "\" in interface \"" << this->GetFullName() << "\" (got \""
-                                         << typeid(iter->second->Pointer).name() << "\")" << std::endl;
+                this->Logger()->error("{}{}{}{}{}{}{}", "BindCommands: incorrect function pointer for void with return command \"", iter->first, "\" in interface \"", this->GetFullName(), "\" (got \"", typeid(iter->second->Pointer).name(), "\")");
                 result = false;
             } else {
                 result = functionVoidReturn->Bind(interfaceProvided->GetCommandVoidReturn(iter->first, iter->second->Required));
                 if (!result) {
                     if (iter->second->Required == MTS_OPTIONAL) {
-                        CMN_LOG_CLASS_INIT_VERBOSE << "BindCommands: couldn't find optional void with return command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsVoidReturn())
-                                                   << std::endl;
+                        this->Logger()->info("{}{}{}{}{}{}{}{}", "BindCommands: couldn't find optional void with return command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsVoidReturn()));
                     } else {
-                        CMN_LOG_CLASS_INIT_WARNING << "BindCommands: failed for void with return command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsVoidReturn())
-                                                   << std::endl;
+                        this->Logger()->warn("{}{}{}{}{}{}{}{}", "BindCommands: failed for void with return command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsVoidReturn()));
                     }
                 } else {
-                    CMN_LOG_CLASS_INIT_DEBUG << "BindCommands: succeeded for void with return command \""
-                                             << iter->first << "\" (connecting \""
-                                             << this->GetFullName() << "\" to \""
-                                             << interfaceProvided->GetFullName() << "\")"<< std::endl;
+                    this->Logger()->debug("{}{}{}{}{}{}{}", "BindCommands: succeeded for void with return command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\")");
                 }
             }
         }
@@ -534,41 +474,23 @@ bool mtsInterfaceRequired::BindCommands(mtsInterfaceProvided * interfaceProvided
          iter != FunctionsWrite.end();
          iter++) {
         if (!iter->second->Pointer) {
-            CMN_LOG_CLASS_INIT_ERROR << "BindCommands: found null function pointer for write command \""
-                                     << iter->first << "\" in interface \"" << this->GetFullName() << "\"" << std::endl;
+            this->Logger()->error("{}{}{}{}{}", "BindCommands: found null function pointer for write command \"", iter->first, "\" in interface \"", this->GetFullName(), "\"");
             result = false;
         } else {
             functionWrite = dynamic_cast<mtsFunctionWrite *>(iter->second->Pointer);
             if (!functionWrite) {
-                CMN_LOG_CLASS_INIT_ERROR << "BindCommands: incorrect function pointer for write command \""
-                                         << iter->first << "\" in interface \"" << this->GetFullName() << "\" (got \""
-                                         << typeid(iter->second->Pointer).name() << "\")" << std::endl;
+                this->Logger()->error("{}{}{}{}{}{}{}", "BindCommands: incorrect function pointer for write command \"", iter->first, "\" in interface \"", this->GetFullName(), "\" (got \"", typeid(iter->second->Pointer).name(), "\")");
                 result = false;
             } else {
                 result = functionWrite->Bind(interfaceProvided->GetCommandWrite(iter->first, iter->second->Required));
                 if (!result) {
                     if (iter->second->Required == MTS_OPTIONAL) {
-                        CMN_LOG_CLASS_INIT_VERBOSE << "BindCommands: couldn't find optional write command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsWrite())
-                                                   << std::endl;
+                        this->Logger()->info("{}{}{}{}{}{}{}{}", "BindCommands: couldn't find optional write command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsWrite()));
                     } else {
-                        CMN_LOG_CLASS_INIT_WARNING << "BindCommands: failed for write command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsWrite())
-                                                   << std::endl;
+                        this->Logger()->warn("{}{}{}{}{}{}{}{}", "BindCommands: failed for write command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsWrite()));
                     }
                 } else {
-                    CMN_LOG_CLASS_INIT_DEBUG << "BindCommands: succeeded for write command \""
-                                             << iter->first << "\" (connecting \""
-                                             << this->GetFullName() << "\" to \""
-                                             << interfaceProvided->GetFullName() << "\")"<< std::endl;
+                    this->Logger()->debug("{}{}{}{}{}{}{}", "BindCommands: succeeded for write command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\")");
                 }
             }
         }
@@ -583,41 +505,23 @@ bool mtsInterfaceRequired::BindCommands(mtsInterfaceProvided * interfaceProvided
          iter != FunctionsWriteReturn.end();
          iter++) {
         if (!iter->second->Pointer) {
-            CMN_LOG_CLASS_INIT_ERROR << "BindCommands: found null function pointer for write with return command \""
-                                     << iter->first << "\" in interface \"" << this->GetFullName() << "\"" << std::endl;
+            this->Logger()->error("{}{}{}{}{}", "BindCommands: found null function pointer for write with return command \"", iter->first, "\" in interface \"", this->GetFullName(), "\"");
             result = false;
         } else {
             functionWriteReturn = dynamic_cast<mtsFunctionWriteReturn *>(iter->second->Pointer);
             if (!functionWriteReturn) {
-                CMN_LOG_CLASS_INIT_ERROR << "BindCommands: incorrect function pointer for write with return command \""
-                                         << iter->first << "\" in interface \"" << this->GetFullName() << "\" (got \""
-                                         << typeid(iter->second->Pointer).name() << "\")" << std::endl;
+                this->Logger()->error("{}{}{}{}{}{}{}", "BindCommands: incorrect function pointer for write with return command \"", iter->first, "\" in interface \"", this->GetFullName(), "\" (got \"", typeid(iter->second->Pointer).name(), "\")");
                 result = false;
             } else {
                 result = functionWriteReturn->Bind(interfaceProvided->GetCommandWriteReturn(iter->first, iter->second->Required));
                 if (!result) {
                     if (iter->second->Required == MTS_OPTIONAL) {
-                        CMN_LOG_CLASS_INIT_VERBOSE << "BindCommands: couldn't find optional write with return command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsWriteReturn())
-                                                   << std::endl;
+                        this->Logger()->info("{}{}{}{}{}{}{}{}", "BindCommands: couldn't find optional write with return command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsWriteReturn()));
                     } else {
-                        CMN_LOG_CLASS_INIT_WARNING << "BindCommands: failed for write with return command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsWriteReturn())
-                                                   << std::endl;
+                        this->Logger()->warn("{}{}{}{}{}{}{}{}", "BindCommands: failed for write with return command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsWriteReturn()));
                     }
                 } else {
-                    CMN_LOG_CLASS_INIT_DEBUG << "BindCommands: succeeded for write with return command \""
-                                             << iter->first << "\" (connecting \""
-                                             << this->GetFullName() << "\" to \""
-                                             << interfaceProvided->GetFullName() << "\")"<< std::endl;
+                    this->Logger()->debug("{}{}{}{}{}{}{}", "BindCommands: succeeded for write with return command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\")");
                 }
             }
         }
@@ -632,41 +536,23 @@ bool mtsInterfaceRequired::BindCommands(mtsInterfaceProvided * interfaceProvided
          iter != FunctionsRead.end();
          iter++) {
         if (!iter->second->Pointer) {
-            CMN_LOG_CLASS_INIT_ERROR << "BindCommands: found null function pointer for read command \""
-                                     << iter->first << "\" in interface \"" << this->GetFullName() << "\"" << std::endl;
+            this->Logger()->error("{}{}{}{}{}", "BindCommands: found null function pointer for read command \"", iter->first, "\" in interface \"", this->GetFullName(), "\"");
             result = false;
         } else {
             functionRead = dynamic_cast<mtsFunctionRead *>(iter->second->Pointer);
             if (!functionRead) {
-                CMN_LOG_CLASS_INIT_ERROR << "BindCommands: incorrect function pointer for read command \""
-                                         << iter->first << "\" in interface \"" << this->GetFullName() << "\" (got \""
-                                         << typeid(iter->second->Pointer).name() << "\")" << std::endl;
+                this->Logger()->error("{}{}{}{}{}{}{}", "BindCommands: incorrect function pointer for read command \"", iter->first, "\" in interface \"", this->GetFullName(), "\" (got \"", typeid(iter->second->Pointer).name(), "\")");
                 result = false;
             } else {
                 result = functionRead->Bind(interfaceProvided->GetCommandRead(iter->first, iter->second->Required));
                 if (!result) {
                     if (iter->second->Required == MTS_OPTIONAL) {
-                        CMN_LOG_CLASS_INIT_VERBOSE << "BindCommands: couldn't find optional read command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsRead())
-                                                   << std::endl;
+                        this->Logger()->info("{}{}{}{}{}{}{}{}", "BindCommands: couldn't find optional read command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsRead()));
                     } else {
-                        CMN_LOG_CLASS_INIT_WARNING << "BindCommands: failed for read command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsRead())
-                                                   << std::endl;
+                        this->Logger()->warn("{}{}{}{}{}{}{}{}", "BindCommands: failed for read command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsRead()));
                     }
                 } else {
-                    CMN_LOG_CLASS_INIT_DEBUG << "BindCommands: succeeded for read command \""
-                                             << iter->first  << "\" (connecting \""
-                                             << this->GetFullName() << "\" to \""
-                                             << interfaceProvided->GetFullName() << "\")"<< std::endl;
+                    this->Logger()->debug("{}{}{}{}{}{}{}", "BindCommands: succeeded for read command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\")");
                 }
             }
         }
@@ -681,41 +567,23 @@ bool mtsInterfaceRequired::BindCommands(mtsInterfaceProvided * interfaceProvided
          iter != FunctionsQualifiedRead.end();
          iter++) {
         if (!iter->second->Pointer) {
-            CMN_LOG_CLASS_INIT_ERROR << "BindCommands: found null function pointer for qualified read command \""
-                                     << iter->first << "\" in interface \"" << this->GetFullName() << "\"" << std::endl;
+            this->Logger()->error("{}{}{}{}{}", "BindCommands: found null function pointer for qualified read command \"", iter->first, "\" in interface \"", this->GetFullName(), "\"");
             result = false;
         } else {
             functionQualifiedRead = dynamic_cast<mtsFunctionQualifiedRead *>(iter->second->Pointer);
             if (!functionQualifiedRead) {
-                CMN_LOG_CLASS_INIT_ERROR << "BindCommands: incorrect function pointer for qualified read command \""
-                                         << iter->first << "\" in interface \"" << this->GetFullName() << "\" (got \""
-                                         << typeid(iter->second->Pointer).name() << "\")" << std::endl;
+                this->Logger()->error("{}{}{}{}{}{}{}", "BindCommands: incorrect function pointer for qualified read command \"", iter->first, "\" in interface \"", this->GetFullName(), "\" (got \"", typeid(iter->second->Pointer).name(), "\")");
                 result = false;
             } else {
                 result = functionQualifiedRead->Bind(interfaceProvided->GetCommandQualifiedRead(iter->first, iter->second->Required));
                 if (!result) {
                     if (iter->second->Required == MTS_OPTIONAL) {
-                        CMN_LOG_CLASS_INIT_VERBOSE << "BindCommands: couldn't find optional qualified read command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsQualifiedRead())
-                                                   << std::endl;
+                        this->Logger()->info("{}{}{}{}{}{}{}{}", "BindCommands: couldn't find optional qualified read command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsQualifiedRead()));
                     } else {
-                        CMN_LOG_CLASS_INIT_WARNING << "BindCommands: failed for qualified read command \""
-                                                   << iter->first << "\" (connecting \""
-                                                   << this->GetFullName() << "\" to \""
-                                                   << interfaceProvided->GetFullName()
-                                                   << "\"), the following commands are available: "
-                                                   << cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsQualifiedRead())
-                                                   << std::endl;
+                        this->Logger()->warn("{}{}{}{}{}{}{}{}", "BindCommands: failed for qualified read command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\"), the following commands are available: ", cmnDataHumanReadable(interfaceProvided->GetNamesOfCommandsQualifiedRead()));
                     }
                 } else {
-                    CMN_LOG_CLASS_INIT_DEBUG << "BindCommands: succeeded for qualified read command \""
-                                             << iter->first << "\" (connecting \""
-                                             << this->GetFullName() << "\" to \""
-                                             << interfaceProvided->GetFullName() << "\")"<< std::endl;
+                    this->Logger()->debug("{}{}{}{}{}{}{}", "BindCommands: succeeded for qualified read command \"", iter->first, "\" (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\")");
                 }
             }
         }
@@ -726,9 +594,7 @@ bool mtsInterfaceRequired::BindCommands(mtsInterfaceProvided * interfaceProvided
     }
 
     if (!success) {
-        CMN_LOG_CLASS_INIT_ERROR << "BindCommands: required commands missing (connecting \""
-                                 << this->GetFullName() << "\" to \""
-                                 << interfaceProvided->GetFullName() << "\")"<< std::endl;
+        this->Logger()->error("{}{}{}{}{}", "BindCommands: required commands missing (connecting \"", this->GetFullName(), "\" to \"", interfaceProvided->GetFullName(), "\")");
     }
     // Save pointer to provided interface in class
     InterfaceProvided = interfaceProvided;
@@ -798,35 +664,23 @@ bool mtsInterfaceRequired::CheckEventList(mtsEventHandlerList & eventList) const
     size_t i;
     for (i = 0; i < eventList.VoidEvents.size(); i++) {
         if (!eventList.VoidEvents[i].Result) {
-            CMN_LOG_CLASS_INIT_DEBUG << "CheckEventList: failed to add observer for void event \""
-                                     << eventList.VoidEvents[i].EventName << "\" (connecting \""
-                                     << this->GetFullName() << "\" to \""
-                                     << eventList.Provided->GetFullName() << "\")"<< std::endl;
+            this->Logger()->debug("{}{}{}{}{}{}{}", "CheckEventList: failed to add observer for void event \"", eventList.VoidEvents[i].EventName, "\" (connecting \"", this->GetFullName(), "\" to \"", eventList.Provided->GetFullName(), "\")");
             if (eventList.VoidEvents[i].Required == MTS_REQUIRED) {
                 success = false;
             }
         } else {
-            CMN_LOG_CLASS_INIT_DEBUG << "CheckEventList: succeeded to add observer for void event \""
-                                     << eventList.VoidEvents[i].EventName << "\" (connecting \""
-                                     << this->GetFullName() << "\" to \""
-                                     << eventList.Provided->GetFullName() << "\")"<< std::endl;
+            this->Logger()->debug("{}{}{}{}{}{}{}", "CheckEventList: succeeded to add observer for void event \"", eventList.VoidEvents[i].EventName, "\" (connecting \"", this->GetFullName(), "\" to \"", eventList.Provided->GetFullName(), "\")");
         }
     }
 
     for (i = 0; i < eventList.WriteEvents.size(); i++) {
         if (!eventList.WriteEvents[i].Result) {
-            CMN_LOG_CLASS_INIT_DEBUG << "CheckEventList: failed to add observer for write event \""
-                                     << eventList.WriteEvents[i].EventName << "\" (connecting \""
-                                     << this->GetFullName() << "\" to \""
-                                     << eventList.Provided->GetFullName() << "\")"<< std::endl;
+            this->Logger()->debug("{}{}{}{}{}{}{}", "CheckEventList: failed to add observer for write event \"", eventList.WriteEvents[i].EventName, "\" (connecting \"", this->GetFullName(), "\" to \"", eventList.Provided->GetFullName(), "\")");
             if (eventList.WriteEvents[i].Required == MTS_REQUIRED) {
                 success = false;
             }
         } else {
-            CMN_LOG_CLASS_INIT_DEBUG << "CheckEventList: succeeded to add observer for write event \""
-                                     << eventList.WriteEvents[i].EventName << "\" (connecting \""
-                                     << this->GetFullName() << "\" to \""
-                                     << eventList.Provided->GetFullName() << "\")"<< std::endl;
+            this->Logger()->debug("{}{}{}{}{}{}{}", "CheckEventList: succeeded to add observer for write event \"", eventList.WriteEvents[i].EventName, "\" (connecting \"", this->GetFullName(), "\" to \"", eventList.Provided->GetFullName(), "\")");
         }
     }
     return success;
@@ -853,8 +707,8 @@ size_t mtsInterfaceRequired::ProcessMailBoxes(void)
     // pointer to be passed as the second argument. This is used
     // for the ExecIn interface.
     if (!MailBox) {
-        //CMN_LOG_CLASS_RUN_WARNING << "ProcessMailBoxes: called on interface \""
-        //                          << this->GetFullName() << "\" which doesn't have a mail box." << std::endl;
+        //this->Logger()->warn("{}{}{}", "ProcessMailBoxes: called on interface \""
+        //, this->GetFullName(), "\" which doesn't have a mail box.");
         return 0;
     }
 
@@ -952,7 +806,7 @@ mtsCommandVoid * mtsInterfaceRequired::AddEventHandlerVoid(const mtsCallableVoid
         if (MailBox) {
             EventHandlersVoid.AddItem(eventName, new mtsCommandQueuedVoid(callable, eventName, MailBox, this->ArgumentQueuesSize));
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "No mailbox for queued event handler void \"" << eventName << "\"" << std::endl;
+            this->Logger()->error("{}{}{}", "No mailbox for queued event handler void \"", eventName, "\"");
         }
     } else {
         EventHandlersVoid.AddItem(eventName, new mtsCommandVoid(callable, eventName));
@@ -967,7 +821,7 @@ bool mtsInterfaceRequired::RemoveEventHandlerVoid(const std::string & eventName)
 {
     mtsCommandVoid * handler = 0;
     AddEventHandlerToReceiver(eventName, handler);
-    return EventHandlersVoid.RemoveItem(eventName, CMN_LOG_LEVEL_INIT_WARNING);
+    return EventHandlersVoid.RemoveItem(eventName, spdlog::level::warn);
 }
 
 
@@ -975,7 +829,7 @@ bool mtsInterfaceRequired::RemoveEventHandlerWrite(const std::string & eventName
 {
     mtsCommandWriteBase * handler = 0;
     AddEventHandlerToReceiver(eventName, handler);
-    return EventHandlersWrite.RemoveItem(eventName, CMN_LOG_LEVEL_INIT_WARNING);
+    return EventHandlersWrite.RemoveItem(eventName, spdlog::level::warn);
 }
 
 void mtsInterfaceRequired::GetDescription(mtsInterfaceRequiredDescription & requiredInterfaceDescription) const

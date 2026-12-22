@@ -35,9 +35,8 @@ void mtsCommandAndEventLocalTest::TestExecution(_clientType * client, _serverTyp
                                                 double clientExecutionDelay, double serverExecutionDelay,
                                                 double blockingDelay)
 {
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClassAll(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::SetDefaultLogFileLevel(spdlog::level::trace);
 
     // execution result used by all functions
     mtsExecutionResult executionResult;

@@ -116,17 +116,16 @@ bool mtsManagerComponentServices::ComponentCreate(const std::string & className,
 
     // check if command was sent properly
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentCreate: failed to execute command \"Create\" (error "
-                                << executionResult << ")" << std::endl;
+        this->Logger()->error("{}{})", "ComponentCreate: failed to execute command \"Create\" (error ", executionResult);
         return false;
     }
 
     if (result == false) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentCreate: failed to create component: " << componentDescription << std::endl;
+        this->Logger()->error("ComponentCreate: failed to create component: {}", componentDescription);
         return false;
     }
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "ComponentCreate: successfully created component: " << componentDescription << std::endl;
+    this->Logger()->info("ComponentCreate: successfully created component: {}", componentDescription);
     return true;
 }
 
@@ -135,7 +134,7 @@ bool mtsManagerComponentServices::ComponentCreate(const std::string & className,
                                                   const mtsGenericObject & constructorArg) const
 {
     if (!ServiceComponentManagement.Create.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentCreate: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("ComponentCreate: invalid function - has not been bound to command");
         return false;
     }
 
@@ -153,28 +152,27 @@ bool mtsManagerComponentServices::ComponentCreate(const std::string & className,
 
     // check if command was sent properly
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentCreate: failed to execute command \"Create\" (error "
-                                << executionResult << ")" << std::endl;
+        this->Logger()->error("{}{})", "ComponentCreate: failed to execute command \"Create\" (error ", executionResult);
         return false;
     }
 
     if (result == false) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentCreate: failed to create component: " << componentDescription << std::endl;
+        this->Logger()->error("ComponentCreate: failed to create component: {}", componentDescription);
         return false;
     }
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "ComponentCreate: successfully created component: " << componentDescription << std::endl;
+    this->Logger()->info("ComponentCreate: successfully created component: {}", componentDescription);
     return true;
 }
 
 bool mtsManagerComponentServices::ComponentAdd(const mtsComponent * component) const
 {
     if (!component) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentAdd: invalid (null) component" << std::endl;
+        this->Logger()->error("ComponentAdd: invalid (null) component");
         return false;
     }
     if (!ServiceComponentManagement.Add.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentAdd: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("ComponentAdd: invalid function - has not been bound to command");
         return false;
     }
 
@@ -185,24 +183,23 @@ bool mtsManagerComponentServices::ComponentAdd(const mtsComponent * component) c
 
     // check if command was sent properly
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentAdd: failed to execute command \"Add\" (error "
-                                << executionResult << ")" << std::endl;
+        this->Logger()->error("{}{})", "ComponentAdd: failed to execute command \"Add\" (error ", executionResult);
         return false;
     }
 
     if (result == false) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentAdd: failed to add component: " << component->GetName() << std::endl;
+        this->Logger()->error("ComponentAdd: failed to add component: {}", component->GetName());
         return false;
     }
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "ComponentAdd: successfully added component: " << component->GetName() << std::endl;
+    this->Logger()->info("ComponentAdd: successfully added component: {}", component->GetName());
     return true;
 }
 
 bool mtsManagerComponentServices::ComponentRemove(const mtsComponent * component) const
 {
     if (!component) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentRemove: invalid (null) component" << std::endl;
+        this->Logger()->error("ComponentRemove: invalid (null) component");
         return false;
     }
     return ComponentRemove(component->GetName());
@@ -211,7 +208,7 @@ bool mtsManagerComponentServices::ComponentRemove(const mtsComponent * component
 bool mtsManagerComponentServices::ComponentRemove(const std::string & componentName) const
 {
     if (!ServiceComponentManagement.Remove.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentRemove: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("ComponentRemove: invalid function - has not been bound to command");
         return false;
     }
 
@@ -220,24 +217,23 @@ bool mtsManagerComponentServices::ComponentRemove(const std::string & componentN
 
     // check if command was sent properly
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentRemove: failed to execute command \"Remove\" (error "
-                                << executionResult << ")" << std::endl;
+        this->Logger()->error("{}{})", "ComponentRemove: failed to execute command \"Remove\" (error ", executionResult);
         return false;
     }
 
     if (result == false) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentRemove: failed to remove component: " << componentName << std::endl;
+        this->Logger()->error("ComponentRemove: failed to remove component: {}", componentName);
         return false;
     }
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "ComponentRemove: successfully removed component: " << componentName << std::endl;
+    this->Logger()->info("ComponentRemove: successfully removed component: {}", componentName);
     return true;
 }
 
 mtsComponent *mtsManagerComponentServices::ComponentGet(const std::string &componentName) const
 {
     if (!ServiceComponentManagement.Get.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentGet: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("ComponentGet: invalid function - has not been bound to command");
         return 0;
     }
 
@@ -246,8 +242,7 @@ mtsComponent *mtsManagerComponentServices::ComponentGet(const std::string &compo
 
     // check if command was sent properly
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentGet: failed to execute command \"Get\" (error "
-                                << executionResult << ")" << std::endl;
+        this->Logger()->error("{}{})", "ComponentGet: failed to execute command \"Get\" (error ", executionResult);
         return 0;
     }
 
@@ -258,7 +253,7 @@ bool mtsManagerComponentServices::ComponentConfigure(
     const std::string & componentName, const std::string & configString) const
 {
     if (!ServiceComponentManagement.Configure.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentConfigure: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("ComponentConfigure: invalid function - has not been bound to command");
         return false;
     }
 
@@ -302,15 +297,14 @@ bool mtsManagerComponentServices::Connect(const mtsDescriptionConnection & conne
 
     // check is command was sent properly
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Connect: failed to execute command \"Connect\" (error "
-                                << executionResult << ")" << std::endl;
+        this->Logger()->error("{}{})", "Connect: failed to execute command \"Connect\" (error ", executionResult);
         return false;
     }
     if (result == false) {
-        CMN_LOG_CLASS_RUN_ERROR << "Connect: failed to connect: " << connectionDescription << std::endl;
+        this->Logger()->error("Connect: failed to connect: {}", connectionDescription);
         return false;
     }
-    CMN_LOG_CLASS_RUN_VERBOSE << "Connect: successfully connected: " << connectionDescription << std::endl;
+    this->Logger()->info("Connect: successfully connected: {}", connectionDescription);
     return true;
 }
 
@@ -320,7 +314,7 @@ bool mtsManagerComponentServices::Disconnect(
     const std::string & serverComponentName, const std::string & serverInterfaceName) const
 {
     if (!ServiceComponentManagement.Disconnect.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("ComponentDisconnect: invalid function - has not been bound to command");
         return false;
     }
 
@@ -342,7 +336,7 @@ bool mtsManagerComponentServices::Disconnect(const mtsDescriptionConnection & co
         conn.Requestor = InternalInterfaceRequired->GetComponentName();
     ServiceComponentManagement.Disconnect(conn, result);
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "ComponentDisconnect: requested component disconnection: " << connection << std::endl;
+    this->Logger()->info("ComponentDisconnect: requested component disconnection: {}", connection);
 
     return result;
 }
@@ -351,7 +345,7 @@ bool mtsManagerComponentServices::ComponentStart(
     const std::string & componentName, const double delayInSecond) const
 {
     if (!ServiceComponentManagement.Start.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentStart: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("ComponentStart: invalid function - has not been bound to command");
         return false;
     }
 
@@ -363,7 +357,7 @@ bool mtsManagerComponentServices::ComponentStart(
     // MJ: TODO: change this with blocking command
     ServiceComponentManagement.Start(arg);
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "ComponentStart: requested component start: " << arg << std::endl;
+    this->Logger()->info("ComponentStart: requested component start: {}", arg);
 
     return true;
 }
@@ -372,7 +366,7 @@ bool mtsManagerComponentServices::ComponentStop(
     const std::string & componentName, const double delayInSecond) const
 {
     if (!ServiceComponentManagement.Stop.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentStop: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("ComponentStop: invalid function - has not been bound to command");
         return false;
     }
 
@@ -384,7 +378,7 @@ bool mtsManagerComponentServices::ComponentStop(
     // MJ: TODO: change this with blocking command
     ServiceComponentManagement.Stop(arg);
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "ComponentStop: requested component stop: " << arg << std::endl;
+    this->Logger()->info("ComponentStop: requested component stop: {}", arg);
 
     return true;
 }
@@ -393,7 +387,7 @@ bool mtsManagerComponentServices::ComponentResume(
     const std::string & componentName, const double delayInSecond) const
 {
     if (!ServiceComponentManagement.Resume.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentResume: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("ComponentResume: invalid function - has not been bound to command");
         return false;
     }
 
@@ -405,7 +399,7 @@ bool mtsManagerComponentServices::ComponentResume(
     // MJ: TODO: change this with blocking command
     ServiceComponentManagement.Resume(arg);
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "ComponentResume: requested component resume: " << arg << std::endl;
+    this->Logger()->info("ComponentResume: requested component resume: {}", arg);
 
     return true;
 }
@@ -416,7 +410,7 @@ mtsComponentState mtsManagerComponentServices::ComponentGetState(const mtsDescri
     if (ServiceComponentManagement.GetState.IsValid())
         ServiceComponentManagement.GetState(component, state);
     else
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentGetState: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("ComponentGetState: invalid function - has not been bound to command");
     return state;
 }
 
@@ -432,7 +426,7 @@ std::vector<std::string> mtsManagerComponentServices::GetNamesOfComponents() con
     if (ServiceGetters.GetNamesOfComponents.IsValid())
         ServiceGetters.GetNamesOfComponents(namesOfComponents);
     else
-        CMN_LOG_CLASS_RUN_ERROR << "GetNamesOfComponents: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("GetNamesOfComponents: invalid function - has not been bound to command");
     return namesOfComponents;
 }
 
@@ -442,7 +436,7 @@ std::vector<mtsDescriptionComponent> mtsManagerComponentServices::GetDescription
     if (ServiceGetters.GetDescriptionsOfComponents.IsValid())
         ServiceGetters.GetDescriptionsOfComponents(descriptions);
     else
-        CMN_LOG_CLASS_RUN_ERROR << "GetDescriptionsOfComponents: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("GetDescriptionsOfComponents: invalid function - has not been bound to command");
     return descriptions;
 }
 
@@ -451,7 +445,7 @@ bool mtsManagerComponentServices::GetNamesOfInterfaces(
     std::vector<std::string> & namesOfInterfacesRequired, std::vector<std::string> & namesOfInterfacesProvided) const
 {
     if (!ServiceGetters.GetNamesOfInterfaces.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetNamesOfInterfaces: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("GetNamesOfInterfaces: invalid function - has not been bound to command");
         return false;
     }
 
@@ -475,7 +469,7 @@ bool mtsManagerComponentServices::GetDescriptionsOfInterfaces(
     std::vector<mtsDescriptionInterfaceFullName> & descriptionsRequired, std::vector<mtsDescriptionInterfaceFullName> & descriptionsProvided) const
 {
     if (!ServiceGetters.GetDescriptionsOfInterfaces.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetDescriptionsOfInterfaces: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("GetDescriptionsOfInterfaces: invalid function - has not been bound to command");
         return false;
     }
 
@@ -500,7 +494,7 @@ std::vector<mtsDescriptionConnection> mtsManagerComponentServices::GetListOfConn
     if (ServiceGetters.GetListOfConnections.IsValid())
         ServiceGetters.GetListOfConnections(listOfConnections);
     else
-        CMN_LOG_CLASS_RUN_ERROR << "GetListOfConnections: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("GetListOfConnections: invalid function - has not been bound to command");
     return listOfConnections;
 }
 
@@ -510,7 +504,7 @@ std::vector<mtsDescriptionComponentClass> mtsManagerComponentServices::GetListOf
     if (ServiceGetters.GetListOfComponentClasses.IsValid())
         ServiceGetters.GetListOfComponentClasses(listOfComponentClasses);
     else
-        CMN_LOG_CLASS_RUN_ERROR << "GetListOfComponentClasses: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("GetListOfComponentClasses: invalid function - has not been bound to command");
     return listOfComponentClasses;
 }
 
@@ -523,7 +517,7 @@ mtsManagerComponentServices::GetInterfaceProvidedDescription(
     argOut.InterfaceName = "ERROR";
 
     if (!ServiceGetters.GetInterfaceProvidedDescription.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInterfaceProvidedDescription: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("GetInterfaceProvidedDescription: invalid function - has not been bound to command");
         return argOut;
     }
 
@@ -548,7 +542,7 @@ mtsManagerComponentServices::GetInterfaceRequiredDescription(
     argOut.InterfaceName = "ERROR";
 
     if (!ServiceGetters.GetInterfaceRequiredDescription.IsValid()) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInterfaceRequiredDescription: invalid function - has not been bound to command" << std::endl;
+        this->Logger()->error("GetInterfaceRequiredDescription: invalid function - has not been bound to command");
         return argOut;
     }
 
@@ -585,11 +579,11 @@ bool mtsManagerComponentServices::CheckAndWait(const std::vector<std::string> &l
     if (timeoutInSec < 0.0) {
         // Timeout less than 0 means wait indefinitely. Internally, however, we wait with a timeout
         // just in case we miss the event (e.g., due to a race condition).
-        CMN_LOG_CLASS_RUN_VERBOSE << "Waiting for " << key << std::endl;
+        this->Logger()->info("Waiting for {}", key);
         eventReceiver.WaitWithTimeout(3.0);  // still poll 3 seconds
     }
     else {
-        CMN_LOG_CLASS_RUN_VERBOSE << "Waiting for " << key << ", timeout = " << timeoutInSec << std::endl;
+        this->Logger()->info("Waiting for {}, timeout = {}", key, timeoutInSec);
         eventReceiver.WaitWithTimeout(timeoutInSec);
         timeoutInSec -= (std::chrono::steady_clock::now() - curTime).count();
 

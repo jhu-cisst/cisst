@@ -6,6 +6,7 @@
 // Copyright (c) 2013-2026 Johns Hopkins University
 
 inline-header {
+#include <string_view>
 #include <cisstMultiTask/mtsForwardDeclarations.h>
 #include <cisstMultiTask/mtsGenericObjectProxy.h>
 // Always include last
@@ -114,4 +115,25 @@ class {
           ... } */
         operator bool (void) const;
     }
+}
+
+inline-header {
+namespace fmt {
+template <>
+struct formatter<mtsExecutionResult> : formatter<std::string_view> {
+    template <typename FormatContext>
+    auto format(const mtsExecutionResult & result, FormatContext & ctx) const {
+        const std::string text = result.HumanReadable();
+        return formatter<std::string_view>::format(text, ctx);
+    }
+};
+template <>
+struct formatter<mtsExecutionResult::Enum> : formatter<std::string_view> {
+    template <typename FormatContext>
+    auto format(const mtsExecutionResult::Enum & result, FormatContext & ctx) const {
+        const std::string text = mtsExecutionResult::EnumToString(result);
+        return formatter<std::string_view>::format(text, ctx);
+    }
+};
+}
 }

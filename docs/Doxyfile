@@ -57,8 +57,8 @@ ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = NO
 PREDEFINED             = CISST_EXPORT= \
-                         CMN_DECLARE_SERVICES(x,y)= \
-                         CMN_DECLARE_SERVICES_EXPORT(x,y)=
+                         CMN_DECLARE_SERVICES(x)= \
+                         CMN_DECLARE_SERVICES_EXPORT(x)=
 
 QUIET                  = YES
 WARNINGS               = YES

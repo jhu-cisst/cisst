@@ -29,7 +29,7 @@ class mtsCollectorEventData;
 */
 class CISST_EXPORT mtsCollectorFactory: public mtsCollectorBase
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     friend class mtsCollectorBaseData;
 
@@ -45,10 +45,9 @@ class CISST_EXPORT mtsCollectorFactory: public mtsCollectorBase
       will be created for each pair of component/state table.  One can
       call this method multiple times with the same component and/or
       same component/state table.  Attempts to register the same
-      component/table/signal multiple times will be logged as errors
-      using cmnLogger.  If an incorrect component, table or signal
-      name is provided, an error message is sent to cmnLogger (check
-      the file cisstLog.txt). */
+      component/table/signal multiple times will be logged as errors.
+      If an incorrect component, table or signal name is provided, an
+      error message is logged (check the file cisstLog.txt). */
     void AddSignal(const std::string & component,
                    const std::string & table,
                    const std::string & signal);

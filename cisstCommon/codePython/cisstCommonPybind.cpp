@@ -26,8 +26,7 @@ http://www.cisst.org/cisst/license.txt.
 #include <cisstCommon/cmnClassServicesBase.h>
 #include <cisstCommon/cmnClassRegister.h>
 #include <cisstCommon/cmnObjectRegister.h>
-#include <cisstCommon/cmnLogLoD.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnSearchPath.h>
 #include <cisstCommon/cmnJointType.h>
 
@@ -91,26 +90,42 @@ PYBIND11_MODULE(cisstCommonPython, m)
             return oss.str();
         });
 
-    m.attr("CMN_LOG_LEVEL_NONE") = CMN_LOG_LEVEL_NONE;
-    m.attr("CMN_LOG_LEVEL_INIT_ERROR") = CMN_LOG_LEVEL_INIT_ERROR;
-    m.attr("CMN_LOG_LEVEL_INIT_WARNING") = CMN_LOG_LEVEL_INIT_WARNING;
-    m.attr("CMN_LOG_LEVEL_INIT_VERBOSE") = CMN_LOG_LEVEL_INIT_VERBOSE;
-    m.attr("CMN_LOG_LEVEL_INIT_DEBUG") = CMN_LOG_LEVEL_INIT_DEBUG;
-    m.attr("CMN_LOG_LEVEL_RUN_ERROR") = CMN_LOG_LEVEL_RUN_ERROR;
-    m.attr("CMN_LOG_LEVEL_RUN_WARNING") = CMN_LOG_LEVEL_RUN_WARNING;
-    m.attr("CMN_LOG_LEVEL_RUN_VERBOSE") = CMN_LOG_LEVEL_RUN_VERBOSE;
-    m.attr("CMN_LOG_LEVEL_RUN_DEBUG") = CMN_LOG_LEVEL_RUN_DEBUG;
+    py::enum_<spdlog::level::level_enum>(m, "cmnLogLevel")
+        .value("trace", spdlog::level::trace)
+        .value("debug", spdlog::level::debug)
+        .value("info", spdlog::level::info)
+        .value("warn", spdlog::level::warn)
+        .value("warning", spdlog::level::warn)
+        .value("err", spdlog::level::err)
+        .value("error", spdlog::level::err)
+        .value("critical", spdlog::level::critical)
+        .value("off", spdlog::level::off)
+        .export_values();
 
-    py::class_<cmnLogger, std::unique_ptr<cmnLogger, py::nodelete>>(m, "cmnLogger")
-        .def_static("SetMask", &cmnLogger::SetMask)
-        .def_static("GetMask", &cmnLogger::GetMask)
-        .def_static("SetMaskFunction", &cmnLogger::SetMaskFunction)
-        .def_static("GetMaskFunction", &cmnLogger::GetMaskFunction)
-        .def_static("SetMaskDefaultLog", &cmnLogger::SetMaskDefaultLog)
-        .def_static("AddChannelToStdOut", &cmnLogger::AddChannelToStdOut,
-                    py::arg("mask") = CMN_LOG_ALLOW_ALL)
-        .def_static("AddChannelToStdErr", &cmnLogger::AddChannelToStdErr,
-                    py::arg("mask") = CMN_LOG_ALLOW_ALL);
+    py::class_<cmnLog>(m, "cmnLog")
+        .def_static("SetDefaultLogFileName", &cmnLog::SetDefaultLogFileName)
+        .def_static("GetDefaultLogFileName", &cmnLog::GetDefaultLogFileName)
+        .def_static("IsCreated", &cmnLog::IsCreated)
+        .def_static("SetLevel", &cmnLog::SetLevel)
+        .def_static("GetLevel", &cmnLog::GetLevel)
+        .def_static("SetLoggerLevel", &cmnLog::SetLoggerLevel)
+        .def_static("SetLoggerLevelMatching", &cmnLog::SetLoggerLevelMatching)
+        .def_static("HaltDefaultLog", &cmnLog::HaltDefaultLog)
+        .def_static("ResumeDefaultLog", &cmnLog::ResumeDefaultLog,
+                    py::arg("level") = spdlog::level::trace)
+        .def_static("SetDefaultLogFileLevel", &cmnLog::SetDefaultLogFileLevel,
+                    py::arg("level") = spdlog::level::trace)
+        .def_static("AddStdOut", [](spdlog::level::level_enum level) {
+            cmnLog::AddStdOut(level);
+        }, py::arg("level") = spdlog::level::warn)
+        .def_static("AddStdErr", [](spdlog::level::level_enum level) {
+            cmnLog::AddStdErr(level);
+        }, py::arg("level") = spdlog::level::warn)
+        .def_static("Flush", &cmnLog::Flush)
+        .def_static("Shutdown", &cmnLog::Shutdown)
+        .def_static("Log", [](spdlog::level::level_enum level, const std::string & message, const std::string & loggerName) {
+            cmnLog::GetLogger(loggerName)->log(level, "{}", message);
+        }, py::arg("level"), py::arg("message"), py::arg("logger") = "cisst");
 
     {
         py::class_<cmnSearchPath, cmnGenericObject> pathCls(m, "cmnSearchPath");

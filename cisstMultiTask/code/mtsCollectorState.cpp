@@ -61,7 +61,7 @@ mtsCollectorState::~mtsCollectorState()
     }
     // this is a stream created internally, we should clean it
     if (this->OutputFile) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "destructor: closing file \"" << this->OutputFileName << "\"" << std::endl;
+        this->Logger()->info("destructor: closing file \"{}\"", this->OutputFileName);
         this->OutputFile->close();
         delete this->OutputFile;
     }
@@ -73,8 +73,8 @@ bool mtsCollectorState::SetStateTable(const std::string & componentName,
 {
     // check if this component has already been connected
     if (this->ConnectedFlag) {
-        CMN_LOG_CLASS_INIT_ERROR << "SetStateTable: collector \"" << this->GetName()
-                                 << "\" is already connected, you cannot modify the state table to collect" << std::endl;
+        this->Logger()->error("SetStateTable: collector \"{}\" is already connected, you cannot modify the state table to collect",
+                              this->GetName());
         return false;
     }
     // check if there is the specified component and the specified state table.
@@ -86,10 +86,8 @@ bool mtsCollectorState::SetStateTable(const std::string & componentName,
     // this task needs a pointer on the state table to perform a fast copy
     this->TargetStateTable = this->TargetComponent->GetStateTable(stateTableName);
     if (!this->TargetStateTable) {
-        CMN_LOG_CLASS_INIT_ERROR << "Initialize: cannot find state table \""
-                                 << stateTableName << "\" in component \""
-                                 << componentName << "\" for collector \""
-                                 << this->GetName() << "\"" << std::endl;
+        this->Logger()->error("Initialize: cannot find state table \"{}\" in component \"{}\" for collector \"{}\"",
+                              stateTableName, componentName, this->GetName());
         this->TargetComponent = 0;
         cmnThrow(std::runtime_error("mtsCollectorState::SetStateTable: cannot find state table."));
     }
@@ -102,18 +100,18 @@ bool mtsCollectorState::Connect(void)
 {
     // check that a component/state table has been set properly
     if (!(this->TargetComponent && this->TargetStateTable)) {
-        CMN_LOG_CLASS_INIT_ERROR << "Connect: component and/or state table has not been set for collector \""
-                                 << this->GetName() << "\"" << std::endl;
+        this->Logger()->error("Connect: component and/or state table has not been set for collector \"{}\"",
+                              this->GetName());
         return false;
     }
 
     // then connect the interface
-    CMN_LOG_CLASS_INIT_DEBUG << "Connect: connecting required interface \"" << this->GetName() << "::StateTable\" to provided interface \""
-                             << this->TargetComponent->GetName() << "::StateTable" << this->TargetStateTable->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Connect: connecting required interface \"{}::StateTable\" to provided interface \"{}::StateTable{}\"",
+                          this->GetName(), this->TargetComponent->GetName(), this->TargetStateTable->GetName());
     if (!GetManagerComponentServices()->Connect(this->GetName(), "StateTable",
                                                 this->TargetComponent->GetName(), "StateTable" + this->TargetStateTable->GetName())) {
-        CMN_LOG_CLASS_INIT_ERROR << "Connect: connect failed for required interface \"" << this->GetName() << "::StateTable\" to provided interface \""
-                                 << this->TargetComponent->GetName() << "::StateTable" << this->TargetStateTable->GetName() << "\"" << std::endl;
+        this->Logger()->error("Connect: connect failed for required interface \"{}::StateTable\" to provided interface \"{}::StateTable{}\"",
+                              this->GetName(), this->TargetComponent->GetName(), this->TargetStateTable->GetName());
         return false;
     }
     this->ConnectedFlag = true;
@@ -125,18 +123,18 @@ bool mtsCollectorState::Disconnect(void)
 {
     // check that a component has been set properly
     if (!(this->TargetComponent && this->TargetStateTable)) {
-        CMN_LOG_CLASS_INIT_ERROR << "Disconnect: component and/or state table has not been set for collector \""
-                                 << this->GetName() << "\"" << std::endl;
+        this->Logger()->error("Disconnect: component and/or state table has not been set for collector \"{}\"",
+                              this->GetName());
         return false;
     }
 
     // then connect the interface
-    CMN_LOG_CLASS_INIT_DEBUG << "Disconnect: disconnecting required interface \"" << this->GetName() << "::StateTable\" from provided interface \""
-                             << this->TargetComponent->GetName() << "::StateTable" << this->TargetStateTable->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Disconnect: disconnecting required interface \"{}::StateTable\" from provided interface \"{}::StateTable{}\"",
+                          this->GetName(), this->TargetComponent->GetName(), this->TargetStateTable->GetName());
     if (!GetManagerComponentServices()->Disconnect(this->GetName(), "StateTable",
                                                    this->TargetComponent->GetName(), "StateTable" + this->TargetStateTable->GetName())) {
-        CMN_LOG_CLASS_INIT_ERROR << "Disconnect: connect failed for required interface \"" << this->GetName() << "::StateTable\" from provided interface \""
-                                 << this->TargetComponent->GetName() << "::StateTable" << this->TargetStateTable->GetName() << "\"" << std::endl;
+        this->Logger()->error("Disconnect: connect failed for required interface \"{}::StateTable\" from provided interface \"{}::StateTable{}\"",
+                              this->GetName(), this->TargetComponent->GetName(), this->TargetStateTable->GetName());
         return false;
     }
     this->ConnectedFlag = false;
@@ -146,7 +144,7 @@ bool mtsCollectorState::Disconnect(void)
 
 void mtsCollectorState::Initialize(void)
 {
-    CMN_LOG_CLASS_INIT_DEBUG << "Initialize: for \"" << this->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Initialize: for \"{}\"", this->GetName());
     LastReadIndex = -1;
     TableHistoryLength = 0;
     SamplingInterval = 1;
@@ -171,8 +169,8 @@ void mtsCollectorState::Initialize(void)
         interfaceRequired->AddEventHandlerWrite(&mtsCollectorState::ProgressHandler, this,
                                                 "Progress", MTS_EVENT_NOT_QUEUED);
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "Connect: unable to add required interface to communicate with state table for \""
-                                 << this->GetName() << "\"" << std::endl;
+        this->Logger()->error("Connect: unable to add required interface to communicate with state table for \"{}\"",
+                              this->GetName());
         cmnThrow(std::runtime_error("mtsCollectorState::Connect: unable to add required interface"));
     }
 }
@@ -189,8 +187,8 @@ std::string mtsCollectorState::GetDefaultOutputName(void)
             + TargetStateTable->GetName() + "-" + currentDateTime;
     } else {
         fileName = "StateDataCollection-" + currentDateTime;
-        CMN_LOG_CLASS_INIT_WARNING << "GetDefaultOutputName: component and/or state table not yet provided, using fixed name \""
-                                   << fileName << "\" for output" << std::endl;
+        this->Logger()->warn("GetDefaultOutputName: component and/or state table not yet provided, using fixed name \"{}\" for output",
+                             fileName);
     }
     return fileName;
 }
@@ -198,7 +196,7 @@ std::string mtsCollectorState::GetDefaultOutputName(void)
 
 void mtsCollectorState::Run(void)
 {
-    CMN_LOG_CLASS_RUN_DEBUG << "Run: collector \"" << this->GetName() << "\"" << std::endl;
+    this->Logger()->debug("Run: collector \"{}\"", this->GetName());
     ProcessQueuedCommands();
     ProcessQueuedEvents();
 }
@@ -208,9 +206,8 @@ void mtsCollectorState::StartCollection(double delay)
 {
     mtsExecutionResult result = this->StateTableStartCollection(delay);
     if (!result.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "StartCollection failed for state collector \"" << this->GetName()
-                                << "\", the command might not be connected properly to the state table provided interface: "
-                                << result << std::endl;
+        this->Logger()->error("StartCollection failed for state collector \"{}\", the command might not be connected properly to the state table provided interface: {}",
+                              this->GetName(), result);
     }
 }
 
@@ -219,17 +216,16 @@ void mtsCollectorState::StopCollection(double delay)
 {
     mtsExecutionResult result = this->StateTableStopCollection(delay);
     if (!result.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "StopCollection failed for state collector \"" << this->GetName()
-                                << "\", the command might not be connected properly to the state table provided interface: "
-                                << result << std::endl;
+        this->Logger()->error("StopCollection failed for state collector \"{}\", the command might not be connected properly to the state table provided interface: {}",
+                              this->GetName(), result);
     }
 }
 
 
 void mtsCollectorState::BatchReadyHandler(const mtsStateTable::IndexRange & range)
 {
-    CMN_LOG_CLASS_RUN_DEBUG << "BatchReadyHandler: called for batch ["
-                            << range.First << ", " << range.Last << "]" << std::endl;
+    this->Logger()->debug("BatchReadyHandler: called for batch [{}, {}]",
+                          range.First, range.Last);
     BatchCollect(range);
 }
 
@@ -266,24 +262,23 @@ bool mtsCollectorState::AddSignal(const std::string & signalName)
         int StateVectorID = TargetStateTable->GetStateVectorID(signalName); // 0: Toc, 1: Tic, 2: Period, >=3: user
         if (StateVectorID == -1) {  // 0: Toc, 1: Tic, 2: Period, >3: user
             const auto names = TargetStateTable->GetDataNames();
-            CMN_LOG_CLASS_INIT_ERROR << "AddSignal: collector \"" << this->GetName()
-                                     << "\", cannot find signal \"" << signalName << "\". Signals available "
-                                     << cmnDataVectorHumanReadable(names) << std::endl;
+            this->Logger()->error("AddSignal: collector \"{}\", cannot find signal \"{}\". Signals available {}",
+                                  this->GetName(), signalName, cmnDataVectorHumanReadable(names));
             return false;
         }
 
         // Add a signal
         if (!AddSignalElement(signalName, StateVectorID)) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddSignal: collector \"" << this->GetName()
-                                     << "\", already registered signal \"" << signalName << "\"" << std::endl;
+            this->Logger()->error("AddSignal: collector \"{}\", already registered signal \"{}\"",
+                                  this->GetName(), signalName);
             return false;
         }
     } else {
         // Add all signals in the state table
         for (unsigned int i = 0; i < TargetStateTable->StateVectorDataNames.size(); ++i) {
             if (!AddSignalElement(TargetStateTable->StateVectorDataNames[i], i)) {
-                CMN_LOG_CLASS_INIT_ERROR << "AddSignal: collector \"" << this->GetName()
-                                         << "\", already registered signal \"" << TargetStateTable->StateVectorDataNames[i] << "\"" << std::endl;
+                this->Logger()->error("AddSignal: collector \"{}\", already registered signal \"{}\"",
+                                      this->GetName(), TargetStateTable->StateVectorDataNames[i]);
                 return false;
             }
         }
@@ -319,8 +314,8 @@ bool mtsCollectorState::AddSignalElement(const std::string & signalName, const u
 
     RegisteredSignalElements.push_back(element);
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "AddSignalElement: collector \"" << this->GetName()
-                               << "\", signal added \"" << signalName << "\"" << std::endl;
+    this->Logger()->info("AddSignalElement: collector \"{}\", signal added \"{}\"",
+                         this->GetName(), signalName);
 
     return true;
 }
@@ -485,7 +480,7 @@ void mtsCollectorState::PrintHeader(const CollectorFileFormat & fileFormat)
             *(this->OutputStream) << StringStreamBufferForSerialization.str();
         }
     } else {
-        CMN_LOG_CLASS_RUN_ERROR << "PrintHeader: output stream for collector \"" << this->GetName() << "\" is not available." << std::endl;
+        this->Logger()->error("PrintHeader: output stream for collector \"{}\" is not available.", this->GetName());
     }
     FirstRunningFlag = false;
 }
@@ -546,11 +541,11 @@ bool mtsCollectorState::FetchStateTableData(const mtsStateTable * table,
                 OffsetForNextRead = (i - endIndex == 0 ? SamplingInterval : i - endIndex);
             }
         } else {
-            CMN_LOG_CLASS_RUN_ERROR << "FetchStateTableData: encountered problem on output stream for collector \""
-                                    << this->GetName() << "\"" << std::endl;
+            this->Logger()->error("FetchStateTableData: encountered problem on output stream for collector \"{}\"",
+                                  this->GetName());
         }
     } else {
-        CMN_LOG_CLASS_RUN_ERROR << "FetchStateTableData: output stream for collector \"" << this->GetName() << "\" is not available." << std::endl;
+        this->Logger()->error("FetchStateTableData: output stream for collector \"{}\" is not available.", this->GetName());
     }
     return true;
 }
@@ -563,14 +558,14 @@ bool mtsCollectorState::ConvertBinaryToText(const std::string sourceBinaryFileNa
     // Try to open a binary file (source).
     std::ifstream inFile(sourceBinaryFileName.c_str(), std::ios::in | std::ios::binary | std::ios::ate);
     if (!inFile.is_open()) {
-        CMN_LOG_INIT_ERROR << "Class mtsCollectorState: ConvertBinaryToText: unable to open binary file: " << sourceBinaryFileName << std::endl;
+        cmnLog::Logger()->error("Class mtsCollectorState: ConvertBinaryToText: unable to open binary file: {}", sourceBinaryFileName);
         return false;
     }
 
     // Prepare output file with plain text format.
     std::ofstream outFile(targetPlainTextFileName.c_str(), std::ios::out);
     if (!outFile.is_open()) {
-        CMN_LOG_INIT_ERROR << "Class mtsCollectorState: ConvertBinaryToText: unable to create text file: " << targetPlainTextFileName << std::endl;
+        cmnLog::Logger()->error("Class mtsCollectorState: ConvertBinaryToText: unable to create text file: {}", targetPlainTextFileName);
         inFile.close();
         return false;
     }
@@ -593,7 +588,7 @@ bool mtsCollectorState::ConvertBinaryToText(const std::string sourceBinaryFileNa
 
     // Check the end of header.
     if (!IsHeaderEndMark(line)) {
-        CMN_LOG_INIT_ERROR << "Class mtsCollectorState: ConvertBinaryToText: corrupted header (invalid end mark)." << std::endl;
+        cmnLog::Logger()->error("Class mtsCollectorState: ConvertBinaryToText: corrupted header (invalid end mark).");
         inFile.close();
         outFile.close();
         return false;
@@ -606,7 +601,7 @@ bool mtsCollectorState::ConvertBinaryToText(const std::string sourceBinaryFileNa
     // Should we check that element is not 0?
     mtsULong * totalSignalCountObject = dynamic_cast<mtsULong *>(element);
     if (!totalSignalCountObject) {
-        CMN_LOG_INIT_ERROR << "Class mtsCollectorState: ConvertBinaryToText: corrupted header (missing number of signals)." << std::endl;
+        cmnLog::Logger()->error("Class mtsCollectorState: ConvertBinaryToText: corrupted header (missing number of signals).");
         inFile.close();
         outFile.close();
         // release memory internally allocated by deserializer
@@ -623,8 +618,8 @@ bool mtsCollectorState::ConvertBinaryToText(const std::string sourceBinaryFileNa
     while (currentPos < inFileTotalSize) {
         element = DeSerializer.DeSerialize();
         if (!element) {
-            CMN_LOG_INIT_ERROR << "Class mtsCollectorState: ConvertBinaryToText: unexpected termination: "
-                               << currentPos << " / " << inFileTotalSize << std::endl;
+            cmnLog::Logger()->error("Class mtsCollectorState: ConvertBinaryToText: unexpected termination: {} / {}",
+                                    static_cast<long long>(currentPos), static_cast<long long>(inFileTotalSize));
             break;
         }
 
@@ -642,7 +637,7 @@ bool mtsCollectorState::ConvertBinaryToText(const std::string sourceBinaryFileNa
         delete element;
     }
 
-    CMN_LOG_INIT_VERBOSE << "Class mtsCollectorState: ConvertBinaryToText: conversion completed: " << targetPlainTextFileName << std::endl;
+    cmnLog::Logger()->info("Class mtsCollectorState: ConvertBinaryToText: conversion completed: {}", targetPlainTextFileName);
 
     outFile.close();
     inFile.close();

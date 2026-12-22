@@ -24,7 +24,7 @@
 /*! Cartesian force get command argument */
 class CISST_EXPORT prmForceCartesianGet: public mtsGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
 public:
     typedef mtsGenericObject BaseType;

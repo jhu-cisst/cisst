@@ -14,7 +14,7 @@
 
 class serverTask: public mtsTaskPeriodic {
     // used to control the log level, 5 by default
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_LOD_RUN_ERROR);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 protected:
 
     // type of object used for benchmarks

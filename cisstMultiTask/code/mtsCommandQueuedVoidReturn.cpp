@@ -32,8 +32,8 @@ mtsCommandQueuedVoidReturnBase<_Base>::~mtsCommandQueuedVoidReturnBase()
 {
     // Destructor should probably go through the queue and make sure to send a response to any waiting component
     if (!MailBox->IsEmpty()) {
-        CMN_LOG_INIT_WARNING << this->GetClassName() << " destructor: mailbox for "
-                             << this->GetName() << " is not empty" << std::endl;
+        cmnLog::Logger()->warn("{} destructor: mailbox for {} is not empty",
+                               this->GetClassName(), this->GetName());
     }
 }
 
@@ -72,41 +72,40 @@ mtsExecutionResult mtsCommandQueuedVoidReturnBase<_Base>::Execute(mtsGenericObje
     }
     // check if there is a mailbox (i.e. if the command is associated to an interface)
     if (!MailBox) {
-        CMN_LOG_RUN_ERROR << GetClassName() << ": Execute: no mailbox for \""
-                          << this->Name << "\"" << std::endl;
+        cmnLog::Logger()->error("{}: Execute: no mailbox for \"{}\"",
+                                GetClassName(), this->Name);
         return mtsExecutionResult::COMMAND_HAS_NO_MAILBOX;
     }
     // check if all queues have some space
     if (ReturnsQueue.IsFull() || FinishedEventQueue.IsFull() || MailBox->IsFull()) {
-        CMN_LOG_RUN_WARNING << GetClassName() << ": Execute: Queue full for \""
-                            << this->Name << "\" ["
-                            << ReturnsQueue.IsFull() << "|"
-                            << FinishedEventQueue.IsFull() << "|"
-                            << MailBox->IsFull() << "]"
-                            << std::endl;
+        cmnLog::Logger()->warn("{}: Execute: Queue full for \"{}\" [{}|{}|{}]",
+                               GetClassName(), this->Name,
+                               ReturnsQueue.IsFull(),
+                               FinishedEventQueue.IsFull(),
+                               MailBox->IsFull());
         return mtsExecutionResult::COMMAND_ARGUMENT_QUEUE_FULL;
     }
     // copy the result to the local storage.
     auto returns_reservation = ReturnsQueue.Reserve(&result);
     if (!returns_reservation) {
-        CMN_LOG_RUN_ERROR << GetClassName() << ": Execute: ReturnsQueue.Reserve failed for \""
-                          << this->Name << "\"" << std::endl;
+        cmnLog::Logger()->error("{}: Execute: ReturnsQueue.Reserve failed for \"{}\"",
+                                GetClassName(), this->Name);
         cmnThrow(GetClassName()+": Execute: ReturnsQueue.Reserve failed");
         return mtsExecutionResult::UNDEFINED;
     }
     // copy the finished event handler to the local storage.
     auto finished_reservation = FinishedEventQueue.Reserve(finishedEventHandler);
     if (!finished_reservation) {
-        CMN_LOG_RUN_ERROR << GetClassName() << ": Execute: FinishedEventQueue.Reserve failed for \""
-                          << this->Name << "\"" << std::endl;
+        cmnLog::Logger()->error("{}: Execute: FinishedEventQueue.Reserve failed for \"{}\"",
+                                GetClassName(), this->Name);
         cmnThrow(GetClassName()+": Execute: FinishedEventQueue.Reserve failed");
         return mtsExecutionResult::UNDEFINED;
     }
     // finally try to queue to mailbox
     auto mailbox_reservation = MailBox->Reserve(this);
     if (!mailbox_reservation) {
-        CMN_LOG_RUN_ERROR << GetClassName() << ": Execute: MailBox.Reserve failed for \""
-                          << this->Name << "\"" <<  std::endl;
+        cmnLog::Logger()->error("{}: Execute: MailBox.Reserve failed for \"{}\"",
+                                GetClassName(), this->Name);
         cmnThrow(GetClassName()+": Execute: MailBox.Reserve failed");
         return mtsExecutionResult::UNDEFINED;
     }

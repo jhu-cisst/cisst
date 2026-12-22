@@ -26,7 +26,7 @@
 */
 class CISST_EXPORT prmVelocityJointGet: public mtsGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
 public:
     typedef mtsGenericObject BaseType;

@@ -29,9 +29,7 @@ const mtsManagerComponentServices *mtsTask::GetManagerComponentServices(void) co
         return mtsComponent::GetManagerComponentServices();
     }
     else {
-        CMN_LOG_CLASS_RUN_VERBOSE << GetName()
-                                  << ": ManagerComponentServices not available (different thread), using mtsManagerLocal"
-                                  << std::endl;
+        this->Logger()->info("{}: ManagerComponentServices not available (different thread), using mtsManagerLocal", GetName());
         return mtsManagerLocal::GetInstance()->GetManagerComponentServices();
     }
 }
@@ -63,7 +61,7 @@ void mtsTask::RunEventHandler(void)
 {
     RunEventCalled = false;
     if (this->State == mtsComponentState::INITIALIZING && !Thread.joinable()) {
-        CMN_LOG_CLASS_RUN_VERBOSE << "RunEventHandler: initializing thread for " << this->GetName() << std::endl;
+        this->Logger()->info("RunEventHandler: initializing thread for {}", this->GetName());
         // This is only executed once, to produce same behavior as RunInternal
         StartupInternal();
     }
@@ -98,17 +96,17 @@ void mtsTask::ChangeStateEventHandler(const mtsComponentState &newState)
 {
     if ((this->State == mtsComponentState::CONSTRUCTED) &&
         (newState == mtsComponentState::INITIALIZING)) {
-        CMN_LOG_CLASS_RUN_VERBOSE << "ChangeStateEventHandler: calling Create for " << this->GetName() << std::endl;
+        this->Logger()->info("ChangeStateEventHandler: calling Create for {}", this->GetName());
         this->Create();
     }
     else if ((this->State == mtsComponentState::ACTIVE) &&
              (newState == mtsComponentState::READY)) {
-        CMN_LOG_CLASS_RUN_VERBOSE << "ChangeStateEventHandler: calling Suspend for " << this->GetName() << std::endl;
+        this->Logger()->info("ChangeStateEventHandler: calling Suspend for {}", this->GetName());
         this->Suspend();
     }
     else if ((newState == mtsComponentState::FINISHING) ||
              (newState == mtsComponentState::FINISHED)) {
-        CMN_LOG_CLASS_RUN_VERBOSE << "ChangeStateEventHandler: calling Kill for " << this->GetName() << std::endl;
+        this->Logger()->info("ChangeStateEventHandler: calling Kill for {}", this->GetName());
         this->Kill();
     }
     // Forward this to any tasks connected to the ExecOut interface
@@ -116,7 +114,7 @@ void mtsTask::ChangeStateEventHandler(const mtsComponentState &newState)
 }
 
 void mtsTask::StartupInternal(void) {
-    CMN_LOG_CLASS_INIT_VERBOSE << "StartupInternal: started for task \"" << this->GetName() << "\"" << std::endl;
+    this->Logger()->info("{}{}{}", "StartupInternal: started for task \"", this->GetName(), "\"");
 
     // check that all interfaces are connected
     bool allRequiredConnected = AreAllInterfacesRequiredConnected(true); // 'true' is to log results
@@ -135,9 +133,9 @@ void mtsTask::StartupInternal(void) {
         ChangeState(mtsComponentState::READY);
     }
     else {
-        CMN_LOG_CLASS_INIT_ERROR << "StartupInternal: task \"" << this->GetName() << "\" cannot be started." << std::endl;
+        this->Logger()->error("{}{}{}", "StartupInternal: task \"", this->GetName(), "\" cannot be started.");
     }
-    CMN_LOG_CLASS_INIT_VERBOSE << "StartupInternal: ended for task \"" << this->GetName() << "\"" << std::endl;
+    this->Logger()->info("{}{}{}", "StartupInternal: ended for task \"", this->GetName(), "\"");
     // advance all state tables (if automatic)
     // TODO BB: Is this missing corresponding call to StartIfAutomatic?
     StateTables.ForEachVoid(&mtsStateTable::AdvanceIfAutomatic);
@@ -158,7 +156,7 @@ void mtsTask::CleanupInternal() {
     InterfaceProvidedToManagerCallable = nullptr;
 
     ChangeState(mtsComponentState::FINISHED);
-    CMN_LOG_CLASS_INIT_VERBOSE << "CleanupInternal: ended for task \"" << this->GetName() << "\"" << std::endl;
+    this->Logger()->info("{}{}{}", "CleanupInternal: ended for task \"", this->GetName(), "\"");
 }
 
 
@@ -210,13 +208,11 @@ bool mtsTask::WaitForState(mtsComponentState desiredState, double timeout)
 
     if (CheckForOwnThread()) {
         // This shouldn't happen
-        CMN_LOG_CLASS_INIT_WARNING << "WaitForState(" << desiredState << "): called from self for task \""
-                                   << this->GetName() << "\"" << std::endl;
+        this->Logger()->warn("WaitForState({}{}{}{}", desiredState, "): called from self for task \"", this->GetName(), "\"");
         return false;
     }
     
-    CMN_LOG_CLASS_INIT_VERBOSE << "WaitForState: waiting for task \"" << this->GetName() << "\" to enter state \""
-                                << desiredState << "\"" << std::endl;
+    this->Logger()->info("{}{}{}{}{}", "WaitForState: waiting for task \"", this->GetName(), "\" to enter state \"", desiredState, "\"");
 
     const auto wait_start = std::chrono::steady_clock::now();
     const auto wait_deadline = wait_start + std::chrono::duration<double>(timeout);
@@ -232,19 +228,14 @@ bool mtsTask::WaitForState(mtsComponentState desiredState, double timeout)
     }
 
     if (this->State == desiredState) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "WaitForState: waited for " << (current_time - wait_start).count()
-                                   << " seconds." << std::endl;
+        this->Logger()->info("WaitForState: waited for {} seconds.", (current_time - wait_start).count());
     } else {
         // some cases are not really errors
         if ((desiredState == mtsComponentState::READY) && (this->State == mtsComponentState::ACTIVE)) {
-            CMN_LOG_CLASS_INIT_VERBOSE << "WaitForState: task \"" << this->GetName()
-                                        << "\" did not reach state \"" << desiredState
-                                        << "\", current state is \"" << this->State << "\"" << std::endl;
+            this->Logger()->info("{}{}{}{}{}{}{}", "WaitForState: task \"", this->GetName(), "\" did not reach state \"", desiredState, "\", current state is \"", this->State, "\"");
 
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "WaitForState: task \"" << this->GetName()
-                                        << "\" did not reach state \"" << desiredState
-                                        << "\", current state is \"" << this->State << "\"" << std::endl;
+            this->Logger()->error("{}{}{}{}{}{}{}", "WaitForState: task \"", this->GetName(), "\" did not reach state \"", desiredState, "\", current state is \"", this->State, "\"");
         }
     }
 
@@ -273,7 +264,7 @@ mtsTask::mtsTask(const std::string & name,
         ExecIn->AddEventHandlerWrite(&mtsTask::ChangeStateEventHandler, this, "ChangeStateEvent", MTS_EVENT_NOT_QUEUED);
     }
     else
-        CMN_LOG_CLASS_INIT_ERROR << "Failed to add ExecIn interface to " << this->GetName() << std::endl;
+        this->Logger()->error("Failed to add ExecIn interface to {}", this->GetName());
     // ExecOut interface
     ExecOut = this->AddInterfaceProvided(mtsManagerComponentBase::InterfaceNames::InterfaceExecOut);
     if (ExecOut) {
@@ -282,13 +273,13 @@ mtsTask::mtsTask(const std::string & name,
         ExecOut->AddEventWrite(ChangeStateEvent, "ChangeStateEvent", this->State);
     }
     else
-        CMN_LOG_CLASS_INIT_ERROR << "Failed to add ExecOut interface to " << this->GetName() << std::endl;
+        this->Logger()->error("Failed to add ExecOut interface to {}", this->GetName());
 }
 
 
 mtsTask::~mtsTask()
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "destructor: deleting task \"" << this->GetName() << "\"" << std::endl;
+    this->Logger()->info("{}{}{}", "destructor: deleting task \"", this->GetName(), "\"");
     if (!IsTerminated()) {
         //It is safe to call CleanupInternal() more than once.
         //Should we call the user-supplied Cleanup()?
@@ -308,7 +299,7 @@ void mtsTask::Kill(void)
     if (this->State == mtsComponentState::FINISHED)
         return;
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "Kill: task \"" << this->GetName() << "\", current state \"" << this->State << "\"" << std::endl;
+    this->Logger()->info("{}{}{}{}{}", "Kill: task \"", this->GetName(), "\", current state \"", this->State, "\"");
 
     // If the task has only been constructed (i.e., no thread created), then we just enter the FINISHED state directly.
     // Otherwise, we set the state to FINISHING and let the thread (RunInternal) set it to FINISHED.
@@ -348,23 +339,18 @@ mtsInterfaceProvided * mtsTask::AddInterfaceProvidedWithoutSystemEvents(const st
             postCommandQueuedCallable = InterfaceProvidedToManagerCallable;
         interfaceProvided = new mtsInterfaceProvided(interfaceProvidedName, this, MTS_COMMANDS_SHOULD_BE_QUEUED, postCommandQueuedCallable);
     } else {
-        CMN_LOG_CLASS_INIT_WARNING << "AddInterfaceProvided: adding provided interface \"" << interfaceProvidedName
-                                   << "\" with policy MTS_COMMANDS_SHOULD_NOT_BE_QUEUED to task \""
-                                   << this->GetName() << "\". This bypasses built-in thread safety mechanisms, make sure your commands are thread safe."
-                                   << std::endl;
+        this->Logger()->warn("{}{}{}{}{}", "AddInterfaceProvided: adding provided interface \"", interfaceProvidedName, "\" with policy MTS_COMMANDS_SHOULD_NOT_BE_QUEUED to task \"", this->GetName(), "\". This bypasses built-in thread safety mechanisms, make sure your commands are thread safe.");
         interfaceProvided = new mtsInterfaceProvided(interfaceProvidedName, this, MTS_COMMANDS_SHOULD_NOT_BE_QUEUED, 0);
     }
     if (interfaceProvided) {
         if (InterfacesProvided.AddItem(interfaceProvidedName, interfaceProvided)) {
             return interfaceProvided;
         }
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceProvided: task " << this->GetName() << " unable to add interface \""
-                                 << interfaceProvidedName << "\"" << std::endl;
+        this->Logger()->error("AddInterfaceProvided: task {}{}{}{}", this->GetName(), " unable to add interface \"", interfaceProvidedName, "\"");
         delete interfaceProvided;
         return 0;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceProvided: task " << this->GetName() << " unable to create interface \""
-                             << interfaceProvidedName << "\"" << std::endl;
+    this->Logger()->error("AddInterfaceProvided: task {}{}{}{}", this->GetName(), " unable to create interface \"", interfaceProvidedName, "\"");
     return 0;
 }
 
@@ -384,7 +370,7 @@ bool mtsTask::WaitToTerminate(double timeout)
 {
     bool ret = true;
     if (this->State < mtsComponentState::FINISHING) {
-        CMN_LOG_CLASS_INIT_WARNING << "WaitToTerminate: not finishing task \"" << this->GetName() << "\"" << std::endl;
+        this->Logger()->warn("{}{}{}", "WaitToTerminate: not finishing task \"", this->GetName(), "\"");
         ret = false;
     }
     else if (this->State == mtsComponentState::FINISHING) {
@@ -393,8 +379,7 @@ bool mtsTask::WaitToTerminate(double timeout)
 
     // If task state is finished, we wait for the thread to be destroyed
     if ((this->State == mtsComponentState::FINISHED) && Thread.joinable()) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "WaitToTerminate: waiting for task \"" << this->GetName()
-                                   << "\" thread to exit." << std::endl;
+        this->Logger()->info("{}{}{}", "WaitToTerminate: waiting for task \"", this->GetName(), "\" thread to exit.");
         Thread.join();
     }
     return ret;
@@ -407,10 +392,10 @@ void mtsTask::ProcessManagerCommandsIfNotActive()
         // Lock the StateChange mutex so that the task state does not change
         std::scoped_lock lock(StateChange);
         if (!IsRunning()) {
-            CMN_LOG_CLASS_INIT_VERBOSE << "Task " << this->GetName() << " not active, processing internal mailbox" << std::endl;
+            this->Logger()->info("Task {} not active, processing internal mailbox", this->GetName());
             InterfaceProvidedToManager->ProcessMailBoxes();
         } else { // Wake up the thread just in case (e.g., for mtsTaskFromSignal)
-            CMN_LOG_CLASS_INIT_VERBOSE << "Task " << this->GetName() << " active, not processing internal mailbox" << std::endl;
+            this->Logger()->info("Task {} active, not processing internal mailbox", this->GetName());
             TaskWaitSignal.Raise();
         }
     }
@@ -424,12 +409,12 @@ bool mtsTask::CheckForOwnThread(void) const
 
 void mtsTask::OnStartupException(const std::exception &excp)
 {
-    CMN_LOG_CLASS_RUN_WARNING << "Task " << this->GetName() << " caught startup exception: " << excp.what() << std::endl;
+    this->Logger()->warn("Task {} caught startup exception: {}", this->GetName(), excp.what());
 }
 
 void mtsTask::OnRunException(const std::exception &excp)
 {
-    CMN_LOG_CLASS_RUN_WARNING << "Task " << this->GetName() << " caught run exception: " << excp.what() << std::endl;
+    this->Logger()->warn("Task {} caught run exception: {}", this->GetName(), excp.what());
 }
 
 void mtsTask::SetInitializationDelay(double delay)

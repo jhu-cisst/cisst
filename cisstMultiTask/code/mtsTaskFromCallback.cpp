@@ -33,7 +33,7 @@ void * mtsTaskFromCallback::RunInternal(void * CMN_UNUSED(data)) {
         DoRunInternal();
     }
     if (this->State == mtsComponentState::FINISHING) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "RunInternal: end of task " << this->GetName() << std::endl;
+        this->Logger()->info("RunInternal: end of task {}", this->GetName());
         this->CleanupInternal();
     }
     // Make copy on stack before clearing inRunInternal
@@ -46,7 +46,7 @@ void * mtsTaskFromCallback::RunInternal(void * CMN_UNUSED(data)) {
 void mtsTaskFromCallback::StartupInternal(void)
 {
     if (!Thread.joinable()) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "StartupInternal: initializing thread for callback task " << this->GetName() << std::endl;
+        this->Logger()->info("StartupInternal: initializing thread for callback task {}", this->GetName());
         ThreadId = std::this_thread::get_id();
     }
     BaseType::StartupInternal();
@@ -58,8 +58,7 @@ void mtsTaskFromCallback::StartupInternal(void)
 void mtsTaskFromCallback::Create(void * CMN_UNUSED(data))
 {
     if (this->State != mtsComponentState::CONSTRUCTED) {
-        CMN_LOG_CLASS_INIT_ERROR << "Create: task " << this->GetName() << " cannot be created, state = "
-                                 << this->State << std::endl;
+        this->Logger()->error("Create: task {} cannot be created, state = {}", this->GetName(), this->State);
         return;
     }
     ChangeState(mtsComponentState::INITIALIZING);
@@ -77,7 +76,7 @@ void mtsTaskFromCallback::Start(void)
     }
 
     if (this->State == mtsComponentState::READY) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "Start: starting task " << this->GetName() << std::endl;
+        this->Logger()->info("Start: starting task {}", this->GetName());
         ChangeState(mtsComponentState::ACTIVE);
         if (CheckForOwnThread())
             RunInternal(0);
@@ -85,16 +84,16 @@ void mtsTaskFromCallback::Start(void)
         // NOP if task is already running
         return;
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "Start: could not start task " << this->GetName() << ", state = " << this->State << std::endl;
+        this->Logger()->error("Start: could not start task {}, state = {}", this->GetName(), this->State);
     }
 }
 
 void mtsTaskFromCallback::Suspend(void)
 {
     if (this->State == mtsComponentState::ACTIVE) {
-        CMN_LOG_CLASS_RUN_VERBOSE << "Suspend: suspending task " << this->GetName() << std::endl;
+        this->Logger()->info("Suspend: suspending task {}", this->GetName());
         ChangeState(mtsComponentState::READY);
-        CMN_LOG_CLASS_RUN_VERBOSE << "Suspend: suspended task " << this->GetName() << std::endl;
+        this->Logger()->info("Suspend: suspended task {}", this->GetName());
     }
 }
 

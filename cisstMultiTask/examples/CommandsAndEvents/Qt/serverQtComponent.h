@@ -19,7 +19,7 @@
 class serverQtComponent: public QObject, public mtsComponent
 {
     Q_OBJECT;
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_LOD_RUN_ERROR);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
  public:
     serverQtComponent(const std::string & componentName);

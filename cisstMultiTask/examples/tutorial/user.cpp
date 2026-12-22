@@ -34,7 +34,7 @@ void user::SetupInterfaces(void)
     // add an interface required.
     mtsInterfaceRequired * interfaceRequired = this->AddInterfaceRequired("Counter");
     if (!interfaceRequired) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add \"Counter\" to component \"" << this->GetName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add \"Counter\" to component \"", this->GetName(), "\"");
         return;
     }
 
@@ -118,7 +118,7 @@ void user::Run(void)
         // reset counter
         result = Reset();
         if (!result) {
-            CMN_LOG_CLASS_RUN_ERROR << "Run: execute \"Reset\" returned: " << result << std::endl;
+            this->Logger()->error("{}{}", "Run: execute \"Reset\" returned: ", result);
         } else {
             std::cout << "Sent command to reset counter" << std::endl;
         }
@@ -128,7 +128,7 @@ void user::Run(void)
         // get current value from counter
         result = GetValue(value);
         if (!result) {
-            CMN_LOG_CLASS_RUN_ERROR << "Run: execute \"Reset\" returned: " << result << std::endl;
+            this->Logger()->error("{}{}", "Run: execute \"Reset\" returned: ", result);
         } else {
             std::cout << "Current value: " << value << std::endl;
         }
@@ -140,7 +140,7 @@ void user::Run(void)
         std::cin >> value;
         result = SetIncrement(value);
         if (!result) {
-            CMN_LOG_CLASS_RUN_ERROR << "Run: execute \"SetIncrement\" returned: " << result << std::endl;
+            this->Logger()->error("{}{}", "Run: execute \"SetIncrement\" returned: ", result);
         } else {
             std::cout << "Sent command to set increment to " << value << std::endl;
         }

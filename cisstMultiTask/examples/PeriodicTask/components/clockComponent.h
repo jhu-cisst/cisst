@@ -22,7 +22,7 @@
 #undef CISST_THIS_LIBRARY_AS_DLL
 
 class CISST_EXPORT clockComponent: public mtsComponent {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_LOD_RUN_ERROR);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
  protected:
     osaStopwatch<std::chrono::steady_clock> Timer;  // this is the actual component (wrapped)

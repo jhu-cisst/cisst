@@ -38,12 +38,12 @@ prmPositionCartesianArrayGetQtWidget::prmPositionCartesianArrayGetQtWidget(const
 
 void prmPositionCartesianArrayGetQtWidget::Configure(const std::string & filename)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << filename << std::endl;
+    this->Logger()->info("Configure: {}", filename);
 }
 
 void prmPositionCartesianArrayGetQtWidget::Startup(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "prmPositionCartesianArrayGetQtWidget::Startup" << std::endl;
+    this->Logger()->info("prmPositionCartesianArrayGetQtWidget::Startup");
     if (!parent()) {
         show();
     }
@@ -52,7 +52,7 @@ void prmPositionCartesianArrayGetQtWidget::Startup(void)
 void prmPositionCartesianArrayGetQtWidget::Cleanup(void)
 {
     this->hide();
-    CMN_LOG_CLASS_INIT_VERBOSE << "prmPositionCartesianArrayGetQtWidget::Cleanup" << std::endl;
+    this->Logger()->info("prmPositionCartesianArrayGetQtWidget::Cleanup");
 }
 
 void prmPositionCartesianArrayGetQtWidget::closeEvent(QCloseEvent * event)

@@ -79,7 +79,7 @@ Streambuf(this)
     WSADATA wsaData;
     int retval = WSAStartup(WINSOCKVERSION, &wsaData);
     if (retval != 0) {
-        CMN_LOG_CLASS_RUN_ERROR << "osaSocket: WSAStartup() failed with error code " << retval << std::endl;
+        this->Logger()->error("osaSocket: WSAStartup() failed with error code {}", retval);
         return;
     }
 #endif
@@ -87,9 +87,9 @@ Streambuf(this)
     SocketType = type;
     SocketFD = socket(PF_INET, (type == UDP) ? SOCK_DGRAM : SOCK_STREAM, 0);
     if (SocketFD == INVALID_SOCKET) {
-        CMN_LOG_CLASS_RUN_ERROR << "osaSocket: failed to create a socket" << std::endl;
+        this->Logger()->error("osaSocket: failed to create a socket");
     }
-    CMN_LOG_CLASS_RUN_VERBOSE << "osaSocket: created socket " << SocketFD << std::endl;
+    this->Logger()->info("osaSocket: created socket {}", SocketFD);
 }
 
 
@@ -107,7 +107,7 @@ Streambuf(this)
     WSADATA wsaData;
     int retval = WSAStartup(WINSOCKVERSION, &wsaData);
     if (retval != 0) {
-        CMN_LOG_CLASS_RUN_ERROR << "osaSocket: WSAStartup() failed with error code " << retval << std::endl;
+        this->Logger()->error("osaSocket: WSAStartup() failed with error code {}", retval);
         return;
     }
 #endif
@@ -115,9 +115,9 @@ Streambuf(this)
     SocketType = TCP;
     SocketFD = *(reinterpret_cast<SOCKET *> (socketFDPtr));
     if (SocketFD == INVALID_SOCKET) {
-        CMN_LOG_CLASS_RUN_ERROR << "osaSocket: failed to create a socket" << std::endl;
+        this->Logger()->error("osaSocket: failed to create a socket");
     }
-    CMN_LOG_CLASS_RUN_VERBOSE << "osaSocket: created socket " << SocketFD << std::endl;
+    this->Logger()->info("osaSocket: created socket {}", SocketFD);
 }
 
 
@@ -137,9 +137,7 @@ std::string osaSocket::GetLocalhostIP(void)
     struct ifaddrs *ifaddr;
     
     if(getifaddrs(&ifaddr) == -1) {
-        CMN_LOG_RUN_ERROR << CMN_LOG_DETAILS
-                          << "Failed to get network interfaces." 
-                          << std::endl;
+        cmnLog::Logger()->error("osaSocket::GetLocalhostIP: failed to get network interfaces.");
         return std::string();
     }
     
@@ -155,9 +153,7 @@ std::string osaSocket::GetLocalhostIP(void)
                                  sizeof(struct sockaddr_in),
                                  host, NI_MAXHOST, NULL, 0, NI_NUMERICHOST);
             if(s != 0) {
-                CMN_LOG_RUN_ERROR << CMN_LOG_DETAILS
-                                  << "Failed to convert socket address."
-                                  << std::endl;
+                cmnLog::Logger()->error("osaSocket::GetLocalhostIP: failed to convert socket address.");
                 break;
             }
             host_str = host;
@@ -172,17 +168,17 @@ std::string osaSocket::GetLocalhostIP(void)
     WSADATA wsaData;
     int retval = WSAStartup(WINSOCKVERSION, &wsaData);
     if (retval != 0) {
-        CMN_LOG_RUN_ERROR << "osaSocket: WSAStartup() failed with error code " << retval << std::endl;
+        cmnLog::Logger()->error("osaSocket::GetLocalhostIP: WSAStartup() failed with error code {}", retval);
         return 0;
     }
 #endif
 
     char hostname[256] = { 0 };
     gethostname(hostname, 255);
-    CMN_LOG_RUN_VERBOSE << "GetLocalhostIP: hostname is " << hostname << std::endl;
+    cmnLog::Logger()->info("osaSocket::GetLocalhostIP: hostname is {}", hostname);
     struct hostent * he = gethostbyname(hostname);
     if (!he) {
-        CMN_LOG_RUN_ERROR << "GetLocalhostIP: invalid host" << std::endl;
+        cmnLog::Logger()->error("osaSocket::GetLocalhostIP: invalid host");
 #if (CISST_OS == CISST_WINDOWS)
         WSACleanup();
 #endif
@@ -206,9 +202,7 @@ int osaSocket::GetLocalhostIP(std::vector<std::string> & IPaddress)
     char host[255];
     
     if(getifaddrs(&ifaddr) == -1) {
-        CMN_LOG_RUN_ERROR << CMN_LOG_DETAILS
-                          << "Failed to get network interfaces." 
-                          << std::endl;
+        cmnLog::Logger()->error("osaSocket::GetLocalhostIP: failed to get network interfaces.");
         return 0;
     }
 
@@ -223,9 +217,7 @@ int osaSocket::GetLocalhostIP(std::vector<std::string> & IPaddress)
             if (inet_ntop(AF_INET, &(((struct sockaddr_in *)ifa->ifa_addr)->sin_addr), 
                         host, sizeof host) == NULL)
             {
-                CMN_LOG_RUN_ERROR << CMN_LOG_DETAILS
-                                    << "Failed to retrieve socket address."
-                                    << std::endl;
+                cmnLog::Logger()->error("osaSocket::GetLocalhostIP: failed to retrieve socket address.");
                 continue;
             }
 #else
@@ -234,9 +226,7 @@ int osaSocket::GetLocalhostIP(std::vector<std::string> & IPaddress)
                                  sizeof(struct sockaddr_in6),
                                  host, NI_MAXHOST, NULL, 0, NI_NUMERICHOST);
             if(s != 0) {
-                CMN_LOG_RUN_ERROR << CMN_LOG_DETAILS
-                                  << "Failed to convert socket address."
-                                  << std::endl;
+                cmnLog::Logger()->error("osaSocket::GetLocalhostIP: failed to convert socket address.");
                 continue;
             }
 #endif
@@ -252,24 +242,24 @@ int osaSocket::GetLocalhostIP(std::vector<std::string> & IPaddress)
     WSADATA wsaData;
     int retval = WSAStartup(WINSOCKVERSION, &wsaData);
     if (retval != 0) {
-        CMN_LOG_RUN_ERROR << "osaSocket: WSAStartup() failed with error code " << retval << std::endl;
+        cmnLog::Logger()->error("osaSocket::GetLocalhostIP: WSAStartup() failed with error code {}", retval);
         return 0;
     }
 #endif
 
     char hostname[256] = { 0 };
     if (gethostname(hostname, 255) != 0) {
-        CMN_LOG_RUN_ERROR << "osaSocket: failed to get host name" << std::endl;
+        cmnLog::Logger()->error("osaSocket::GetLocalhostIP: failed to get host name");
 #if (CISST_OS == CISST_WINDOWS)
         WSACleanup();
 #endif
         return 0;
     }
 
-    CMN_LOG_RUN_VERBOSE << "GetLocalhostIP: hostname is " << hostname << std::endl;
+    cmnLog::Logger()->info("osaSocket::GetLocalhostIP: hostname is {}", hostname);
     struct hostent * he = gethostbyname(hostname);
     if (!he) {
-        CMN_LOG_RUN_ERROR << "GetLocalhostIP: invalid host" << std::endl;
+        cmnLog::Logger()->error("osaSocket::GetLocalhostIP: invalid host");
 #if (CISST_OS == CISST_WINDOWS)
         WSACleanup();
 #endif
@@ -283,7 +273,7 @@ int osaSocket::GetLocalhostIP(std::vector<std::string> & IPaddress)
         memcpy(&localAddr, he->h_addr_list[i], sizeof(struct in_addr));
         s = inet_ntoa(localAddr);        
         IPaddress.push_back(s);
-        CMN_LOG_RUN_VERBOSE << "Localhost IP (" << i << ") : " << s << std::endl;
+        cmnLog::Logger()->info("osaSocket::GetLocalhostIP: Localhost IP ({}) : {}", i, s);
     }
 
 #if (CISST_OS == CISST_WINDOWS)
@@ -304,7 +294,7 @@ bool osaSocket::AssignPort(unsigned short port)
 
     int retval = bind(SocketFD, reinterpret_cast<struct sockaddr *>(&serverAddr), sizeof(serverAddr));
     if (retval == SOCKET_ERROR) {
-        CMN_LOG_CLASS_RUN_ERROR << "AssignPort: failed to bind socket" << std::endl;
+        this->Logger()->error("AssignPort: failed to bind socket");
         Close();
         return false;
     }
@@ -318,10 +308,6 @@ void osaSocket::SetDestination(const std::string & host, unsigned short port)
     SERVER_ADDR.sin_family = AF_INET;
     SERVER_ADDR.sin_port = htons(port);
     SERVER_ADDR.sin_addr.s_addr = GetIP(host);
-
-    //PK TEMP
-    //CMN_LOG_CLASS_INIT_VERBOSE << "SetDestination: destination set to "
-    //    << host << ":" << port << std::endl;
 }
 
 void osaSocket::SetDestination(const osaIPandPort &ip_port)
@@ -349,7 +335,7 @@ bool osaSocket::GetDestination(std::string & host, unsigned short & port) const
         ret = true;
     }
     else
-        CMN_LOG_CLASS_RUN_ERROR << "GetDestination failed" << std::endl;
+        this->Logger()->error("GetDestination failed");
     return ret;
 }
 
@@ -361,7 +347,7 @@ bool osaSocket::GetDestination(osaIPandPort &ip_port) const
 bool osaSocket::Connect(void)
 {
     if (SocketType == UDP) {
-        CMN_LOG_CLASS_RUN_ERROR << "osaSocket: Connect is not allowed with UDP type sockets"<< std::endl;
+        this->Logger()->error("osaSocket: Connect is not allowed with UDP type sockets");
         return false;      
     }
 
@@ -374,22 +360,20 @@ bool osaSocket::Connect(void)
         SocketFD = socket(PF_INET, SOCK_STREAM, 0);
         if (SocketFD == INVALID_SOCKET)
         {
-            CMN_LOG_CLASS_RUN_ERROR << "osaSocket: failed to create a socket" << std::endl;
+            this->Logger()->error("osaSocket: failed to create a socket");
         }
         else
         {
-            CMN_LOG_CLASS_RUN_VERBOSE << "osaSocket: created socket " << SocketFD << std::endl;
+            this->Logger()->info("osaSocket: created socket {}", SocketFD);
         }
     }
 
     int retval = connect(SocketFD, reinterpret_cast<struct sockaddr *>(&SERVER_ADDR), sizeof(SERVER_ADDR));
     if (retval == SOCKET_ERROR) {
         Connected=false;
-        // PK TEMP
-        //CMN_LOG_CLASS_RUN_WARNING << "Connect: failed to connect" << std::endl;
         return false;
     }
-    CMN_LOG_CLASS_INIT_VERBOSE << "Connect: connection established" << std::endl;
+    this->Logger()->info("Connect: connection established");
     Connected = true;
     return true;
 }
@@ -412,7 +396,7 @@ int osaSocket::Send(const char * bufsend, unsigned int msglen, const double time
    
     //TCP Socket
     if (SocketType == TCP && !Connected) {
-        CMN_LOG_CLASS_RUN_WARNING << "Send: Not Connected " << std::endl;
+        this->Logger()->warn("Send: Not Connected");
         return -1;
     }
 
@@ -444,7 +428,7 @@ int osaSocket::Send(const char * bufsend, unsigned int msglen, const double time
         err = errno;
 #endif
         //! \Todo : some of the errors here might be soft errors, EAGAIN/EWOULDBLOCK and we might be able to recover from those.
-        CMN_LOG_CLASS_RUN_ERROR << "Send: failed to send because socket is not ready " << SocketFD << " Error: " <<err<<std::endl;
+        this->Logger()->error("Send: failed to send because socket is not ready {} Error: {}", SocketFD, err);
 
         if (SocketType == TCP)
             Close();
@@ -457,21 +441,21 @@ int osaSocket::Send(const char * bufsend, unsigned int msglen, const double time
         retval = sendto(SocketFD, bufsend, msglen, 0, reinterpret_cast<struct sockaddr *>(&SERVER_ADDR), length);
 
         if (retval == SOCKET_ERROR) {
-            CMN_LOG_CLASS_RUN_ERROR << "Send: failed to send" << std::endl;
+            this->Logger()->error("Send: failed to send");
             return -1;
         } 
         else if (retval != static_cast<int>(msglen)) {
-            CMN_LOG_CLASS_RUN_WARNING << "Send: failed to send the whole message" << std::endl;
+            this->Logger()->warn("Send: failed to send the whole message");
         }   
 
-        CMN_LOG_CLASS_RUN_DEBUG << "Send: sent " << retval << " bytes" << std::endl;
+        this->Logger()->debug("Send: sent {} bytes", retval);
 
         return retval;
     }
 
     //TCP
     if (!Connected) {
-        CMN_LOG_CLASS_RUN_DEBUG << "Send: Not Connected " << std::endl;
+        this->Logger()->debug("Send: Not Connected");
         return -1;
     }
 
@@ -489,25 +473,25 @@ int osaSocket::Send(const char * bufsend, unsigned int msglen, const double time
 #if (CISST_OS == CISST_WINDOWS)
         err = WSAGetLastError();
         if (err == WSAEWOULDBLOCK) {
-            CMN_LOG_CLASS_RUN_WARNING << "Send: failed to send the whole message, missing " <<msglen<< " bytes"<<std::endl;
+            this->Logger()->warn("Send: failed to send the whole message, missing {} bytes", msglen);
             return 0;
         }
 #else
         err = errno;
         if (err == EWOULDBLOCK) {
-            CMN_LOG_CLASS_RUN_WARNING << "Send: failed to send the whole message, missing " <<msglen<< " bytes"<<std::endl;
+            this->Logger()->warn("Send: failed to send the whole message, missing {} bytes", msglen);
             return 0;
         }
 #endif
         //other error:
-        CMN_LOG_CLASS_RUN_ERROR << "Send: failed to send with Error: " <<err<<std::endl;
+        this->Logger()->error("Send: failed to send with Error: {}", err);
         Close();
         return -1;
     } 
     else if (retval != static_cast<int>(msglen)) {
-        CMN_LOG_CLASS_RUN_WARNING << "Send: failed to send the whole message, missing " <<msglen - retval<< " bytes"<<std::endl;
+        this->Logger()->warn("Send: failed to send the whole message, missing {} bytes", msglen - retval);
     }
-    CMN_LOG_CLASS_RUN_DEBUG << "Send: sent " << retval << " bytes" << std::endl;
+    this->Logger()->debug("Send: sent {} bytes", retval);
     return retval;
 }
 
@@ -542,7 +526,7 @@ int osaSocket::Receive(char * bufrecv, unsigned int maxlen, const double timeout
     
     //TCP Socket
     if (SocketType == TCP && !Connected) {
-        CMN_LOG_CLASS_RUN_WARNING << "Receive: Not Connected " << std::endl;
+        this->Logger()->warn("Receive: Not Connected");
         return -1;
     }
 
@@ -583,7 +567,7 @@ int osaSocket::Receive(char * bufrecv, unsigned int maxlen, const double timeout
         err = errno;
 #endif
         //! \Todo : some of the errors here might be soft errors, EAGAIN/EWOULDBLOCK and we might be able to recover from those.
-        CMN_LOG_CLASS_RUN_ERROR << "Receive: failed to receive because socket is not ready " << SocketFD << " Error: " << err << std::endl;
+        this->Logger()->error("Receive: failed to receive because socket is not ready {} Error: {}", SocketFD, err);
 
         if (SocketType == TCP)
             Close();
@@ -606,26 +590,25 @@ int osaSocket::Receive(char * bufrecv, unsigned int maxlen, const double timeout
 #else
                 err = errno;
 #endif
-                CMN_LOG_CLASS_RUN_ERROR << "Receive error = " << err << std::endl;
+                this->Logger()->error("Receive error = {}", err);
             }
             else if (retval > 0) {
                 if (static_cast<unsigned int>(retval) < maxlen - 1) {
                     bufrecv[retval] = 0;  // NULL terminate the string for convenience if there is room
-                    CMN_LOG_CLASS_RUN_DEBUG << "Receive: received " << retval << " bytes: " << std::endl;
+                    this->Logger()->debug("Receive: received {} bytes:", retval);
                 } 
                 else { 
-                    CMN_LOG_CLASS_RUN_DEBUG << "Receive: received " << retval << " bytes: " << std::endl;
+                    this->Logger()->debug("Receive: received {} bytes:", retval);
                 }
                 if (SERVER_ADDR.sin_addr.s_addr == 0) {
-                    CMN_LOG_CLASS_RUN_VERBOSE << "Receive: setting destination address to "
-                        << inet_ntoa(fromAddr.sin_addr) << ":" << ntohs(fromAddr.sin_port) << std::endl;
+                    this->Logger()->info("Receive: setting destination address to {}:{}",
+                                         inet_ntoa(fromAddr.sin_addr), ntohs(fromAddr.sin_port));
                     SERVER_ADDR = fromAddr;
                 } else if ((SERVER_ADDR.sin_addr.s_addr != fromAddr.sin_addr.s_addr) ||
                     (SERVER_ADDR.sin_port != fromAddr.sin_port)) {
-                        CMN_LOG_CLASS_RUN_VERBOSE << "Receive: updating destination from "
-                            << inet_ntoa(SERVER_ADDR.sin_addr) << ":" << ntohs(SERVER_ADDR.sin_port)
-                            << " to "
-                            << inet_ntoa(fromAddr.sin_addr) << ":" << ntohs(fromAddr.sin_port) << std::endl;
+                        this->Logger()->info("Receive: updating destination from {}:{} to {}:{}",
+                                             inet_ntoa(SERVER_ADDR.sin_addr), ntohs(SERVER_ADDR.sin_port),
+                                             inet_ntoa(fromAddr.sin_addr), ntohs(fromAddr.sin_port));
                         SERVER_ADDR = fromAddr;
                 }
             }
@@ -640,16 +623,16 @@ int osaSocket::Receive(char * bufrecv, unsigned int maxlen, const double timeout
         if (retval > 0) {
             if (static_cast<unsigned int>(retval) < maxlen - 1) {
                 bufrecv[retval] = 0;  // NULL terminate the string for convenience if there is room
-                CMN_LOG_CLASS_RUN_DEBUG << "Receive: received " << retval << " bytes: " << bufrecv << std::endl;
+                this->Logger()->debug("Receive: received {} bytes: {}", retval, bufrecv);
             } 
             else { 
                 // Should not print the whole msg, because it might not be null terminated.
-                CMN_LOG_CLASS_RUN_DEBUG << "Receive: received " << retval << " bytes " << std::endl;
+                this->Logger()->debug("Receive: received {} bytes", retval);
             }
         }
     } else if (retval == SOCKET_ERROR) {
         Close();
-        CMN_LOG_CLASS_RUN_ERROR << "Receive: failed to receive" << std::endl;
+        this->Logger()->error("Receive: failed to receive");
     }
     return retval;
 }
@@ -681,7 +664,7 @@ unsigned long osaSocket::GetIP(const std::string & host) const
             return *reinterpret_cast<unsigned long *>(he->h_addr_list[0]);
         }
     }
-    CMN_LOG_CLASS_RUN_ERROR << "GetIP: invalid host " << host << std::endl;
+    this->Logger()->error("GetIP: invalid host {}", host);
     return 0;
 }
 
@@ -693,18 +676,18 @@ bool osaSocket::Close(void)
 #if (CISST_OS == CISST_WINDOWS)
         retval = closesocket(SocketFD);
         if (retval != 0) {
-            CMN_LOG_CLASS_RUN_ERROR << "Close: failed to close socket " << SocketFD << " Error: " <<WSAGetLastError()<<std::endl;
+            this->Logger()->error("Close: failed to close socket {} Error: {}", SocketFD, WSAGetLastError());
             return false;
         }
         WSACleanup();
 #else
         retval = close(SocketFD);
         if (retval != 0) {
-            CMN_LOG_CLASS_RUN_ERROR << "Close: failed to close socket " << SocketFD << "Error: " <<errno<< std::endl;
+            this->Logger()->error("Close: failed to close socket {} Error: {}", SocketFD, errno);
             return false;
         }
 #endif
-        CMN_LOG_CLASS_RUN_ERROR<< "Close: closed socket " << SocketFD << std::endl;
+        this->Logger()->info("Close: closed socket {}", SocketFD);
         SocketFD = INVALID_SOCKET;
     }
     Connected = false;
@@ -717,7 +700,7 @@ bool osaSocket::Close(void)
 bool osaSocket::IsConnected(void) { 
 
     if (SocketType == UDP) {
-        CMN_LOG_CLASS_RUN_WARNING<< "IsConnected: Not implemented for UDP packets"<< std::endl;
+        this->Logger()->warn("IsConnected: Not implemented for UDP packets");
         return false;
     }
 
@@ -757,7 +740,7 @@ bool osaSocket::IsConnected(void) {
 #else
         err = errno;
 #endif
-        CMN_LOG_CLASS_RUN_DEBUG << "IsConnected: check failed on socket " << SocketFD << " Error: " <<err<<std::endl;
+        this->Logger()->debug("IsConnected: check failed on socket {} Error: {}", SocketFD, err);
         Close();
         return false;
     }
@@ -779,7 +762,7 @@ bool osaSocket::IsConnected(void) {
         }
 
 #endif
-        CMN_LOG_CLASS_RUN_DEBUG << "IsConnected: check failed on socket " << SocketFD << " Error: " <<err<<std::endl;
+        this->Logger()->debug("IsConnected: check failed on socket {} Error: {}", SocketFD, err);
         Close();
         return false;
     }

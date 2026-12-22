@@ -19,8 +19,8 @@ using namespace std::chrono_literals;
 int main(int CMN_UNUSED(argc), char ** CMN_UNUSED(argv))
 {
     // log configuration
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::AddChannel(std::cout, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::AddStdOut(spdlog::level::warn);
 
     // create our two tasks
     serverTask * server = new serverTask("Server", confServerPeriod);

@@ -18,7 +18,7 @@
 #include <string>
 
 #include <cisstCommon/cmnDataFunctions.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 
 #include <cisstCommon/cmnExport.h>
 
@@ -109,7 +109,7 @@ class CISST_EXPORT cmnStreamRawParser
 
        bool Parse(std::istream &inputStream) {
            if (valid) {
-               CMN_LOG_INIT_WARNING << "cmnStreamRawParser: duplicate entry for " << key << std::endl;
+               cmnLog::Logger()->warn("cmnStreamRawParser: duplicate entry for {}", key);
            }
            if (valuePtr) {
                try {
@@ -148,7 +148,7 @@ class CISST_EXPORT cmnStreamRawParser
 
        bool Parse(std::istream &inputStream) {
            if (valid) {
-               CMN_LOG_INIT_WARNING << "cmnStreamRawParser: duplicate entry for " << key << std::endl;
+               cmnLog::Logger()->warn("cmnStreamRawParser: duplicate entry for {}", key);
            }
            if (valuePtr)
                inputStream >> *valuePtr;

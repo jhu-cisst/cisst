@@ -15,9 +15,8 @@
 void * mtsTaskContinuous::RunInternal(void *data)
 {
     if (ExecIn && ExecIn->GetConnectedInterface()) {
-        CMN_LOG_CLASS_RUN_ERROR << "RunInternal for " << this->GetName()
-                                << " called, even though task receives thread from "
-                                << ExecIn->GetConnectedInterface()->GetComponent()->GetName() << std::endl;
+        this->Logger()->error("RunInternal for {} called, even though task receives thread from {}",
+                              this->GetName(), ExecIn->GetConnectedInterface()->GetComponent()->GetName());
         return 0;
     }
 
@@ -28,14 +27,10 @@ void * mtsTaskContinuous::RunInternal(void *data)
             return 0;
     }
 
-    // Use a local variable, currentState, because otherwise we can have a problem when this->State is
-    // changed by another thread. Specifically, if the state is changed from READY to ACTIVE in between
-    // these conditions, then both will evaluate to false.
     mtsComponentState currentState = this->State;
     while ((currentState == mtsComponentState::ACTIVE) || (currentState == mtsComponentState::READY)) {
         while (this->State == mtsComponentState::READY) {
-            // Suspend the task until there is a call to Start().
-            CMN_LOG_CLASS_INIT_VERBOSE << "RunInternal: " << this->GetName() << " Wait to start." << std::endl;
+            this->Logger()->info("RunInternal: {} wait to start.", this->GetName());
             WaitForWakeup();
         }
         if (this->State == mtsComponentState::ACTIVE)
@@ -43,7 +38,7 @@ void * mtsTaskContinuous::RunInternal(void *data)
         currentState = this->State;
     }
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "RunInternal: ending task " << this->GetName() << std::endl;
+    this->Logger()->info("RunInternal: ending task {}", this->GetName());
     CleanupInternal();
     return this->ReturnValue;
 }
@@ -72,15 +67,12 @@ mtsTaskContinuous::mtsTaskContinuous(const mtsTaskContinuousConstructorArg &arg)
 }
 
 mtsTaskContinuous::~mtsTaskContinuous() {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Deleting task " << this->GetName() << ", current state = " << this->State << std::endl;
-    //If the task was waiting on a queue, i.e. semaphore, mailbox,
-    //etc, it is removed from such a queue and messaging tasks
-    //pending on its message queue are unblocked with an error return.
+    this->Logger()->info("Deleting task {}, current state = {}", this->GetName(), this->State);
 
     if (!this->IsTerminated()) {
         Kill();
         WaitToTerminate(1.0 * cmn_s);   // Wait 1 second for it to terminate
-        CMN_LOG_CLASS_RUN_WARNING << "mtsTaskContinuous destructor: thread failed to terminate after 1 second: " << this->GetName() << std::endl;
+        this->Logger()->warn("mtsTaskContinuous destructor: thread failed to terminate after 1 second: {}", this->GetName());
     }
 }
 
@@ -90,20 +82,16 @@ mtsTaskContinuous::~mtsTaskContinuous() {
 void mtsTaskContinuous::Create(void *data)
 {
     if (this->State != mtsComponentState::CONSTRUCTED) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "Create: task " << this->GetName() << " cannot be created, state = "
-                                   << this->State << std::endl;
+        this->Logger()->info("Create: task {} cannot be created, state = {}", this->GetName(), this->State);
         return;
     }
     if (ExecIn && ExecIn->GetConnectedInterface()) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "Create: getting thread from component "
-                                   << ExecIn->GetConnectedInterface()->GetComponent()->GetName() << std::endl;
+        this->Logger()->info("Create: getting thread from component {}",
+                             ExecIn->GetConnectedInterface()->GetComponent()->GetName());
         ChangeState(mtsComponentState::INITIALIZING);
-        // Special case handling: if Create was called from the source task, then we call StartupInternal now.
-        // This case occurs when the source task uses the main thread.
         const mtsTask *srcTask = dynamic_cast<const mtsTask *>(ExecIn->GetConnectedInterface()->GetComponent());
         if (srcTask && srcTask->CheckForOwnThread()) {
-            CMN_LOG_CLASS_INIT_VERBOSE << "Create: special case initialization from "
-                                       << srcTask->GetName() << std::endl;
+            this->Logger()->info("Create: special case initialization from {}", srcTask->GetName());
             ThreadId = std::this_thread::get_id();
             StartupInternal();
         }
@@ -111,18 +99,18 @@ void mtsTaskContinuous::Create(void *data)
     else {
         if (ExecIn) {
             if (!RemoveInterfaceRequired(ExecIn->GetName())) {
-                CMN_LOG_CLASS_RUN_WARNING << "Create: failed to remove ExecIn required interface" << std::endl;
+                this->Logger()->warn("Create: failed to remove ExecIn required interface");
             }
             ExecIn = 0;
         }
         if (NewThread) {
-            CMN_LOG_CLASS_INIT_VERBOSE << "Create: creating thread for task " << this->GetName() << std::endl;
+            this->Logger()->info("Create: creating thread for task {}", this->GetName());
             ChangeState(mtsComponentState::INITIALIZING);
             Thread = std::thread([this, data]() { RunInternal(data); });
             ThreadId = Thread.get_id();
         }
         else {
-            CMN_LOG_CLASS_INIT_VERBOSE << "Create: using current thread for task " << this->GetName() << std::endl;
+            this->Logger()->info("Create: using current thread for task {}", this->GetName());
             ThreadId = std::this_thread::get_id();
             CaptureThread = true;
             ChangeState(mtsComponentState::INITIALIZING);
@@ -139,33 +127,30 @@ void mtsTaskContinuous::Start(void)
     }
 
     if (this->State == mtsComponentState::READY) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "Start: starting task " << this->GetName() << std::endl;
+        this->Logger()->info("Start: starting task {}", this->GetName());
         ChangeState(mtsComponentState::ACTIVE);
         if (CaptureThread) {
             if (Thread.get_id() != std::this_thread::get_id()) {
-                CMN_LOG_CLASS_INIT_ERROR << "Start: cannot start task " << this->GetName() << " (wrong thread)" << std::endl;
+                this->Logger()->error("Start: cannot start task {} (wrong thread)", this->GetName());
                 return;
             }
             CaptureThread = false;
-            CMN_LOG_CLASS_INIT_VERBOSE << "Start: started task " << this->GetName() << " with current thread" << std::endl;
+            this->Logger()->info("Start: started task {} with current thread", this->GetName());
             RunInternal(ThreadStartData);
         }
         StartInternal();
-        CMN_LOG_CLASS_INIT_VERBOSE << "Start: started task " << this->GetName() << std::endl;
+        this->Logger()->info("Start: started task {}", this->GetName());
     } else if (this->State == mtsComponentState::ACTIVE) {
-        // NOP if task is already running
         return;
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "Start: could not start task " << this->GetName()
-                                 << ", state = " << this->State
-                                 << "(" << CMN_LOG_DETAILS << ")" << std::endl;
+        this->Logger()->error("Start: could not start task {}, state = {}", this->GetName(), this->State);
     }
 }
 
 void mtsTaskContinuous::Suspend(void)
 {
     if (this->State == mtsComponentState::ACTIVE) {
-        CMN_LOG_CLASS_RUN_VERBOSE << "Suspend: suspending task " << this->GetName() << std::endl;
+        this->Logger()->info("Suspend: suspending task {}", this->GetName());
         ChangeState(mtsComponentState::READY);
     }
 }

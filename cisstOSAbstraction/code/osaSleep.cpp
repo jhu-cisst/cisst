@@ -15,7 +15,7 @@
 #include <cstdint>
 
 #include <cisstCommon/cmnPortability.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 
 #if (CISST_OS == CISST_WINDOWS)
     #include <windows.h>
@@ -39,10 +39,7 @@ void osaSleep(double duration_in_seconds)
         TIMER_ALL_ACCESS
     );
     if (!timer) {
-        CMN_LOG_RUN_ERROR << CMN_LOG_DETAILS
-                          << "CreateWaitableTimerExW failed: "
-                          << GetLastError()
-                          << std::endl;
+        cmnLog::Logger()->error("osaSleep: CreateWaitableTimerExW failed: {}", GetLastError());
         return;
     }
 
@@ -51,10 +48,7 @@ void osaSleep(double duration_in_seconds)
     due_time.QuadPart = static_cast<LONGLONG>(duration_in_seconds); // due_time is in 100ns
     BOOL success = SetWaitableTimer(timer, &due_time, (LONG)0, NULL, NULL, FALSE);
     if (!success) {
-        CMN_LOG_RUN_ERROR << CMN_LOG_DETAILS
-                          << "SetWaitableTimer failed: "
-                          << GetLastError()
-                          << std::endl;
+        cmnLog::Logger()->error("osaSleep: SetWaitableTimer failed: {}", GetLastError());
         CloseHandle(timer);
         return;
     }
@@ -75,10 +69,7 @@ void osaSleep(double duration_in_seconds)
 
     while (nanosleep(&req, &req) != 0) {
         if (errno != EINTR) {
-            CMN_LOG_RUN_ERROR << CMN_LOG_DETAILS
-                            << "nanosleep failed with error: "
-                            << errno
-                            << std::endl;
+            cmnLog::Logger()->error("osaSleep: nanosleep failed with error: {}", errno);
             return;
         }
     }

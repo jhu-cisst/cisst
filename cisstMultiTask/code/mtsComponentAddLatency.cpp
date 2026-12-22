@@ -157,7 +157,7 @@ public:
         if (parameter) {
             History.push_back({ time, parameter });
         } else {
-            std::cerr << CMN_LOG_DETAILS << " oops, can't create a copy of parameter" << std::endl;
+            cmnLog::Logger()->error("mtsComponentAddLatencyDelayedWrite::Method: can't create a copy of parameter");
         }
     }
 

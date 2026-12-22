@@ -22,10 +22,12 @@ http://www.cisst.org/cisst/license.txt.
 #define _cmnDataFunctionsEigen_h
 
 #include <cisstCommon/cmnDataFunctions.h>
+#include <cisstCommon/cmnLog.h>
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 #include <type_traits>
 
 #include <cisstCommon/cmnDataFunctionsEigenJSON.h>
@@ -474,5 +476,73 @@ public:
         data = Eigen::Rotation2D<Scalar_>(angle);
     }
 };
+
+namespace cmnEigenFmtDetail {
+template <typename T>
+struct is_eigen_transform : std::false_type {};
+template <typename Scalar, int Dim, int Mode, int Options>
+struct is_eigen_transform<Eigen::Transform<Scalar, Dim, Mode, Options>> : std::true_type {};
+
+template <typename T>
+struct is_eigen_rotation2d : std::false_type {};
+template <typename Scalar>
+struct is_eigen_rotation2d<Eigen::Rotation2D<Scalar>> : std::true_type {};
+} // namespace cmnEigenFmtDetail
+
+namespace fmt {
+
+template <typename Derived>
+struct formatter<Derived, char, std::enable_if_t<std::is_base_of_v<Eigen::DenseBase<Derived>, Derived>>>
+    : formatter<std::string_view> {
+    template <typename FormatContext>
+    auto format(const Derived & data, FormatContext & ctx) const {
+        const bool isVector = (data.rows() == 1) || (data.cols() == 1);
+        const Eigen::IOFormat spec(Eigen::StreamPrecision, Eigen::DontAlignCols,
+                                   ", ", isVector ? ", " : "; ",
+                                   isVector ? "" : "[", isVector ? "" : "]",
+                                   "[", "]");
+        std::ostringstream oss;
+        oss << data.format(spec);
+        const std::string text = oss.str();
+        return formatter<std::string_view>::format(text, ctx);
+    }
+};
+
+template <typename Derived>
+struct formatter<Derived, char, std::enable_if_t<std::is_base_of_v<Eigen::QuaternionBase<Derived>, Derived>>>
+    : formatter<std::string_view> {
+    template <typename FormatContext>
+    auto format(const Derived & q, FormatContext & ctx) const {
+        std::ostringstream oss;
+        oss << "[x=" << q.x() << ", y=" << q.y() << ", z=" << q.z() << ", w=" << q.w() << "]";
+        const std::string text = oss.str();
+        return formatter<std::string_view>::format(text, ctx);
+    }
+};
+
+template <typename T>
+struct formatter<T, char, std::enable_if_t<cmnEigenFmtDetail::is_eigen_transform<T>::value>>
+    : formatter<std::string_view> {
+    template <typename FormatContext>
+    auto format(const T & t, FormatContext & ctx) const {
+        const Eigen::IOFormat spec(Eigen::StreamPrecision, Eigen::DontAlignCols, ", ", "; ", "[", "]", "[", "]");
+        std::ostringstream oss;
+        oss << t.matrix().format(spec);
+        const std::string text = oss.str();
+        return formatter<std::string_view>::format(text, ctx);
+    }
+};
+
+template <typename T>
+struct formatter<T, char, std::enable_if_t<cmnEigenFmtDetail::is_eigen_rotation2d<T>::value>>
+    : formatter<std::string_view> {
+    template <typename FormatContext>
+    auto format(const T & r, FormatContext & ctx) const {
+        const std::string text = "angle: " + std::to_string(r.angle());
+        return formatter<std::string_view>::format(text, ctx);
+    }
+};
+
+} // namespace fmt
 
 #endif // _cmnDataFunctionsEigen_h

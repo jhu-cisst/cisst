@@ -10,12 +10,10 @@
 
 cmnClassServicesBase::cmnClassServicesBase(const std::string & className, const std::type_info * typeInfo,
                                            const cmnClassServicesBase * parentServices,
-                                           const std::string & libraryName,
-                                           cmnLogMask mask):
+                                           const std::string & libraryName):
     TypeInfoMember(typeInfo),
     ParentServices(parentServices),
-    LibraryName(libraryName),
-    LogMask(mask)
+    LibraryName(libraryName)
 {
     NameMember = cmnClassRegister::Register(this, className);
 }
@@ -34,15 +32,13 @@ const std::type_info * cmnClassServicesBase::TypeInfoPointer(void) const
 }
 
 
-const cmnLogMask & cmnClassServicesBase::GetLogMask(void) const
+const std::shared_ptr<spdlog::logger> & cmnClassServicesBase::Logger(void) const
 {
-    return LogMask;
-}
-
-
-void cmnClassServicesBase::SetLogMask(cmnLogMask mask)
-{
-    LogMask = mask;
+    std::call_once(this->LoggerInitFlag, [this]() {
+        const std::string name = this->NameMember ? *(this->NameMember) : std::string("cisst");
+        this->ClassLogger = cmnLog::GetLogger(name);
+    });
+    return this->ClassLogger;
 }
 
 

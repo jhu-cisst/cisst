@@ -51,12 +51,11 @@ void cmnSearchPath::Set(const std::string& path) {
 
 
 void cmnSearchPath::Add(const std::filesystem::path& path, Position position) {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Adding the following \""
-                               << path << "\" at the "
-                               << ((position == Position::HEAD) ? "beginning" : "end") << std::endl;
+    this->Logger()->debug("Adding \"{}\" at the {}",
+                          path, ((position == Position::HEAD) ? "beginning" : "end"));
     const_iterator iter = (position == Position::HEAD) ? Paths.begin() : Paths.end();
     Paths.insert(iter, path);
-    CMN_LOG_CLASS_INIT_VERBOSE << "Path is now set to: " << HumanReadable() << std::endl;
+    this->Logger()->debug("Path is now set to: {}", HumanReadable());
 }
 
 
@@ -66,9 +65,8 @@ void cmnSearchPath::Add(const std::string& path, Position position) {
 
 
 bool cmnSearchPath::AddFromEnvironment(const std::string& variableName, Position position) {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Adding path defined by the environment variable \""
-                               << variableName << "\" at the "
-                               << ((position == Position::HEAD) ? "beginning" : "end") << std::endl;
+    this->Logger()->debug("Adding path defined by the environment variable \"{}\" at the {}",
+                          variableName, ((position == Position::HEAD) ? "beginning" : "end"));
     std::filesystem::path variable;
 #if (CISST_OS == CISST_WINDOWS)
     const wchar_t* value = _wgetenv(pathFromUTF8(variableName).c_str());
@@ -79,8 +77,7 @@ bool cmnSearchPath::AddFromEnvironment(const std::string& variableName, Position
     if (value) {
         variable = std::filesystem::path(value);
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "The environment variable \"" << variableName
-                                 << "\" doesn't seem to be defined" << std::endl;
+        this->Logger()->error("The environment variable \"{}\" doesn't seem to be defined", variableName);
         return false;
     }
 
@@ -94,12 +91,11 @@ bool cmnSearchPath::AddFromEnvironment(const std::string& variableName, Position
 
 
 bool cmnSearchPath::AddRelativeToCisstRoot(const std::filesystem::path& relativePath, Position position) {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Adding path \""
-                               << relativePath << "\" relative to CISST_ROOT at the "
-                               << ((position == Position::HEAD) ? "beginning" : "end") << std::endl;
+    this->Logger()->debug("Adding path \"{}\" relative to CISST_ROOT at the {}",
+                          relativePath, ((position == Position::HEAD) ? "beginning" : "end"));
     std::filesystem::path path;
     if (!cmnSearchPath::GetCisstRoot(path)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddRelativeToCisstRoot: the environment variable \"CISST_ROOT\" doesn't seem to be defined" << std::endl;
+        this->Logger()->error("AddRelativeToCisstRoot: the environment variable \"CISST_ROOT\" doesn't seem to be defined");
         return false;
     }
     path = path / relativePath;
@@ -114,12 +110,12 @@ bool cmnSearchPath::AddRelativeToCisstRoot(const std::string& relativePath, Posi
 
 
 bool cmnSearchPath::AddRelativeToCisstShare(const std::filesystem::path& relativePath, Position position) {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Adding path \""
-                               << relativePath << "\" relative to CISST_ROOT/share/cisst-" << cisst_VERSION_MAJOR << "." << cisst_VERSION_MINOR << "/ at the "
-                               << ((position == Position::HEAD) ? "beginning" : "end") << std::endl;
+    this->Logger()->debug("Adding path \"{}\" relative to CISST_ROOT/share/cisst-{}.{}/ at the {}",
+                          relativePath, cisst_VERSION_MAJOR, cisst_VERSION_MINOR,
+                          ((position == Position::HEAD) ? "beginning" : "end"));
     std::filesystem::path path;
     if (!cmnSearchPath::GetCisstShare(path)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddRelativeToCisstShare: the environment variable \"CISST_ROOT\" doesn't seem to be defined" << std::endl;
+        this->Logger()->error("AddRelativeToCisstShare: the environment variable \"CISST_ROOT\" doesn't seem to be defined");
         return false;
     }
 
@@ -154,14 +150,14 @@ std::filesystem::path cmnSearchPath::FindWithSubdirectory(
     std::filesystem::path path = pathFromUTF8(filename);
 
     if (filename.empty()) {
-        CMN_LOG_CLASS_RUN_WARNING << "FindWithSubdirectory called with empty filename" << std::endl;
+        this->Logger()->warn("FindWithSubdirectory called with empty filename");
         return path;
     }
 
     // first check if this file exists as absolute path
     if (path.is_absolute()
         && std::filesystem::exists(path)) {
-        CMN_LOG_CLASS_RUN_VERBOSE << "Found \"" << filename << "\", it seems to be a valid absolute file name" << std::endl;
+        this->Logger()->debug("Found \"{}\", it seems to be a valid absolute file name", filename);
         return path;
     }
 
@@ -183,11 +179,11 @@ std::filesystem::path cmnSearchPath::FindWithSubdirectory(
     }
 
     if (!found) {
-        CMN_LOG_CLASS_RUN_WARNING << "Couldn't find file \"" << filename << "\" in path " << HumanReadable() << std::endl;
+        this->Logger()->warn("Couldn't find file \"{}\" in path {}", filename, HumanReadable());
         return "";
     }
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "Found \"" << fullName << "\" in path " << HumanReadable() << std::endl;
+    this->Logger()->debug("Found \"{}\" in path {}", fullName, HumanReadable());
     return fullName;
 }
 
@@ -197,11 +193,11 @@ bool cmnSearchPath::Remove(const std::filesystem::path& directory) {
     iter = std::find(Paths.begin(), Paths.end(), directory);
     if (iter != Paths.end()) {
         Paths.erase(iter);
-        CMN_LOG_CLASS_INIT_VERBOSE << "Directory " << directory << " found and removed from current path. "
-                                   << "Path is now set to: " << HumanReadable() << std::endl;
+        this->Logger()->debug("Directory {} found and removed from current path. Path is now set to: {}",
+                              directory, HumanReadable());
         return true;
     }
-    CMN_LOG_CLASS_INIT_VERBOSE << "Directory " << directory << " not found in current path." << std::endl;
+    this->Logger()->debug("Directory {} not found in current path.", directory);
     return false;
 }
 

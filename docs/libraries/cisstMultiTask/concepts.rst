@@ -382,7 +382,7 @@ At runtime, the "client" component can use the function objects to trigger the c
    result = FunctionVoid(); // remember, operator () is overloaded
    if (!result.IsOK()) {
       // do some error handling
-      CMN_LOG_CLASS_RUN_ERROR << "execution failed, result is \"" << result << "\"" << std::endl;
+      this->Logger()->error("execution failed, result is \"{}\"", result);
    }
 
 The method ``IsOK()`` can be used to make sure the everything is working as expected. If an error is detected, the execution result can be used for testing and debugging. The most useful values of ``result.GetResult()`` are:

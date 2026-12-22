@@ -22,8 +22,7 @@ bool mtsMulticastCommandVoid::AddCommand(BaseType * command) {
     if (command) {
         VectorType::iterator it = std::find(Commands.begin(), Commands.end(), command);
         if (it != Commands.end()) {
-            CMN_LOG_INIT_WARNING << "Class mtsMulticastCommandVoid: AddCommand: command " 
-                                 << command->GetName() << " already added" << std::endl;
+            cmnLog::Logger()->warn("mtsMulticastCommandVoid::AddCommand: command {} already added", command->GetName());
             return false;
         }
         this->Commands.push_back(command);

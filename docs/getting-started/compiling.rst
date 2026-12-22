@@ -20,6 +20,8 @@ External packages
 
 -  **JsonCpp** (required) provides JSON serialization and configuration file support. Install it before configuring cisst with ``sudo apt install libjsoncpp-dev``, ``brew install jsoncpp``, or the ``jsoncpp`` port in ``vcpkg.json``. CMake requires the installed package to provide ``JsonCpp::JsonCpp``.
 
+-  **spdlog** (required) provides logging and ``{fmt}`` string formatting (replaces the removed ``cmnLogger`` / ``CMN_LOG_*`` macros and ``cmnPrintf``). Install it before configuring cisst with ``sudo apt install libspdlog-dev``, ``brew install spdlog``, or the ``spdlog`` port in ``vcpkg.json``. CMake requires the installed package to provide ``spdlog::spdlog``.
+
 -  **Qt** (recommended): some Qt widgets are provided with the cisst libraries as well as most examples with a GUI. If you don’t already have Qt installed and don’t intend to write a Qt application, you can leave ``CISST_HAS_QT`` as ``OFF``. On Linux, you should use your package manager to install Qt. On Windows and macOS, you can install Qt from their web site or via Homebrew (see also :doc:`install FAQ </getting-started/faq>`). Both Qt 5 and Qt 6 are supported; leaving ``CISST_QT_VERSION`` empty or ``AUTO`` prefers Qt 6 and falls back to Qt 5, or set ``CISST_QT_VERSION`` to ``6`` or ``5``.
 
 -  **EigenQt** (required when ``CISST_HAS_QT=ON``): Qt builds use `jhu-cisst/eigen-qt <https://github.com/jhu-cisst/eigen-qt>`__, which replaces the removed ``cisstVectorQt`` library.

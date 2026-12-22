@@ -13,7 +13,7 @@
 
 
 class staticAllInline: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
 public:
     inline staticAllInline(void) {}
@@ -26,7 +26,7 @@ public:
 CMN_DECLARE_SERVICES_INSTANTIATION(staticAllInline);
 
 class staticNoInline: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
 public:
     staticNoInline(void);

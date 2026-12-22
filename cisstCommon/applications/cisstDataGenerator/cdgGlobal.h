@@ -17,7 +17,7 @@
 
 class cdgGlobal: public cdgScope
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_LOD_RUN_ERROR);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     typedef std::vector<cdgInline *> CodesType;
     CodesType CodeCodes;

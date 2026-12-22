@@ -45,7 +45,7 @@
 
 // TODO BB: why is this a cmnGenericObject?
 class CISST_EXPORT cmnSearchPath: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
     /*! Container used to store the directories. */

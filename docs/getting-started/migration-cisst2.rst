@@ -13,6 +13,7 @@ Build System & Dependencies
 -  **Orocos KDL (required)**: ``orocos_kdl`` is now a required dependency for kinematics and dynamics alongside ``cisstRobot``.
 -  **EigenQt replaces ``cisstVectorQt``**. Qt builds require `jhu-cisst/eigen-qt <https://github.com/jhu-cisst/eigen-qt>`__ built with the same Qt major version as cisst.
 -  **Qt dependency downloads** now use separate options in place of ``CISST_USE_EXTERNAL``. In Qt builds, ``CISST_FETCH_EIGENQT`` defaults to ``ON`` and ``CISST_FETCH_QTNODES`` defaults to ``ON`` only when ``pkg-config`` detects Graphviz. Set either option to ``OFF`` to require an installed package for that dependency.
+-  **JsonCpp** and **spdlog** (required): ``spdlog`` (``spdlog::spdlog``) replaces ``cmnLogger``, the ``CMN_LOG_*`` macros, ``cmnLogLoD``, the multiplexer streambufs, and ``cmnPrintf``.
 -  **CppUnit** must be installed before configuring with ``CISST_BUILD_TESTS=ON``.
 -  **pybind11 replaces SWIG**:
 
@@ -56,6 +57,15 @@ cisstCommon
 -  **``cmnPath`` renamed to ``cmnSearchPath``**: modernized around ``std::filesystem::path`` (with UTF-8 ``std::string`` overloads and ``cmnSearchPath::Position::HEAD`` / ``TAIL``).
 -  **Eigen and STL serialization**: added ``cmnDataFunctionsEigen.h`` and ``cmnDataFunctionsEigenJSON.h`` for Eigen matrices, vectors, arrays, ``Eigen::Quaternion``, ``Eigen::Transform``, and ``Eigen::Rotation2D``; added ``cmnDataFunctionsPath.h`` for ``std::filesystem::path``; improved ``std::vector`` (including ``std::vector<bool>``) and ``std::array`` support.
 -  **Removed utilities**: removed ``cmnGenericObjectProxy``, ``cmnPlugin``, ``cmnRandomSequence``, and ``cmnIsNan`` / ``cmnIsFinite`` (use standard C++ ``std::isnan``, ``std::isfinite``, and ``<random>``).
+-  **``spdlog`` replaces ``cmnLogger`` and ``CMN_LOG_*`` macros**:
+
+   -  Include ``<cisstCommon/cmnLog.h>`` (also included by ``cmnGenericObject.h``).
+   -  ``cmnLogger``, ``cmnLogLoD``, ``cmnLODOutputMultiplexer``, ``cmnLODMultiplexerStreambuf``, ``cmnMultiplexerStreambuf*``, ``cmnOutputMultiplexer``, and ``cmnPrintf`` have been removed.
+   -  In ``cmnGenericObject`` / ``mtsComponent`` classes, call ``this->Logger()->error/warn/info/debug(...)`` (per-component named loggers on ``mtsComponent``). In free functions or standalone classes, call ``cmnLog::Logger()->...``.
+   -  Use ``fmt::format(...)`` (available via ``<cisstCommon/cmnLog.h>``) instead of ``cmnPrintf``.
+   -  Use ``cmnLogStreambuf`` when an ``std::ostream`` must forward line-by-line into a ``spdlog::logger``.
+   -  ``CMN_DECLARE_SERVICES`` / ``CMN_DECLARE_SERVICES_EXPORT`` now take a single argument (the ``lod`` parameter and per-class ``LogMask`` / ``InitialLoD`` have been removed).
+   -  In Python, ``cisstCommon.cmnLogger`` and ``CMN_LOG_*`` constants are replaced by ``cisstCommon.cmnLog`` and ``cisstCommon.cmnLogLevel`` (``trace``, ``debug``, ``info``, ``warn``, ``err``, ``critical``, ``off``).
 
 cisstOSAbstraction
 ~~~~~~~~~~~~~~~~~~

@@ -36,7 +36,11 @@ using namespace std::chrono_literals;
 // corresponding to cases 1 and 2 respectively.
 //
 
+#if (CISST_OS == CISST_DARWIN)
+int main(int argc, char *argv[])
+#else
 int main(int CMN_UNUSED(argc), char *CMN_UNUSED(argv[]))
+#endif
 {
 
 #if (CISST_OS == CISST_DARWIN)

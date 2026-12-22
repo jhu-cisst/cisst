@@ -23,10 +23,10 @@ void clockComponent::SetupInterfaces(void)
     mtsInterfaceProvided * interfaceProvided;
     interfaceProvided = AddInterfaceProvided("MainInterface");
     if (!interfaceProvided) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add \"MainInterface\" to component \"" << this->GetName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add \"MainInterface\" to component \"", this->GetName(), "\"");
     }
     if (!interfaceProvided->AddCommandRead(&clockComponent::GetTime, this, "GetTime")) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add command to interface\"" << interfaceProvided->GetFullName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add command to interface\"", interfaceProvided->GetFullName(), "\"");
     }
     Timer.Reset(); // reset the clock
     Timer.Start(); // start the clock

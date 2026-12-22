@@ -7,7 +7,7 @@
 
 #include <thread>
 
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnUnits.h>
 #include <cisstOSAbstraction/osaSleep.h>
 #include <cisstOSAbstraction/osaSocket.h>
@@ -17,9 +17,9 @@ using namespace std::chrono_literals;
 int main(void)
 {
     // log configuration
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::AddChannel(std::cout, CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("osaSocket", CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::AddStdOut(spdlog::level::trace);
+    cmnLog::SetLoggerLevel("osaSocket", spdlog::level::trace);
 
     osaSocket socket(osaSocket::TCP);
     std::string host = "127.0.0.1";

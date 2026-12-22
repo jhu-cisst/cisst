@@ -21,7 +21,7 @@
 
 class CISST_EXPORT mtsPeriodicTaskTest: public mtsTaskPeriodic {
     // used to control the log level, "Run Error" by default
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
  protected:
     // double
     mtsDouble Double;

@@ -32,8 +32,7 @@ bool mtsWatchdogClient::CheckAndUpdate(void) {
     //check if variable on the other end is updated to true;
     executionResult = Watchdog.ReadState(updatedBool);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Watchdog read var failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Watchdog read var failed \"{}\"", executionResult);
         IsOK = false;
         return false;
     }
@@ -57,8 +56,7 @@ bool mtsWatchdogClient::Reset(void) {
 
     mtsExecutionResult executionResult = Watchdog.WriteState(false);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Watchdog write var failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Watchdog write var failed \"{}\"", executionResult);
         IsOK = false;
         return false;
     }
@@ -71,8 +69,7 @@ bool mtsWatchdogClient::Start(void) {
     Reset();
     mtsExecutionResult executionResult = Watchdog.ResetState();
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Watchdog reset var failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Watchdog reset var failed \"{}\"", executionResult);
         IsOK = false;
         return false;
     }

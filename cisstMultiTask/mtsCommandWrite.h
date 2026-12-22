@@ -84,8 +84,8 @@ protected:
             typedef typename ArgumentType::RefType ArgumentRefType;
             const ArgumentRefType *dataref = dynamic_cast<const ArgumentRefType *>(&argument);
             if (!dataref) {
-                CMN_LOG_INIT_ERROR << "Write CallMethod could not cast from " << typeid(argument).name()
-                                   << " to const " << typeid(ArgumentRefType).name() << std::endl;
+                cmnLog::Logger()->error("Write CallMethod could not cast from {} to const {}",
+                                        typeid(argument).name(), typeid(ArgumentRefType).name());
                 return mtsExecutionResult::INVALID_INPUT_TYPE;
             }
             // Now, make the call using the temporary

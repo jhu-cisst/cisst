@@ -20,15 +20,15 @@ CMN_IMPLEMENT_SERVICES_TEMPLATED(TestD34);
 
 void cmnClassRegisterTest::setUp(void)
 {
-    cmnLogger::AddChannel(OutputStream, CMN_LOG_ALLOW_ALL);
+    cmnLog::AddStream(OutputStream, spdlog::level::trace);
 }
 
 
 void cmnClassRegisterTest::tearDown(void)
 {
-    /* restore the class LoD for multiple iterations of this tests*/
-    cmnLogger::SetMaskClass("TestA", CMN_LOG_ALLOW_DEFAULT);
-    cmnLogger::RemoveChannel(OutputStream);
+    cmnLog::SetLoggerLevel("TestA", spdlog::level::info);
+    cmnLog::SetLevel(spdlog::level::info);
+    cmnLog::RemoveStream(OutputStream);
 }
 
 
@@ -128,103 +128,50 @@ void cmnClassRegisterTest::TestRegistrationDynamicNoInline(void) {
 
 
 void cmnClassRegisterTest::TestLoD(void) {
-    cmnLogLevel lod;
     const cmnClassServicesBase* classAServices = 0;
     TestA objectA;
 
-    /* access the class lod via the class itself, therefore should
-       find the default LoD, i.e. 5.  this will force the
-       registration */
-    lod = objectA.ClassServices()->GetLogMask();
-    CPPUNIT_ASSERT(lod == CMN_LOG_ALLOW_DEFAULT);
-
-    /* try again via the class register, but first check that the
-       class is known */
     classAServices = cmnClassRegister::FindClassServices("TestA");
     CPPUNIT_ASSERT(classAServices != 0);
-    /* the class info known by the object should be the same as the
-       one known by the class register */
     CPPUNIT_ASSERT(classAServices == objectA.ClassServices());
     CPPUNIT_ASSERT(classAServices == TestA::ClassServices());
     CPPUNIT_ASSERT(classAServices == objectA.Services());
 
-    /* set the LoD via the class and check via the class and class
-       register */
-    objectA.ClassServices()->SetLogMask(CMN_LOG_ALLOW_ALL);
-    lod = objectA.ClassServices()->GetLogMask();
-    CPPUNIT_ASSERT(lod == CMN_LOG_ALLOW_ALL);
-    lod = cmnClassRegister::FindClassServices("TestA")->GetLogMask();
-    CPPUNIT_ASSERT(lod == CMN_LOG_ALLOW_ALL);
+    objectA.Logger()->set_level(spdlog::level::trace);
+    CPPUNIT_ASSERT_EQUAL(spdlog::level::trace, cmnLog::GetLogger("TestA")->level());
 
-    /* set the LoD via the class register and check via the class and
-       the class register (with macro) */
-    cmnClassRegister::SetLogMaskClass("TestA", CMN_LOG_ALLOW_VERBOSE);
-    lod = objectA.ClassServices()->GetLogMask();
-    CPPUNIT_ASSERT(lod == CMN_LOG_ALLOW_VERBOSE);
-    lod = cmnClassRegister::FindClassServices("TestA")->GetLogMask();
-    CPPUNIT_ASSERT(lod == CMN_LOG_ALLOW_VERBOSE);
+    cmnLog::SetLoggerLevel("TestA", spdlog::level::warn);
+    CPPUNIT_ASSERT_EQUAL(spdlog::level::warn, objectA.Logger()->level());
 
-    /* set the global LoD */
-    cmnLogger::SetMask(CMN_LOG_ALLOW_WARNINGS);
-    CPPUNIT_ASSERT(cmnLogger::GetMask() == CMN_LOG_ALLOW_WARNINGS);
-    cmnLogger::SetMask(CMN_LOG_ALLOW_DEFAULT);
-    CPPUNIT_ASSERT(cmnLogger::GetMask() == CMN_LOG_ALLOW_DEFAULT);
+    cmnLog::SetLevel(spdlog::level::err);
+    CPPUNIT_ASSERT_EQUAL(spdlog::level::err, cmnLog::GetLevel());
+    CPPUNIT_ASSERT_EQUAL(spdlog::level::err, objectA.Logger()->level());
 
-    /* restore the class LoD for multiple iterations of this tests*/
-    cmnClassRegister::SetLogMaskClass("TestA", CMN_LOG_ALLOW_DEFAULT);
+    cmnLog::SetLevel(spdlog::level::info);
 }
 
 
 
 void cmnClassRegisterTest::TestLog(void) {
-
-    /* set the level of detail for class TestA */
     TestA objectA;
-    cmnClassRegister::SetLogMaskClass("TestA", CMN_LOG_LOD_RUN_WARNING);
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskFunction(CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::SetLoggerLevel("TestA", spdlog::level::warn);
 
     OutputStream.str("");
-    objectA.Message(CMN_LOG_LEVEL_INIT_DEBUG);
-    std::string expectedLog =
-        std::string(cmnLogLevelToString(CMN_LOG_LEVEL_INIT_DEBUG))
-        + " Function " + objectA.Services()->GetName() + ": 4\n"
-        + std::string(cmnLogLevelToString(CMN_LOG_LEVEL_INIT_DEBUG))
-        + " Class " + objectA.Services()->GetName() + ": 4\n";
-    CPPUNIT_ASSERT(OutputStream.str() == expectedLog);
+    objectA.Message(spdlog::level::debug);
+    // Default "cisst" logger is at trace so Function message logs; TestA logger is at warn so class message is filtered out
+    CPPUNIT_ASSERT(OutputStream.str().find("Function TestA:") != std::string::npos);
+    CPPUNIT_ASSERT(OutputStream.str().find("[TestA]") == std::string::npos);
 
     OutputStream.str("");
-    objectA.Message(CMN_LOG_LEVEL_RUN_ERROR);
-    expectedLog =
-        std::string(cmnLogLevelToString(CMN_LOG_LEVEL_RUN_ERROR))
-        + " Function " + objectA.Services()->GetName() + ": 5\n"
-        + std::string(cmnLogLevelToString(CMN_LOG_LEVEL_RUN_ERROR))
-        + " Class " + objectA.Services()->GetName() + ": 5\n";
-    CPPUNIT_ASSERT(OutputStream.str() == expectedLog);
+    objectA.Message(spdlog::level::err);
+    CPPUNIT_ASSERT(OutputStream.str().find("Function TestA:") != std::string::npos);
+    CPPUNIT_ASSERT(OutputStream.str().find("[TestA]") != std::string::npos);
 
-    /* global LoD prevails, nothing goes thru */
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ERRORS);
+    cmnLog::SetLevel(spdlog::level::err);
     OutputStream.str("");
-    objectA.Message(CMN_LOG_LEVEL_RUN_WARNING);
-    CPPUNIT_ASSERT(OutputStream.str() == "");
-
-    /* set a higher global LoD */
-    cmnLogger::SetMask(CMN_LOG_LOD_RUN_DEBUG);
-    OutputStream.str("");
-    objectA.Message(CMN_LOG_LEVEL_RUN_WARNING);
-    expectedLog =
-        std::string(cmnLogLevelToString(CMN_LOG_LEVEL_RUN_WARNING))
-        + " Function " + objectA.Services()->GetName() + ": 6\n"
-        + std::string(cmnLogLevelToString(CMN_LOG_LEVEL_RUN_WARNING))
-        + " Class " + objectA.Services()->GetName() + ": 6\n";
-    CPPUNIT_ASSERT(OutputStream.str() == expectedLog);
-
-    OutputStream.str("");
-    objectA.Message(CMN_LOG_LEVEL_RUN_DEBUG);
-    expectedLog =
-        std::string(cmnLogLevelToString(CMN_LOG_LEVEL_RUN_DEBUG))
-        + " Function " + objectA.Services()->GetName() + ": 8\n";
-    CPPUNIT_ASSERT(OutputStream.str() == expectedLog);
+    objectA.Message(spdlog::level::warn);
+    CPPUNIT_ASSERT_EQUAL(std::string(""), OutputStream.str());
 }
 
 

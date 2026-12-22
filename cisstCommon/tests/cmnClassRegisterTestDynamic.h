@@ -27,7 +27,7 @@
 
 
 class dynamicAllInline: public cmnGenericObject {
-    CMN_DECLARE_SERVICES_EXPORT(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES_EXPORT(CMN_DYNAMIC_CREATION);
 
 public:
     inline dynamicAllInline(void) {}
@@ -40,7 +40,7 @@ public:
 CMN_DECLARE_SERVICES_INSTANTIATION_EXPORT(dynamicAllInline);
 
 class CISST_EXPORT dynamicNoInline: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
 public:
     dynamicNoInline(void);

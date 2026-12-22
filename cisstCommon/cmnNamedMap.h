@@ -15,7 +15,7 @@
 #include <string>
 
 #include <cisstCommon/cmnGenericObject.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 
 /*!
   \file
@@ -66,23 +66,13 @@ protected:
     /*! Name of the map, mostly for logging purposes. */
     std::string MapName;
 
-    /*! Pointer on existing services.  This allows to use the class
-      name and level of detail of another class, e.g. the class that
-      owns this map.  To set the "Owner", use the method SetOwner
-      after the cmnNamedMap is constructed. */
-    const cmnClassServicesBase * OwnerServices;
+    /*! Optional pointer to the owning cmnGenericObject (e.g. mtsComponent)
+      used to route log messages through the owner's spdlog logger. */
+    const cmnGenericObject * OwnerObject;
 
-    /*! Method use to emulate the cmnGenericObject interface used by
-      CMN_LOG_CLASS macros. */
-    //@{
-    inline const cmnClassServicesBase * Services(void) const {
-        return this->OwnerServices;
+    inline const std::shared_ptr<spdlog::logger> & OwnerLogger(void) const {
+        return this->OwnerObject ? this->OwnerObject->Logger() : cmnLog::Logger();
     }
-
-    inline cmnLogger::StreamBufType * GetLogMultiplexer(void) const {
-        return cmnLogger::GetMultiplexer();
-    }
-    //@}
 
 public:
     /*! Default constructor, initialize the internal map and set the
@@ -91,7 +81,7 @@ public:
         Map(),
         TakesOwnership(takesOwnership),
         MapName("undefined"),
-        OwnerServices(0)
+        OwnerObject(nullptr)
     {}
 
     /*! Constructor with a map name.  The map name is useful for all
@@ -101,27 +91,24 @@ public:
         Map(),
         TakesOwnership(takesOwnership),
         MapName(mapName),
-        OwnerServices(0)
+        OwnerObject(nullptr)
     {}
 
     cmnNamedMap(const std::string & mapName, bool takesOwnership = false):
         Map(),
         TakesOwnership(takesOwnership),
         MapName(mapName),
-        OwnerServices(0)
+        OwnerObject(nullptr)
     {}
 
-    /*! Constructor with a map name and a pointer a cmnGenericObject
-      (in most cases, use "*this").  The map name is useful for all
-      human readable log messages as well as string streaming
-      (e.g. std::cout).  The cmnGenericObject level of detail will be
-      used to filter the messages. */
+    /*! Constructor with a map name and a reference to an owning
+      cmnGenericObject (typically `*this`). */
     cmnNamedMap(const std::string & mapName, const cmnGenericObject & owner,
                 bool takesOwnership = false):
         Map(),
         TakesOwnership(takesOwnership),
         MapName(mapName),
-        OwnerServices(owner.Services())
+        OwnerObject(&owner)
     {}
 
     /*! Destructor.  Relies on std::map destructor. */
@@ -132,26 +119,24 @@ public:
     /*! Set the map owner */
     inline void SetOwner(const cmnGenericObject & owner)
     {
-        this->OwnerServices = owner.Services();
+        this->OwnerObject = &owner;
     }
 
-    /*! Add an item to the internal map.  The log level of details is
-      used to determine the lod of a message if the item can not be
-      added. */
+    /*! Add an item to the internal map. */
     bool AddItem(const std::string & name,
                  _elementType * item,
-                 cmnLogLevel lod = CMN_LOG_LEVEL_RUN_ERROR);
+                 spdlog::level::level_enum level = spdlog::level::err);
 
     /*! Get an item by name */
-    _elementType * GetItem(const std::string & name, cmnLogLevel lod = CMN_LOG_LEVEL_RUN_DEBUG) const;
+    _elementType * GetItem(const std::string & name,
+                           spdlog::level::level_enum level = spdlog::level::debug) const;
 
     /*! Find an item by name */
     bool FindItem(const std::string & itemName) const;
 
-    /*! Remove an item from the internal map.  The log level of
-      details is used to determine the lod of a message if the item
-      can not be removed. */
-    bool RemoveItem(const std::string & name, cmnLogLevel lod = CMN_LOG_LEVEL_RUN_ERROR);
+    /*! Remove an item from the internal map. */
+    bool RemoveItem(const std::string & name,
+                    spdlog::level::level_enum level = spdlog::level::err);
 
     /*! List of names used, i.e. list of keys in the map */
     //@{
@@ -217,34 +202,34 @@ public:
 
 
 template <class _elementType>
-bool cmnNamedMap<_elementType>::AddItem(const std::string & name, _elementType *item, cmnLogLevel lod)
+bool cmnNamedMap<_elementType>::AddItem(const std::string & name,
+                                        _elementType * item,
+                                        spdlog::level::level_enum level)
 {
-    // check if this name already exists
     const typename MapType::const_iterator iterator = Map.find(name);
     if (iterator != Map.end()) {
-        if (this->Services()) {
-            CMN_LOG_CLASS(lod) << "AddItem: map \"" << MapName << "\" already contains an item named \""
-                               << name << "\"." << std::endl;
-        } else {
-            CMN_LOG(lod) << "cmnNamedMap::AddItem: map \"" << MapName << "\" already contains an item named \""
-                         << name << "\"." << std::endl;
+        if (level != spdlog::level::off) {
+            this->OwnerLogger()->log(level,
+                                     "cmnNamedMap::AddItem: map \"{}\" already contains an item named \"{}\".",
+                                     MapName, name);
         }
-    return false;
+        return false;
     }
     Map[name] = item;
     return true;
 }
 
 template <class _elementType>
-_elementType * cmnNamedMap<_elementType>::GetItem(const std::string & itemName, cmnLogLevel lod) const {
+_elementType * cmnNamedMap<_elementType>::GetItem(const std::string & itemName,
+                                                  spdlog::level::level_enum level) const {
     const typename MapType::const_iterator iter = Map.find(itemName);
     if (iter != Map.end()) {
         return iter->second;
     } else {
-        if (this->Services()) {
-            CMN_LOG_CLASS(lod) << "GetItem: can't find \"" << itemName << "\" in map \"" << MapName << "\"" << std::endl;
-        } else {
-            CMN_LOG(lod) << "cmnNamedMap::GetItem: can't find \"" << itemName << "\" in map \"" << MapName << "\"" << std::endl;
+        if (level != spdlog::level::off) {
+            this->OwnerLogger()->log(level,
+                                     "cmnNamedMap::GetItem: can't find \"{}\" in map \"{}\"",
+                                     itemName, MapName);
         }
         return 0;
     }
@@ -258,15 +243,15 @@ bool cmnNamedMap<_elementType>::FindItem(const std::string & itemName) const {
 }
 
 template <class _elementType>
-bool cmnNamedMap<_elementType>::RemoveItem(const std::string & itemName, cmnLogLevel lod)
+bool cmnNamedMap<_elementType>::RemoveItem(const std::string & itemName,
+                                           spdlog::level::level_enum level)
 {
-    // check if this name already exists
     const typename MapType::iterator iterator = Map.find(itemName);
     if (iterator == Map.end()) {
-        if (this->Services()) {
-            CMN_LOG_CLASS(lod) << "RemoveItem: can't find \"" << itemName << "\" in map \"" << MapName << "\"" << std::endl;
-        } else {
-            CMN_LOG(lod) << "cmnNamedMap::RemoveItem: can't find \"" << itemName << "\" in map \"" << MapName << "\"" << std::endl;
+        if (level != spdlog::level::off) {
+            this->OwnerLogger()->log(level,
+                                     "cmnNamedMap::RemoveItem: can't find \"{}\" in map \"{}\"",
+                                     itemName, MapName);
         }
         return false;
     }

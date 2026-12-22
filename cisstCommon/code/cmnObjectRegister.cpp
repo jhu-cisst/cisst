@@ -6,6 +6,7 @@
 // Copyright (c) 2004-2007 Johns Hopkins University
 
 #include <cisstCommon/cmnObjectRegister.h>
+#include <cisstCommon/cmnLog.h>
 
 
 cmnObjectRegister* cmnObjectRegister::Instance(void) {
@@ -32,9 +33,8 @@ bool cmnObjectRegister::RegisterInstance(const std::string & objectName,
         }
         if (found != end) {
             // pointer already registered
-            CMN_LOG_INIT_ERROR << "class cmnObjectRegister: Registration failed.  There is already a registered object with the address: "
-                               << objectPointer
-                               << " (name: " << found->first << ")" << std::endl;
+            cmnLog::Logger()->error("cmnObjectRegister: Registration failed. There is already a registered object with the address: {} (name: {})",
+                                    fmt::ptr(objectPointer), found->first);
             return false;
         } else {
             // actually register
@@ -43,8 +43,8 @@ bool cmnObjectRegister::RegisterInstance(const std::string & objectName,
         }
     } else {
         // name already used
-        CMN_LOG_INIT_ERROR << "class cmnObjectRegister: Registration failed.  There is already a registered object with the name: "
-                           << objectName << std::endl;
+        cmnLog::Logger()->error("cmnObjectRegister: Registration failed. There is already a registered object with the name: {}",
+                                objectName);
         return false;
     }
     return false;
@@ -53,9 +53,8 @@ bool cmnObjectRegister::RegisterInstance(const std::string & objectName,
 
 bool cmnObjectRegister::RemoveInstance(const std::string & objectName) {
     if (ObjectContainer.erase(objectName) == 0) {
-        CMN_LOG_INIT_ERROR << "class cmnObjectRegister: " << objectName
-                           << " can not be removed from the register since it is not registered"
-                           << std::endl;
+        cmnLog::Logger()->error("cmnObjectRegister: {} can not be removed from the register since it is not registered",
+                                objectName);
         return false;
     }
     return true;

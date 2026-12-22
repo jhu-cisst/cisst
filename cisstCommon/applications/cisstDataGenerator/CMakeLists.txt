@@ -21,8 +21,7 @@ set (SOURCE_FILES_FROM_cisstCommon
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnDataFunctions.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnDataFunctionsString.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnGenericObject.cpp
-     ${cisstCommonLibs_SOURCE_DIR}/code/cmnLogger.cpp
-     ${cisstCommonLibs_SOURCE_DIR}/code/cmnLogLoD.cpp
+     ${cisstCommonLibs_SOURCE_DIR}/code/cmnLog.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnSearchPath.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnTokenizer.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnClassServices.cpp
@@ -63,7 +62,8 @@ add_executable (cisstDataGenerator
                 ${SOURCE_FILES_FROM_cisstCommon}
                 )
 target_compile_features(cisstDataGenerator PUBLIC c_std_99 cxx_std_17)
-target_link_libraries (cisstDataGenerator PRIVATE JsonCpp::JsonCpp)
+target_compile_definitions(cisstDataGenerator PRIVATE CISST_DATA_GENERATOR_BUILD)
+target_link_libraries (cisstDataGenerator PRIVATE JsonCpp::JsonCpp spdlog::spdlog)
 add_executable (cisst::cisstDataGenerator ALIAS cisstDataGenerator)
 
 add_dependencies (cisstDataGenerator cisstRevision cisstBuildType)

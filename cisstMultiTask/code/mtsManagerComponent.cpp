@@ -44,7 +44,7 @@ mtsManagerComponent::~mtsManagerComponent()
 
 void mtsManagerComponent::Startup(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Manager Component starts" << std::endl;
+    this->Logger()->info("Manager Component starts");
 }
 
 void mtsManagerComponent::Run(void)
@@ -80,8 +80,7 @@ bool mtsManagerComponent::AddInterfaceComponent(void)
     }
     mtsInterfaceProvided * provided = AddInterfaceProvided(interfaceName);
     if (!provided) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddInterfaceComponent: failed to add \"Component\" provided interface: "
-                                 << interfaceName << std::endl;
+        this->Logger()->error("{}{}", "AddInterfaceComponent: failed to add \"Component\" provided interface: ", interfaceName);
         return false;
     }
 
@@ -142,7 +141,7 @@ bool mtsManagerComponent::AddInterfaceComponent(void)
     provided->AddEventWrite(this->InterfaceComponentEvents_RemoveConnection,
                             mtsManagerComponentBase::EventNames::RemoveConnection, mtsDescriptionConnection());
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "AddInterfaceComponent: successfully added \"Component\" interfaces" << std::endl;
+    this->Logger()->info("{}", "AddInterfaceComponent: successfully added \"Component\" interfaces");
 
     return true;
 }
@@ -160,21 +159,15 @@ void mtsManagerComponent::ComponentCreate(const mtsDescriptionComponent & compon
     if (newComponent) {
         ComponentAdd(newComponent, result);
         if (result) {
-            CMN_LOG_CLASS_RUN_VERBOSE << GetName() << ": successfully created and added component: "
-                                      << "\"" << componentDescription.ComponentName << "\" of type \""
-                                      << componentDescription.ClassName << "\"" << std::endl;
+            this->Logger()->info("{}: successfully created and added component: {}{}{}{}{}", GetName(), "\"", componentDescription.ComponentName, "\" of type \"", componentDescription.ClassName, "\"");
             result = true;
         }
         else {
-            CMN_LOG_CLASS_RUN_ERROR << GetName() << ": failed to add component: "
-                                    << "\"" << componentDescription.ComponentName << "\" of type \""
-                                    << componentDescription.ClassName << "\"" << std::endl;
+            this->Logger()->error("{}: failed to add component: {}{}{}{}{}", GetName(), "\"", componentDescription.ComponentName, "\" of type \"", componentDescription.ClassName, "\"");
         }
     }
     else {
-        CMN_LOG_CLASS_RUN_ERROR << GetName() << ": failed to create component: "
-                                << "\"" << componentDescription.ComponentName << "\" of type \""
-                                << componentDescription.ClassName << "\"" << std::endl;
+        this->Logger()->error("{}: failed to create component: {}{}{}{}{}", GetName(), "\"", componentDescription.ComponentName, "\" of type \"", componentDescription.ClassName, "\"");
     }
 }
 
@@ -191,13 +184,12 @@ void mtsManagerComponent::ComponentAdd(const mtsComponentPointer & componentPtr,
         char buf[20];
         sprintf(buf, "_%p", component);
         componentName.append(buf);
-        CMN_LOG_CLASS_INIT_DEBUG << "AddComponent: assigning name \"" << componentName << "\"" << std::endl;
+        this->Logger()->debug("{}{}{}", "AddComponent: assigning name \"", componentName, "\"");
         component->SetName(componentName);
     }
 
     if (ComponentMap.FindItem(componentName)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddComponent: component with name \"" << componentName
-                                 << "\" already exists" << std::endl;
+        this->Logger()->error("{}{}{}", "AddComponent: component with name \"", componentName, "\" already exists");
         return;
     }
 
@@ -207,8 +199,7 @@ void mtsManagerComponent::ComponentAdd(const mtsComponentPointer & componentPtr,
             // Add internal provided and required interface for dynamic component management service
             // (except for LCM, which was already done, and MCS, for which it is not applicable)
             if (!component->AddInterfaceInternal(true)) {
-                CMN_LOG_CLASS_INIT_ERROR << "AddComponent: failed to add \"Internal\" provided and required interfaces: "
-                                         << componentName << std::endl;
+                this->Logger()->error("{}{}", "AddComponent: failed to add \"Internal\" provided and required interfaces: ", componentName);
                 return;
             }
         }
@@ -219,15 +210,13 @@ void mtsManagerComponent::ComponentAdd(const mtsComponentPointer & componentPtr,
         // manager component and is used to inform it of the change of
         // the running state of this component (more features can be added later).
         if (!component->AddInterfaceInternal()) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddComponent: failed to add \"Internal\" provided interfaces: "
-                                     << componentName << std::endl;
+            this->Logger()->error("{}{}", "AddComponent: failed to add \"Internal\" provided interfaces: ", componentName);
             return;
         }
     }
 
     if (!ComponentMap.AddItem(componentName, component)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddComponent: failed to add component to local component manager: "
-                                 << componentName << std::endl;
+        this->Logger()->error("AddComponent: failed to add component to local component manager: {}", componentName);
         return;
     }
 
@@ -239,9 +228,7 @@ void mtsManagerComponent::ComponentAdd(const mtsComponentPointer & componentPtr,
     // Create InterfaceComponent's required interface which will be connected
     // to connect user component's InterfaceInternal's provided interface.
     if (!AddNewClientComponent(componentName)) {
-        CMN_LOG_CLASS_INIT_ERROR << "ComponentAdd: "
-                                 << "failed to add InterfaceComponent's required interface to MCS: "
-                                 << "\"" << componentName << "\"" << std::endl;
+        this->Logger()->error("ComponentAdd: failed to add InterfaceComponent's required interface to MCS: {}{}{}", "\"", componentName, "\"");
         return;
     }
 
@@ -250,17 +237,13 @@ void mtsManagerComponent::ComponentAdd(const mtsComponentPointer & componentPtr,
     // component control services, the required interface gets connected to
     // InterfaceComponent's provided interface.
     if (!ConnectToManagerComponent(componentName)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddComponent: failed to connect component \"" << componentName << "\" "
-                                 << "to MCS" << std::endl;
+        this->Logger()->error("{}{}{}to MCS", "AddComponent: failed to connect component \"", componentName, "\" ");
         return;
     }
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "ComponentAdd: connected user component "
-                               << "\"" << componentName << "\" to manager component "
-                               << "\"" << GetName() << "\""
-                               << std::endl;
+    this->Logger()->info("ComponentAdd: connected user component {}{}{}{}{}{}", "\"", componentName, "\" to manager component ", "\"", GetName(), "\"");
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "ComponentAdd: successfully added component: " << componentName << std::endl;
+    this->Logger()->info("ComponentAdd: successfully added component: {}", componentName);
     mtsDescriptionComponent componentDesc(componentName, component->GetTags());
     InterfaceComponentEvents_AddComponent(componentDesc);
     result = true;
@@ -270,7 +253,7 @@ void mtsManagerComponent::ComponentRemove(const std::string & componentName, boo
 {
     result = false;
     if (mtsManagerComponentBase::IsManagerComponent(componentName)) {
-        CMN_LOG_CLASS_RUN_VERBOSE << "ComponentRemove: ignoring manager component " << componentName << std::endl;
+        this->Logger()->info("ComponentRemove: ignoring manager component {}", componentName);
     }
     else {
         if (DisconnectFromManagerComponent(componentName)) {
@@ -292,8 +275,7 @@ void mtsManagerComponent::ComponentConfigure(const mtsDescriptionComponent & arg
 {
     mtsComponent * component = GetComponent(arg.ComponentName);
     if (!component) {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentConfigure - no component found: "
-                                << arg.ComponentName << std::endl;
+        this->Logger()->error("ComponentConfigure - no component found: {}", arg.ComponentName);
         return;
     }
 
@@ -316,23 +298,21 @@ void mtsManagerComponent::ComponentDisconnect(const mtsDescriptionConnection & a
 
     if (!GetComponent(arg.Client.ComponentName)) {
         result = false;
-        CMN_LOG_CLASS_RUN_WARNING << "ComponentDisconnect: did not find client component: "
-                                  << arg.Client.ComponentName << std::endl;
+        this->Logger()->warn("ComponentDisconnect: did not find client component: {}", arg.Client.ComponentName);
     }
     if (!GetComponent(arg.Server.ComponentName)) {
         result = false;
-        CMN_LOG_CLASS_RUN_WARNING << "ComponentDisconnect: did not find server component: "
-                                  << arg.Server.ComponentName << std::endl;
+        this->Logger()->warn("ComponentDisconnect: did not find server component: {}", arg.Server.ComponentName);
     }
     if (result) {
         if (DisconnectInternal(arg.Client.ComponentName, arg.Client.InterfaceName,
                                arg.Server.ComponentName, arg.Server.InterfaceName, arg.Requestor))
         {
-            CMN_LOG_CLASS_RUN_VERBOSE << "ComponentDisconnect: successfully disconnected: " << arg << std::endl;
+            this->Logger()->info("ComponentDisconnect: successfully disconnected: {}", arg);
         }
         else {
             result = false;
-            CMN_LOG_CLASS_RUN_WARNING << "ComponentDisconnect: failed to disconnect: " << arg << std::endl;
+            this->Logger()->warn("ComponentDisconnect: failed to disconnect: {}", arg);
         }
     }
 }
@@ -341,10 +321,10 @@ void mtsManagerComponent::ComponentStart(const mtsComponentStatusControl & arg)
 {
     // Check if command is for this component
     if (arg.ComponentName == this->GetName()) {
-        CMN_LOG_CLASS_RUN_WARNING << "ComponentStart for " << arg.ComponentName << " ignored." << std::endl;
+        this->Logger()->warn("ComponentStart for {} ignored.", arg.ComponentName);
         return;
     }
-    CMN_LOG_CLASS_RUN_VERBOSE << "ComponentStart: starting component " << arg.ComponentName << " from MCS" << std::endl;
+    this->Logger()->info("ComponentStart: starting component {} from MCS", arg.ComponentName);
     mtsComponent * component = GetComponent(arg.ComponentName);
     if (component) {
         if (component->GetState() == mtsComponentState::CONSTRUCTED) {
@@ -357,15 +337,14 @@ void mtsManagerComponent::ComponentStart(const mtsComponentStatusControl & arg)
             } else {
                 // If the component does not create its own thread, then we do not create (or start) it
                 // because otherwise it would capture the current (MCS) thread.
-                CMN_LOG_CLASS_RUN_WARNING << "ComponentStart: not starting component (task) " << arg.ComponentName
-                                          << " because it would capture MCS thread" << std::endl;
+                this->Logger()->warn("ComponentStart: not starting component (task) {} because it would capture MCS thread", arg.ComponentName);
                 return;
             }
         }
         component->Start();
     }
     else {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentStart: could find component \"" << arg.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "ComponentStart: could find component \"", arg.ComponentName, "\"");
     }
 }
 
@@ -373,7 +352,7 @@ void mtsManagerComponent::ComponentStop(const mtsComponentStatusControl & arg)
 {
     // Check if command is for this component (MCS)
     if (arg.ComponentName == this->GetName()) {
-        CMN_LOG_CLASS_RUN_WARNING << "ComponentStop for " << arg.ComponentName << " ignored." << std::endl;
+        this->Logger()->warn("ComponentStop for {} ignored.", arg.ComponentName);
         return;
     }
     mtsComponent * component = GetComponent(arg.ComponentName);
@@ -381,7 +360,7 @@ void mtsManagerComponent::ComponentStop(const mtsComponentStatusControl & arg)
         component->Suspend();
     }
     else {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentStop: could not find component \"" << arg.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "ComponentStop: could not find component \"", arg.ComponentName, "\"");
     }
 }
 
@@ -396,8 +375,7 @@ void mtsManagerComponent::ComponentResume(const mtsComponentStatusControl & arg)
         component->Start();
     }
     else {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentResume: did not find component \""
-                                << arg.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "ComponentResume: did not find component \"", arg.ComponentName, "\"");
     }
 }
 
@@ -409,8 +387,7 @@ void mtsManagerComponent::ComponentGetState(const mtsDescriptionComponent &arg,
         component->GetState(state);
     }
     else {
-        CMN_LOG_CLASS_RUN_ERROR << "ComponentGetState: did not find component \""
-                                << arg.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "ComponentGetState: did not find component \"", arg.ComponentName, "\"");
     }
 }
 
@@ -454,8 +431,7 @@ void mtsManagerComponent::GetNamesOfInterfaces(
         interfaces.InterfaceProvidedNames = component->GetNamesOfInterfacesProvided();
     }
     else {
-        CMN_LOG_CLASS_RUN_ERROR << "GetNamesOfInterfaces: did not find component \""
-                                << arg.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "GetNamesOfInterfaces: did not find component \"", arg.ComponentName, "\"");
     }
 }
 
@@ -491,8 +467,7 @@ void mtsManagerComponent::GetDescriptionsOfInterfaces(
         }
     }
     else {
-        CMN_LOG_CLASS_RUN_ERROR << "GetDescriptionsOfInterfaces: did not find component \""
-                                << arg.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "GetDescriptionsOfInterfaces: did not find component \"", arg.ComponentName, "\"");
     }
 }
 
@@ -557,16 +532,14 @@ void mtsManagerComponent::GetInterfaceProvidedDescription(const mtsDescriptionIn
                                                           mtsInterfaceProvidedDescription & description) const
 {
     if (intfc.InterfaceProvidedNames.size() < 1) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInterfaceProvidedDescription: provided interface name not specified for component \""
-                                << intfc.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "GetInterfaceProvidedDescription: provided interface name not specified for component \"", intfc.ComponentName, "\"");
         return;
     }
 
     // Get component specified
     mtsComponent * component = GetComponent(intfc.ComponentName);
     if (!component) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInterfaceProvidedDescription: did not find component \""
-                                << intfc.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "GetInterfaceProvidedDescription: did not find component \"", intfc.ComponentName, "\"");
         return;
     }
 
@@ -574,8 +547,7 @@ void mtsManagerComponent::GetInterfaceProvidedDescription(const mtsDescriptionIn
     std::string interfaceName(intfc.InterfaceProvidedNames[0]);
     mtsInterfaceProvided * interfaceProvided = component->GetInterfaceProvided(interfaceName);
     if (!interfaceProvided) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInterfaceProvidedDescription: no provided interface \""
-                                << interfaceName << "\" found in component \"" << intfc.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}{}{}", "GetInterfaceProvidedDescription: no provided interface \"", interfaceName, "\" found in component \"", intfc.ComponentName, "\"");
         return;
     }
 
@@ -583,8 +555,7 @@ void mtsManagerComponent::GetInterfaceProvidedDescription(const mtsDescriptionIn
     // the provided interface specified. Argument prototypes are serialized.
     description.InterfaceName = interfaceName;
     if (!interfaceProvided->GetDescription(description)) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInterfaceProvidedDescription: failed to get complete information of \""
-                                << interfaceName << "\" found in component \"" << intfc.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}{}{}", "GetInterfaceProvidedDescription: failed to get complete information of \"", interfaceName, "\" found in component \"", intfc.ComponentName, "\"");
         description.InterfaceName.clear();
     }
 }
@@ -593,16 +564,14 @@ void mtsManagerComponent::GetInterfaceRequiredDescription(const mtsDescriptionIn
                                                           mtsInterfaceRequiredDescription & description) const
 {
     if (intfc.InterfaceRequiredNames.size() < 1) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInterfaceRequiredDescription: required interface name not specified for component \""
-                                << intfc.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "GetInterfaceRequiredDescription: required interface name not specified for component \"", intfc.ComponentName, "\"");
         return;
     }
 
     // Get the component instance specified
     mtsComponent * component = GetComponent(intfc.ComponentName);
     if (!component) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInterfaceRequiredDescription: did not find component \""
-                                << intfc.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "GetInterfaceRequiredDescription: did not find component \"", intfc.ComponentName, "\"");
         return;
     }
 
@@ -610,8 +579,7 @@ void mtsManagerComponent::GetInterfaceRequiredDescription(const mtsDescriptionIn
     std::string interfaceName(intfc.InterfaceRequiredNames[0]);
     mtsInterfaceRequired * requiredInterface = component->GetInterfaceRequired(interfaceName);
     if (!requiredInterface) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInterfaceRequiredDescription: no required interface \""
-                                << interfaceName << "\" found in component \"" << intfc.ComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}{}{}", "GetInterfaceRequiredDescription: no required interface \"", interfaceName, "\" found in component \"", intfc.ComponentName, "\"");
         return;
     }
 
@@ -638,15 +606,13 @@ bool mtsManagerComponent::ConnectInternal(const std::string & clientComponentNam
 
     mtsComponent * clientComponent = GetComponent(clientComponentName);
     if (!clientComponent) {
-        CMN_LOG_CLASS_INIT_ERROR << "ComponentConnect: failed to get client component: \""
-                                 << clientComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "ComponentConnect: failed to get client component: \"", clientComponentName, "\"");
         return false;
     }
 
     mtsComponent * serverComponent = GetComponent(serverComponentName);
     if (!serverComponent) {
-        CMN_LOG_CLASS_INIT_ERROR << "ComponentConnect: failed to get server component: \""
-                                 << serverComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "ComponentConnect: failed to get server component: \"", serverComponentName, "\"");
         return false;
     }
 
@@ -654,7 +620,7 @@ bool mtsManagerComponent::ConnectInternal(const std::string & clientComponentNam
     mtsInterfaceProvided * serverInterfaceProvided = serverComponent->GetInterfaceProvided(serverInterfaceName);
     if (!serverInterfaceProvided) {
         // test for swapped interfaces
-        CMN_LOG_CLASS_INIT_DEBUG << "ComponentConnect: looking for provided interface in first component as well" << std::endl;
+        this->Logger()->debug("ComponentConnect: looking for provided interface in first component as well");
         serverInterfaceProvided = clientComponent->GetInterfaceProvided(clientInterfaceName);
         if (!serverInterfaceProvided) {
             options = serverComponent->GetNamesOfInterfacesProvided();
@@ -666,7 +632,7 @@ bool mtsManagerComponent::ConnectInternal(const std::string & clientComponentNam
             }
             return false;
         } else {
-            CMN_LOG_CLASS_INIT_DEBUG << "ComponentConnect: Swapping client/server" << std::endl;
+            this->Logger()->debug("ComponentConnect: Swapping client/server");
             return ConnectInternal(serverComponentName, serverInterfaceName,
                                    clientComponentName, clientInterfaceName, requestComponentName);
         }
@@ -691,20 +657,10 @@ bool mtsManagerComponent::ConnectInternal(const std::string & clientComponentNam
         if (interfaceConnected) {
             interfaceConnected = interfaceConnected->GetOriginalInterface();
             if (interfaceConnected == serverInterfaceProvided) {
-                CMN_LOG_CLASS_INIT_ERROR << "Connect: failed to connect - already connected interfaces: \""
-                                         << GetInterfaceUID(clientComponentName, clientInterfaceName)
-                                         << "\" - \""
-                                         << GetInterfaceUID(serverComponentName, serverInterfaceName)
-                                         << "\"" << std::endl;
+                this->Logger()->error("{}{}{}{}{}", "Connect: failed to connect - already connected interfaces: \"", GetInterfaceUID(clientComponentName, clientInterfaceName), "\" - \"", GetInterfaceUID(serverComponentName, serverInterfaceName), "\"");
             }
             else {
-                CMN_LOG_CLASS_INIT_ERROR << "Connect: failed to connect: \""
-                                         << GetInterfaceUID(clientComponentName, clientInterfaceName)
-                                         << "\" - \""
-                                         << GetInterfaceUID(serverComponentName, serverInterfaceName)
-                                         << " -- required interface already connected to: \""
-                                         << GetInterfaceUID(interfaceConnected->GetComponentName(), interfaceConnected->GetName())
-                                         << "\"" << std::endl;
+                this->Logger()->error("{}{}{}{}{}{}{}", "Connect: failed to connect: \"", GetInterfaceUID(clientComponentName, clientInterfaceName), "\" - \"", GetInterfaceUID(serverComponentName, serverInterfaceName), " -- required interface already connected to: \"", GetInterfaceUID(interfaceConnected->GetComponentName(), interfaceConnected->GetName()), "\"");
             }
             return false;
         }
@@ -721,18 +677,15 @@ bool mtsManagerComponent::ConnectInternal(const std::string & clientComponentNam
         else {
             InterfaceComponentFunctionType * serverFunctionSet = InterfaceComponentFunctionMap.GetItem(serverComponentName);
             if (!serverFunctionSet) {
-                CMN_LOG_CLASS_INIT_ERROR << "ComponentConnect: failed to connect interfaces: "
-                                         << clientComponentName << ":" << clientInterfaceName << " - "
-                                         << serverComponentName << ":" << serverInterfaceName
-                                         << ", failed to get function set for " << serverComponentName << std::endl;
+                this->Logger()->error("ComponentConnect: failed to connect interfaces: {}:{} - {}:{}, failed to get function set for {}", clientComponentName, clientInterfaceName, serverComponentName, serverInterfaceName, serverComponentName);
                 return false;
             }
             if (!serverFunctionSet->GetEndUserInterface.IsValid()) {
-                CMN_LOG_CLASS_RUN_ERROR << "ComponentConnect: GetEndUserInterface invalid for " << serverComponentName << std::endl;
+                this->Logger()->error("ComponentConnect: GetEndUserInterface invalid for {}", serverComponentName);
                 return false;
             }
             if (!serverFunctionSet->AddObserverList.IsValid()) {
-                CMN_LOG_CLASS_RUN_ERROR << "ComponentConnect: AddObserverList invalid for " << serverComponentName << std::endl;
+                this->Logger()->error("ComponentConnect: AddObserverList invalid for {}", serverComponentName);
                 return false;
             }
             mtsEndUserInterfaceArg endUserInterfaceArg(reinterpret_cast<size_t>(serverInterfaceProvided), clientInterfaceName, 0);
@@ -753,7 +706,7 @@ bool mtsManagerComponent::ConnectInternal(const std::string & clientComponentNam
 
             mtsInterfaceProvided * endUserInterface = reinterpret_cast<mtsInterfaceProvided*>(endUserInterfaceArg.EndUserInterface);
             if (!endUserInterface) {
-                CMN_LOG_CLASS_RUN_ERROR << "ComponentConnect: failed to get end-user interface for " << serverComponentName << std::endl;
+                this->Logger()->error("ComponentConnect: failed to get end-user interface for {}", serverComponentName);
                 return false;
             }
             success = clientInterfaceRequired->BindCommands(endUserInterface);
@@ -778,19 +731,15 @@ bool mtsManagerComponent::ConnectInternal(const std::string & clientComponentNam
                 success = false;
         }
         if (success) {
-            CMN_LOG_CLASS_INIT_VERBOSE << "ComponentConnect: successfully connected required/provided: "
-                                       << clientComponentName << ":" << clientInterfaceName << " - "
-                                       << serverComponentName << ":" << serverInterfaceName << std::endl;
+            this->Logger()->info("ComponentConnect: successfully connected required/provided: {}:{} - {}:{}", clientComponentName, clientInterfaceName, serverComponentName, serverInterfaceName);
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "ComponentConnect: failed to connect required/provided: "
-                                     << clientComponentName << ":" << clientInterfaceName << " - "
-                                     << serverComponentName << ":" << serverInterfaceName << std::endl;
+            this->Logger()->error("ComponentConnect: failed to connect required/provided: {}:{} - {}:{}", clientComponentName, clientInterfaceName, serverComponentName, serverInterfaceName);
         }
     }
 
     mtsDescriptionConnection description(clientComponentName, clientInterfaceName,
                                          serverComponentName, serverInterfaceName);
-    CMN_LOG_CLASS_RUN_VERBOSE << "ComponentConnect: successfully connected: " << description << std::endl;
+    this->Logger()->info("ComponentConnect: successfully connected: {}", description);
     // Generate the event
     InterfaceComponentEvents_AddConnection(description);
     return true;
@@ -802,27 +751,26 @@ bool mtsManagerComponent::DisconnectInternal(const std::string & clientComponent
 {
     mtsComponent * clientComponent = GetComponent(clientComponentName);
     if (!clientComponent) {
-        CMN_LOG_CLASS_INIT_ERROR << "ComponentDisconnect: failed to get client component: \"" << clientComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "ComponentDisconnect: failed to get client component: \"", clientComponentName, "\"");
         return false;
     }
 
     mtsComponent * serverComponent = GetComponent(serverComponentName);
     if (!serverComponent) {
-        CMN_LOG_CLASS_INIT_ERROR << "ComponentDisconnect: failed to get server component: \"" << serverComponentName << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "ComponentDisconnect: failed to get server component: \"", serverComponentName, "\"");
         return false;
     }
 
     mtsInterfaceProvided * serverInterfaceProvided = serverComponent->GetInterfaceProvided(serverInterfaceName);
     if (!serverInterfaceProvided) {
         // test for swapped interfaces
-        CMN_LOG_CLASS_INIT_DEBUG << "ComponentDisconnect: looking for provided interface in first component as well" << std::endl;
+        this->Logger()->debug("ComponentDisconnect: looking for provided interface in first component as well");
         serverInterfaceProvided = clientComponent->GetInterfaceProvided(clientInterfaceName);
         if (!serverInterfaceProvided) {
-            CMN_LOG_CLASS_INIT_ERROR << "ComponentDisconnect: failed to get provided interface \"" << serverInterfaceName << "\""
-                                     << " in component \"" << serverComponentName << "\"" << std::endl;
+            this->Logger()->error("{}{}{}{}{}{}", "ComponentDisconnect: failed to get provided interface \"", serverInterfaceName, "\"", " in component \"", serverComponentName, "\"");
             return false;
         } else {
-            CMN_LOG_CLASS_INIT_DEBUG << "ComponentDisconnect: Swapping client/server" << std::endl;
+            this->Logger()->debug("ComponentDisconnect: Swapping client/server");
             return DisconnectInternal(serverComponentName, serverInterfaceName, clientComponentName, clientInterfaceName,
                                       requestComponentName);
         }
@@ -832,29 +780,20 @@ bool mtsManagerComponent::DisconnectInternal(const std::string & clientComponent
     {
         mtsInterfaceRequired *clientInterfaceRequired = clientComponent->GetInterfaceRequired(clientInterfaceName);
         if (!clientInterfaceRequired) {
-            CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: failed to disconnect interfaces: "
-                                     << clientComponentName << ":" << clientInterfaceName << " - "
-                                     << serverComponentName << ":" << serverInterfaceName
-                                     << ", client does not have required interface." << std::endl;
+            this->Logger()->error("ComponentDisconnect: failed to disconnect interfaces: {}:{} - {}:{}, client does not have required interface.", clientComponentName, clientInterfaceName, serverComponentName, serverInterfaceName);
             return false;
         }
         // Following check should not be necessary -- serverInterfaceProvided should always be the original interface
         // because we obtained it via a string query.
         if (serverInterfaceProvided->GetOriginalInterface()) {
-            CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: failed to disconnect interfaces: "
-                                     << clientComponentName << ":" << clientInterfaceName << " - "
-                                     << serverComponentName << ":" << serverInterfaceName
-                                     << ", did not get original interface." << std::endl;
+            this->Logger()->error("ComponentDisconnect: failed to disconnect interfaces: {}:{} - {}:{}, did not get original interface.", clientComponentName, clientInterfaceName, serverComponentName, serverInterfaceName);
             return false;
         }
         // Different clients can use the same required interface name on this server.
         mtsInterfaceProvided * endUserInterface = clientInterfaceRequired->InterfaceProvided;
         if (!endUserInterface || (endUserInterface != serverInterfaceProvided
                                   && endUserInterface->GetOriginalInterface() != serverInterfaceProvided)) {
-            CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: failed to disconnect interfaces: "
-                                     << clientComponentName << ":" << clientInterfaceName << " - "
-                                     << serverComponentName << ":" << serverInterfaceName
-                                     << ", could not find end-user interface." << std::endl;
+            this->Logger()->error("ComponentDisconnect: failed to disconnect interfaces: {}:{} - {}:{}, could not find end-user interface.", clientComponentName, clientInterfaceName, serverComponentName, serverInterfaceName);
             return false;
         }
         bool success = false;
@@ -873,8 +812,7 @@ bool mtsManagerComponent::DisconnectInternal(const std::string & clientComponent
                 clientComponent->Suspend();
             clientInterfaceRequired->DetachCommands();
             if (serverInterfaceProvided->RemoveEndUserInterface(endUserInterface, clientInterfaceName) != 0) {
-                CMN_LOG_CLASS_RUN_WARNING << "ComponentDisconnect: failed to remove end user interface for client "
-                                          << clientComponentName << ":" << clientInterfaceName << std::endl;
+                this->Logger()->warn("ComponentDisconnect: failed to remove end user interface for client {}:{}", clientComponentName, clientInterfaceName);
                 success = false;
             }
         }
@@ -882,23 +820,22 @@ bool mtsManagerComponent::DisconnectInternal(const std::string & clientComponent
             mtsExecutionResult executionResult;
             InterfaceComponentFunctionType * serverFunctionSet = InterfaceComponentFunctionMap.GetItem(serverComponentName);
             if (!serverFunctionSet) {
-                CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: failed to get function set for " << serverComponentName << std::endl;
+                this->Logger()->error("ComponentDisconnect: failed to get function set for {}", serverComponentName);
                 return false;
             }
             if (!serverFunctionSet->RemoveEndUserInterface.IsValid()) {
-                CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: RemoveEndUserInterface invalid for " << serverComponentName << std::endl;
+                this->Logger()->error("ComponentDisconnect: RemoveEndUserInterface invalid for {}", serverComponentName);
                 return false;
             }
             if (!serverFunctionSet->RemoveObserverList.IsValid()) {
-                CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: RemoveObserverList invalid for " << serverComponentName << std::endl;
+                this->Logger()->error("ComponentDisconnect: RemoveObserverList invalid for {}", serverComponentName);
                 return false;
             }
             mtsEventHandlerList eventList(endUserInterface);
             clientInterfaceRequired->GetEventList(eventList);
             executionResult = serverFunctionSet->RemoveObserverList(eventList, eventList);
             if (!executionResult.IsOK()) {
-                CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: failed to execute command \"RemoveObserverList\" (error "
-                                        << executionResult << ")" << std::endl;
+                this->Logger()->error("{}{})", "ComponentDisconnect: failed to execute command \"RemoveObserverList\" (error ", executionResult);
             }
             success = clientInterfaceRequired->CheckEventList(eventList);
             mtsEndUserInterfaceArg endUserInterfaceArg(reinterpret_cast<size_t>(serverInterfaceProvided),
@@ -909,8 +846,7 @@ bool mtsManagerComponent::DisconnectInternal(const std::string & clientComponent
                 // interface. Since we are disconnecting it, we cannot use it, so we instead directly call the
                 // provided interface method. To be safe, we could suspend the server component.
                 if (serverInterfaceProvided->RemoveEndUserInterface(endUserInterface, clientInterfaceName) != 0) {
-                    CMN_LOG_CLASS_RUN_WARNING << "ComponentDisconnect: could not remove end user interface from "
-                                              << serverComponentName << std::endl;
+                    this->Logger()->warn("ComponentDisconnect: could not remove end user interface from {}", serverComponentName);
                     success = false;
                 }
             }
@@ -920,25 +856,20 @@ bool mtsManagerComponent::DisconnectInternal(const std::string & clientComponent
                 clientComponent->Suspend();
                 executionResult = serverFunctionSet->RemoveEndUserInterface(endUserInterfaceArg, endUserInterfaceArg);
                 if (!executionResult.IsOK()) {
-                    CMN_LOG_CLASS_RUN_ERROR << "ComponentDisconnect: failed to execute command \"RemoveEndUserInterface\" (error "
-                                            << executionResult << ")" << std::endl;
+                    this->Logger()->error("{}{})", "ComponentDisconnect: failed to execute command \"RemoveEndUserInterface\" (error ", executionResult);
                     success = false;
                 }
                 if (endUserInterfaceArg.EndUserInterface != 0) {
-                    CMN_LOG_CLASS_RUN_WARNING << "ComponentDisconnect: failed to remove end-user interface for " << serverComponentName << std::endl;
+                    this->Logger()->warn("ComponentDisconnect: failed to remove end-user interface for {}", serverComponentName);
                     success = false;
                 }
             }
         }
         clientInterfaceRequired->DetachCommands();
         if (success) {
-            CMN_LOG_CLASS_INIT_VERBOSE << "ComponentDisconnect: successfully disconnected required/provided: "
-                                       << clientComponentName << ":" << clientInterfaceName << " - "
-                                       << serverComponentName << ":" << serverInterfaceName << std::endl;
+            this->Logger()->info("ComponentDisconnect: successfully disconnected required/provided: {}:{} - {}:{}", clientComponentName, clientInterfaceName, serverComponentName, serverInterfaceName);
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "ComponentDisconnect: failed to disconnect required/provided: "
-                                     << clientComponentName << ":" << clientInterfaceName << " - "
-                                     << serverComponentName << ":" << serverInterfaceName << std::endl;
+            this->Logger()->error("ComponentDisconnect: failed to disconnect required/provided: {}:{} - {}:{}", clientComponentName, clientInterfaceName, serverComponentName, serverInterfaceName);
             return false;
         }
     }
@@ -963,7 +894,7 @@ bool mtsManagerComponent::AddNewClientComponent(const std::string & clientCompon
     const std::string interfaceName = mtsManagerComponentBase::GetNameOfInterfaceComponentRequiredFor(clientComponentName);
     mtsInterfaceRequired * required = AddInterfaceRequired(interfaceName);
     if (!required) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddNewClientComponent: failed to create \"Component\" required interface: " << interfaceName << std::endl;
+        this->Logger()->error("{}{}", "AddNewClientComponent: failed to create \"Component\" required interface: ", interfaceName);
         return false;
     }
     required->AddFunction(mtsManagerComponentBase::CommandNames::GetEndUserInterface,
@@ -981,20 +912,18 @@ bool mtsManagerComponent::AddNewClientComponent(const std::string & clientCompon
     // to connect it to the provided interface (InterfaceInternals's provided
     // interface).
     if (!InterfaceComponentFunctionMap.AddItem(clientComponentName, newFunctionSet)) {
-        CMN_LOG_CLASS_INIT_ERROR << "AddNewClientComponent: failed to add \"Component\" required interface: "
-            << "\"" << clientComponentName << "\", " << interfaceName << std::endl;
+        this->Logger()->error("{}{}{}{}{}", "AddNewClientComponent: failed to add \"Component\" required interface: ", "\"", clientComponentName, "\", ", interfaceName);
         return false;
     }
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "AddNewClientComponent: successfully added new client component: "
-        << clientComponentName << std::endl;
+    this->Logger()->info("AddNewClientComponent: successfully added new client component: {}", clientComponentName);
 
     return true;
 }
 
 void mtsManagerComponent::HandleChangeStateFromComponent(const mtsComponentStateChange &stateChange)
 {
-    CMN_LOG_CLASS_RUN_VERBOSE << "MCS got ChangeState event for " << stateChange.ComponentName << std::endl;
+    this->Logger()->info("MCS got ChangeState event for {}", stateChange.ComponentName);
     InterfaceComponentEvents_ChangeState(stateChange);
 }
 
@@ -1002,8 +931,7 @@ bool mtsManagerComponent::ConnectToManagerComponent(const std::string & componen
 {
     mtsComponent * component = GetComponent(componentName);
     if (!component) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConnectToManagerComponent: no component found with name of "
-            << "\"" << componentName << "\"" << std::endl;
+        this->Logger()->error("ConnectToManagerComponent: no component found with name of {}{}{}", "\"", componentName, "\"");
         return false;
     }
 
@@ -1014,11 +942,7 @@ bool mtsManagerComponent::ConnectToManagerComponent(const std::string & componen
     if (!ConnectInternal(GetName(), nameOfInterfaceComponentRequired,
                          componentName, mtsManagerComponentBase::GetNameOfInterfaceInternalProvided(),
                          GetName())) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConnectToManagerComponent: failed to connect: "
-                                 << GetName() << ":" << nameOfInterfaceComponentRequired
-                                 << " - "
-                                 << componentName << ":" << mtsManagerComponentBase::GetNameOfInterfaceInternalProvided()
-                                 << std::endl;
+        this->Logger()->error("ConnectToManagerComponent: failed to connect: {}:{} - {}:{}", GetName(), nameOfInterfaceComponentRequired, componentName, mtsManagerComponentBase::GetNameOfInterfaceInternalProvided());
         return false;
     }
 
@@ -1030,11 +954,7 @@ bool mtsManagerComponent::ConnectToManagerComponent(const std::string & componen
         if (!ConnectInternal(component->GetName(), mtsManagerComponentBase::GetNameOfInterfaceInternalRequired(),
                              GetName(), mtsManagerComponentBase::GetNameOfInterfaceComponentProvided(),
                              GetName())) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConnectToManagerComponent: failed to connect: "
-                                     << component->GetName() << ":" << mtsManagerComponentBase::GetNameOfInterfaceInternalRequired()
-                                     << " - "
-                                     << GetName() << ":" << mtsManagerComponentBase::GetNameOfInterfaceComponentProvided()
-                                     << std::endl;
+            this->Logger()->error("ConnectToManagerComponent: failed to connect: {}:{} - {}:{}", component->GetName(), mtsManagerComponentBase::GetNameOfInterfaceInternalRequired(), GetName(), mtsManagerComponentBase::GetNameOfInterfaceComponentProvided());
             return false;
         }
     }
@@ -1046,8 +966,7 @@ bool mtsManagerComponent::DisconnectFromManagerComponent(const std::string & com
 {
     mtsComponent * component = ComponentMap.GetItem(componentName);
     if (!component) {
-        CMN_LOG_CLASS_RUN_WARNING << "DisconnectFromManagerComponent: no component found with name of "
-                                  << "\"" << componentName << "\"" << std::endl;
+        this->Logger()->warn("DisconnectFromManagerComponent: no component found with name of {}{}{}", "\"", componentName, "\"");
         return false;
     }
 
@@ -1058,11 +977,7 @@ bool mtsManagerComponent::DisconnectFromManagerComponent(const std::string & com
         if (!DisconnectInternal(componentName, mtsManagerComponentBase::GetNameOfInterfaceInternalRequired(),
                                 GetName(), mtsManagerComponentBase::GetNameOfInterfaceComponentProvided(),
                                 GetName())) {
-            CMN_LOG_CLASS_RUN_WARNING << "DisconnectFromManagerComponent: failed to disconnect: "
-                                      << componentName << ":" << mtsManagerComponentBase::GetNameOfInterfaceInternalRequired()
-                                      << " - "
-                                      << GetName() << ":" << mtsManagerComponentBase::GetNameOfInterfaceComponentProvided()
-                                      << std::endl;
+            this->Logger()->warn("DisconnectFromManagerComponent: failed to disconnect: {}:{} - {}:{}", componentName, mtsManagerComponentBase::GetNameOfInterfaceInternalRequired(), GetName(), mtsManagerComponentBase::GetNameOfInterfaceComponentProvided());
         }
     }
     // Remove internal connection between MCS and component
@@ -1071,16 +986,11 @@ bool mtsManagerComponent::DisconnectFromManagerComponent(const std::string & com
     if (!DisconnectInternal(GetName(), nameOfInterfaceComponentRequired,
                             componentName, mtsManagerComponentBase::GetNameOfInterfaceInternalProvided(),
                             GetName())) {
-        CMN_LOG_CLASS_RUN_WARNING << "DisconnectFromManagerComponent: failed to disconnect: "
-                                  << GetName() << ":" << nameOfInterfaceComponentRequired
-                                  << " - "
-                                  << componentName << ":" << mtsManagerComponentBase::GetNameOfInterfaceInternalProvided()
-                                  << std::endl;
+        this->Logger()->warn("DisconnectFromManagerComponent: failed to disconnect: {}:{} - {}:{}", GetName(), nameOfInterfaceComponentRequired, componentName, mtsManagerComponentBase::GetNameOfInterfaceInternalProvided());
     }
     // Next, remove the internal required interface
     if (!RemoveInterfaceRequired(nameOfInterfaceComponentRequired)) {
-        CMN_LOG_CLASS_RUN_WARNING << "DisconnectFromManagerComponent: failed to remove required interface "
-                                  << nameOfInterfaceComponentRequired << std::endl;
+        this->Logger()->warn("DisconnectFromManagerComponent: failed to remove required interface {}", nameOfInterfaceComponentRequired);
     }
 
     // Next, remove the function set
@@ -1089,8 +999,7 @@ bool mtsManagerComponent::DisconnectFromManagerComponent(const std::string & com
         InterfaceComponentFunctionMap.RemoveItem(componentName);
     }
     else {
-        CMN_LOG_CLASS_RUN_WARNING << "DisconnectFromManagerComponent: failed to get function set for component \""
-                                  << componentName << "\"" << std::endl;
+        this->Logger()->warn("{}{}{}", "DisconnectFromManagerComponent: failed to get function set for component \"", componentName, "\"");
     }
 
     // For now, return true because failure to disconnect an interface is not critical

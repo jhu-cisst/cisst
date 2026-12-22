@@ -71,7 +71,7 @@ protected:
 
 prmInputDataConverter::prmInputDataConverter(mtsComponent & component):
     mComponent(component),
-    mComponentServices(component.Services())
+    m_logger(component.Logger())
 {
 }
 
@@ -87,8 +87,8 @@ bool prmInputDataConverter::AddProvidedButton(const std::string & interfaceName,
         mConverters.push_back(converter);
         return true;
     }
-    CMN_LOG_CLASS_INIT_ERROR << "AddProvidedButton: failed to create new interface \""
-                             << interfaceName << "\"" << std::endl;
+    m_logger->error("prmInputDataConverter::AddProvidedButton: failed to create new interface \"{}\"",
+                    interfaceName);
     return false;
 }
 
@@ -98,7 +98,7 @@ bool prmInputDataConverter::ConfigureJSON(const Json::Value & jsonConfig)
         const Json::Value jsonConverter = jsonConfig[index];
         Json::Value jsonValue = jsonConverter["type"];
         if (jsonValue.empty()) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureJSON: \"type\" is missing for converter #" << index + 1 << std::endl;
+            m_logger->error("prmInputDataConverter::ConfigureJSON: \"type\" is missing for converter #{}", index + 1);
             return false;
         }
         const std::string type = jsonValue.asString();
@@ -107,13 +107,13 @@ bool prmInputDataConverter::ConfigureJSON(const Json::Value & jsonConfig)
             // get interface name and index
             jsonValue = jsonConverter["interface-name"];
             if (jsonValue.empty()) {
-                CMN_LOG_CLASS_INIT_ERROR << "ConfigureJSON: \"interface-name\" is missing for converter #" << index + 1 << std::endl;
+                m_logger->error("prmInputDataConverter::ConfigureJSON: \"interface-name\" is missing for converter #{}", index + 1);
                 return false;
             }
             std::string interfaceName = jsonValue.asString();
             jsonValue = jsonConverter["index-input"];
             if (jsonValue.empty()) {
-                CMN_LOG_CLASS_INIT_ERROR << "ConfigureJSON: \"index-input\" is missing for converter #" << index + 1 << std::endl;
+                m_logger->error("prmInputDataConverter::ConfigureJSON: \"index-input\" is missing for converter #{}", index + 1);
                 return false;
             }
             int indexInput = jsonValue.asInt();
@@ -122,7 +122,7 @@ bool prmInputDataConverter::ConfigureJSON(const Json::Value & jsonConfig)
                 return false;
             }
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureJSON: \"type\" is \"" << type << "\" is not supported" << std::endl;
+            m_logger->error("prmInputDataConverter::ConfigureJSON: \"type\" \"{}\" is not supported", type);
             return false;
         }
     }
@@ -135,7 +135,7 @@ bool prmInputDataConverter::Update(const prmInputData & inputData)
     ConvertersType::const_iterator converter = mConverters.begin();
     for (; converter != end; ++converter) {
         if (!(*converter)->Update(inputData)) {
-            CMN_LOG_CLASS_RUN_ERROR << "Update: converter \"" << (*converter)->Name << "\" failed" << std::endl;
+            m_logger->error("prmInputDataConverter::Update: converter \"{}\" failed", (*converter)->Name);
         }
     }
     return true;

@@ -65,7 +65,7 @@ struct CISST_EXPORT CommandHandle {
 
 class CISST_EXPORT mtsSocketProxyInitData : public mtsGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     unsigned int version;
     unsigned int packetSize;

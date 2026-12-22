@@ -57,7 +57,7 @@ const double StateTransitionMaximumDelay = 5.0 * cmn_s;
 
 template <class _elementType>
 class mtsTestClassGeneric : public mtsGenericObject {
-    CMN_DECLARE_SERVICES_EXPORT(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES_EXPORT(CMN_DYNAMIC_CREATION);
     int unused;
     _elementType val;
 public:
@@ -350,7 +350,7 @@ public:
 template <class _elementType>
 class mtsTestDevice1: public mtsComponent
 {
-    CMN_DECLARE_SERVICES_EXPORT(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES_EXPORT(CMN_NO_DYNAMIC_CREATION);
 public:
 
     typedef _elementType value_type;

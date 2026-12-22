@@ -46,7 +46,7 @@
 template <class T>
 class mtsComponentConstructorNameAndArg : public mtsGenericObject
 {
-    CMN_DECLARE_SERVICES_EXPORT(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES_EXPORT(CMN_DYNAMIC_CREATION);
 public:
     std::string Name;
     T Arg;
@@ -137,7 +137,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(mtsComponentConstructorNameAndString)
 */
 class CISST_EXPORT mtsComponent: public cmnGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
     friend class mtsManagerComponent;
     friend class mtsManagerLocal;
@@ -208,15 +208,12 @@ class CISST_EXPORT mtsComponent: public cmnGenericObject
       the logs for the component.  This method looks for:
 
       "log": {
-           "allow": "none", // other valid options are errors, errors-and-warnings, verbose, debug, all
+           "level": "warn", // valid options: off, critical, error, warn, info, debug, trace
            "separate-file": true
        }
 
-       The "allow" setting will apply to all instances of the object's
-       class.  For example, if you have two objects a and b of type T,
-       changing the "allow" for a will apply to all instances of type
-       T, i.e. a and b.  The "allow" values are based on the log masks
-       defined cmnLogLoD.h.  The default is "errors-and-warnings".
+       The "level" (or legacy "allow") setting configures this component's
+       spdlog logger level.  The default follows cmnLog's default level.
 
        For "separate-file", one can also provide a string,
        i.e. filename for the separate log file for this component.  If
@@ -302,7 +299,8 @@ class CISST_EXPORT mtsComponent: public cmnGenericObject
     std::vector<std::string> GetNamesOfInterfacesProvided(void) const;
 
     /*! Check if there is any interface with the given name */
-    bool InterfaceExists(const std::string & interfaceName, cmnLogLevel lod = CMN_LOG_LEVEL_INIT_VERBOSE) const;
+    bool InterfaceExists(const std::string & interfaceName,
+                         spdlog::level::level_enum level = spdlog::level::debug) const;
 
     /*! Get a provided interface identified by its name */
     mtsInterfaceProvided * GetInterfaceProvided(const std::string & interfaceProvidedName) const;
@@ -356,29 +354,22 @@ class CISST_EXPORT mtsComponent: public cmnGenericObject
       mtsStateTable::SetAutomaticAdvance(false). */
     bool AddStateTable(mtsStateTable * existingStateTable, bool addInterfaceProvided = true);
 
+    /*! Return the per-component spdlog logger (named after `GetName()`). */
+    const std::shared_ptr<spdlog::logger> & Logger(void) const override;
+
     /*! Tells this component to use its own file for log.  By default
-      the messages are also sent to cmnLogger but this can be changed
-      setting forwardToLogger to false.  The default file name is
-      based on the component's name, followed by '-log.txt' */
+      the messages are also sent to cmnLog's shared sinks, which can be
+      disabled by setting forwardToLogger to false.  The default file
+      name is based on the component's name, followed by '-log.txt'. */
     void UseSeparateLogFileDefault(bool forwardToLogger = true);
 
-    /*! Tells this component to use its own file for log.  By default
-      the messages are also sent to cmnLogger but this can be changed
-      setting forwardToLogger to false.  The default file name is
-      based on the component's name, followed by the date and
-      '-log.txt' */
+    /*! Tells this component to use its own file for log.  The default
+      file name is based on the component's name, followed by the date
+      and '-log.txt'. */
     void UseSeparateLogFileDefaultWithDate(bool forwardToLogger = true);
 
-    /*! Tells this component to use its own file for log.  By default
-      the messages are also sent to cmnLogger but this can be changed
-      setting forwardToLogger to false.  */
+    /*! Tells this component to use its own file for log. */
     void UseSeparateLogFile(const std::string & filename, bool forwardToLogger = true);
-
-    /*! Overload GetLodMultiplexer.  This method is used for all class
-      level log (i.e. CMN_LOG_CLASS) and allows to redirect the log to
-      a separate file for each component when activated by
-      UseSeparateLogFile or UseSeparateLogFileDefault. */
-    cmnLogger::StreamBufType * GetLogMultiplexer(void) const override;
 
     /********************* Methods to query the task state ****************/
 
@@ -408,18 +399,13 @@ class CISST_EXPORT mtsComponent: public cmnGenericObject
 
  protected:
 
-    /*! Flag to keep track of separate log file use */
+    /*! Per-component spdlog logger (named after `Name`). */
+    std::shared_ptr<spdlog::logger> m_logger;
+
+    /*! Flag and sink to keep track of separate per-component log file use. */
     bool UseSeparateLogFileFlag;
-
-    /*! Pointers on multiplexer used by this component for logging
-      purposes.  By default the file "LogFile" is the only output
-      stream but a user can add any stream using
-      mtsComponent::GetLogMultiplexer combined with
-      cmnLODMultiplexerStreambuf::AddChannel. */
-    cmnLogger::StreamBufType * LoDMultiplexerStreambuf;
-
-    /*! Default log file used for this component logging */
-    std::ofstream * LogFile;
+    bool ForwardSeparateLogToDefault;
+    spdlog::sink_ptr SeparateLogFileSink;
     //@}
 
     /*! Map of provided interfaces.  Used to store pointers
@@ -516,7 +502,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(mtsComponent)
 // Following derived class enables dynamic component management.
 class CISST_EXPORT mtsComponentWithManagement : public mtsComponent
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     /*! Default constructor. Sets the name. */

@@ -24,7 +24,7 @@ class displayQtComponent;
 
 class CISST_EXPORT mainQtComponent: public mtsComponent
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_LOD_RUN_ERROR);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
     QWidget * mainWidget;
     displayQtComponent * display[NumSineTasks];

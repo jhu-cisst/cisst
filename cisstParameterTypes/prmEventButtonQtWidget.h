@@ -35,7 +35,7 @@ signals:
 class CISST_EXPORT prmEventButtonQtWidgetComponent: public QWidget, public mtsComponent
 {
     Q_OBJECT;
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 protected:
     void closeEvent(QCloseEvent *event) override;

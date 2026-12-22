@@ -12,7 +12,6 @@
 
 #include <cisstCommon/cmnPortability.h>
 #include <cisstCommon/cmnUnits.h>
-#include <cisstCommon/cmnLogger.h>
 
 // Always include last
 #include <cisstOSAbstraction/osaExport.h>

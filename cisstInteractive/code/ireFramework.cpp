@@ -18,14 +18,14 @@
 
 // PyTextCtrlHook
 //
-// This class supports displaying cmnLogger output (e.g., from CMN_LOG)
+// This class supports displaying cmnLog output
 // in an IRE wxTextCtrl window.  All member functions of this class
 // are static so that they can easily be passed as function pointers
 // (to Python or to cmnCallbackStreambuf).  The class was created primarily
 // for organizational purposes -- a namespace may have been just
 // as effective.
 //
-// The display of cmnLogger output is accomplished as follows:
+// The display of cmnLog output is accomplished as follows:
 //
 //    1. The C++ code (LaunchIREShellInstance) initializes the ireLogger module,
 //       starts the Python interpreter, and launches the IRE.
@@ -35,10 +35,10 @@
 //       callback function (such as wx.PostEvent) as well as the information needed
 //       to call PostEvent (window and event class).
 //
-//    3. The PyTextCtrlHook::SetTextOutput C++ code instantiates a new
-//       cmnCallbackStreambuf, passing it the PyTextCtrlHook::PrintLog callback function.
-//       After creating the cmnCallbackStreambuf instance, the C++ code adds it as a new
-//       channel to the cmnLogger multiplexer.
+//    3. The PyTextCtrlHook::SetupStreambuf C++ code instantiates a new
+//       cmnCallbackStreambuf wrapped in an std::ostream, passing it the
+//       PyTextCtrlHook::PrintLog callback function, and registers the stream with
+//       cmnLog::AddStream.
 //
 //    4. When the C++ code logs a message, it is sent to the cmnCallbackStreambuf
 //       class.  This class calls the callback function (PyTextCtrlHook::PrintLog)
@@ -78,7 +78,10 @@ class PyTextCtrlHook {
     static PyModuleDef ModuleDef;
 #endif
     static cmnCallbackStreambuf<char> *Streambuf;
-    static cmnLogMask Mask;
+    static std::ostream *Stream;
+    static spdlog::sink_ptr Sink;
+    static spdlog::level::level_enum Level;
+    static bool UseStreambuf;
 
 public:
     // Specify the Python callback function
@@ -86,10 +89,10 @@ public:
     // Remove the Python callback function
     static PyObject* ClearTextOutput(PyObject* self, PyObject* args);
 
-    // Get the channel log mask
-    static PyObject* GetMask(PyObject* self, PyObject* args);
-    // Set the channel log mask
-    static PyObject* SetMask(PyObject* self, PyObject* args);
+    // Get the sink log level
+    static PyObject* GetLevel(PyObject* self, PyObject* args);
+    // Set the sink log level
+    static PyObject* SetLevel(PyObject* self, PyObject* args);
 
     static void SetupStreambuf(void);
 
@@ -107,7 +110,23 @@ PyObject* PyTextCtrlHook::PythonFunc = 0;
 PyObject* PyTextCtrlHook::PythonEventClass = 0;
 PyObject* PyTextCtrlHook::PythonWindow = 0;
 cmnCallbackStreambuf<char> *PyTextCtrlHook::Streambuf = 0;
-cmnLogMask PyTextCtrlHook::Mask = CMN_LOG_ALLOW_DEFAULT;
+std::ostream *PyTextCtrlHook::Stream = 0;
+spdlog::sink_ptr PyTextCtrlHook::Sink = nullptr;
+spdlog::level::level_enum PyTextCtrlHook::Level = spdlog::level::trace;
+bool PyTextCtrlHook::UseStreambuf = false;
+
+namespace {
+spdlog::level::level_enum ClampLogLevel(int level)
+{
+    if (level < static_cast<int>(spdlog::level::trace)) {
+        return spdlog::level::trace;
+    }
+    if (level > static_cast<int>(spdlog::level::off)) {
+        return spdlog::level::off;
+    }
+    return static_cast<spdlog::level::level_enum>(level);
+}
+}
 
 // Specify the Python callback function.
 PyObject* PyTextCtrlHook::SetTextOutput(PyObject* CMN_UNUSED(self), PyObject* args)
@@ -115,8 +134,8 @@ PyObject* PyTextCtrlHook::SetTextOutput(PyObject* CMN_UNUSED(self), PyObject* ar
     PyObject* func;
     PyObject* evtclass;    // event class
     PyObject* handler;     // handler for GUI window
-    int iMask = (int)Mask;
-    if (PyArg_ParseTuple(args,"OOO|i",&func,&evtclass,&handler,&iMask)) {
+    int iLevel = static_cast<int>(Level);
+    if (PyArg_ParseTuple(args,"OOO|i",&func,&evtclass,&handler,&iLevel)) {
         if (!PyCallable_Check(func)) {
             PyErr_SetString(PyExc_TypeError, "expected a callable for parameter 1.");
             return NULL;
@@ -134,7 +153,12 @@ PyObject* PyTextCtrlHook::SetTextOutput(PyObject* CMN_UNUSED(self), PyObject* ar
         Py_XINCREF(handler);           // Save reference to handler
         Py_XDECREF(PythonWindow);      // Release any previous handler
         PythonWindow = handler;
-        Mask = static_cast<cmnLogMask>(iMask);
+        Level = ClampLogLevel(iLevel);
+        if (UseStreambuf && !Sink) {
+            SetupStreambuf();
+        } else if (Sink) {
+            Sink->set_level(Level);
+        }
         Py_INCREF(Py_None);
         return Py_None;
     }
@@ -149,28 +173,26 @@ PyObject* PyTextCtrlHook::ClearTextOutput(PyObject* CMN_UNUSED(self), PyObject* 
     return Py_None;
 }
 
-// Get the channel log mask
-PyObject* PyTextCtrlHook::GetMask(PyObject* CMN_UNUSED(self), PyObject* CMN_UNUSED(args))
+// Get the sink log level
+PyObject* PyTextCtrlHook::GetLevel(PyObject* CMN_UNUSED(self), PyObject* CMN_UNUSED(args))
 {
-    // If the channel is active, get the log mask from the multiplexer,
-    // just in case it was changed from within the C++ code (very unlikely).
-    if (Streambuf) {
-        cmnLogger::GetMultiplexer()->GetChannelMask(Streambuf, Mask);
+    if (Sink) {
+        Level = Sink->level();
     }
-    return Py_BuildValue("i", (int)Mask);
+    return Py_BuildValue("i", static_cast<int>(Level));
 }
 
-// Set the channel log mask
-PyObject* PyTextCtrlHook::SetMask(PyObject* CMN_UNUSED(self), PyObject* args)
+// Set the sink log level
+PyObject* PyTextCtrlHook::SetLevel(PyObject* CMN_UNUSED(self), PyObject* args)
 {
-    int iMask;
-    if (!PyArg_ParseTuple(args,"i",&iMask)) {
+    int iLevel;
+    if (!PyArg_ParseTuple(args,"i",&iLevel)) {
         PyErr_SetString(PyExc_TypeError, "integer type expected");
         return NULL;
     }
-    Mask = static_cast<cmnLogMask>(iMask);
-    if (Streambuf) {
-        cmnLogger::GetMultiplexer()->SetChannelMask(Streambuf, Mask);
+    Level = ClampLogLevel(iLevel);
+    if (Sink) {
+        Sink->set_level(Level);
     }
     Py_INCREF(Py_None);
     return Py_None;
@@ -178,10 +200,18 @@ PyObject* PyTextCtrlHook::SetMask(PyObject* CMN_UNUSED(self), PyObject* args)
 
 void PyTextCtrlHook::SetupStreambuf(void)
 {
+    UseStreambuf = true;
     if (!Streambuf) {
         Streambuf = new cmnCallbackStreambuf<char>(PrintLog);
     }
-    cmnLogger::GetMultiplexer()->AddChannel(Streambuf, Mask);
+    if (!Stream) {
+        Stream = new std::ostream(Streambuf);
+    }
+    if (!Sink) {
+        Sink = cmnLog::AddStream(*Stream, Level);
+    } else {
+        Sink->set_level(Level);
+    }
 }
 
 // The C++ callback function that is passed to cmnCallbackStreambuf.
@@ -236,7 +266,7 @@ void PyTextCtrlHook::PrintLog(const char * str, int CMN_UNUSED(len))
         Py_DECREF(args);
 
         // If the result is NULL, we had a problem.  Do not write
-        // to CMN_LOG because that could lead to an infinite loop
+        // to cmnLog because that could lead to an infinite loop
         // (since the logging functions call this function).
         if (result == NULL) {
             std::cout << "CallObject returned NULL" << std::endl;
@@ -249,12 +279,17 @@ void PyTextCtrlHook::PrintLog(const char * str, int CMN_UNUSED(len))
     }
 }
 
-// Cleanup:  remove logger channel, delete Streambuf object,
+// Cleanup:  remove logger stream, delete Stream and Streambuf objects,
 //           remove Python callback
 void PyTextCtrlHook::Cleanup()
 {
+    if (Stream) {
+        cmnLog::RemoveStream(*Stream);
+        Sink.reset();
+        delete Stream;
+        Stream = 0;
+    }
     if (Streambuf) {
-        cmnLogger::GetMultiplexer()->RemoveChannel(Streambuf);
         delete Streambuf;
         Streambuf = 0;
     }
@@ -279,14 +314,14 @@ PyObject* SetActiveFlagWrap(PyObject* CMN_UNUSED(self), PyObject* args)
 }
 
 PyMethodDef PyTextCtrlHook::Methods[] = {
-    { "SetTextOutput", SetTextOutput, METH_VARARGS,"SetTextOutput(func, evtclass, window, mask=current-mask)\n\n"
+    { "SetTextOutput", SetTextOutput, METH_VARARGS,"SetTextOutput(func, evtclass, window, level=current-level)\n\n"
           "   Set callback function (func) for logging text.\n"
           "   Function should accept a window id and an event object (new instance of evtclass).\n"
-          "   mask is channel log mask (defaults to current setting)."
+          "   level is sink log level (defaults to current setting)."
  },
     { "ClearTextOutput", ClearTextOutput, METH_NOARGS, "Clear callback function for logging text."},
-    { "GetMask", GetMask, METH_NOARGS, "Get the channel log mask."},
-    { "SetMask", SetMask, METH_VARARGS, "Set the channel log mask."},
+    { "GetLevel", GetLevel, METH_NOARGS, "Get the sink log level."},
+    { "SetLevel", SetLevel, METH_VARARGS, "Set the sink log level."},
     { "SetActiveFlag", SetActiveFlagWrap, METH_VARARGS, "Set flag indicating whether IRE is initialized and active."},
     { NULL, NULL, 0, NULL }
 };
@@ -314,7 +349,7 @@ PyObject *PyTextCtrlHook::InitModule()
     pModule = PyModule_Create(&ModuleDef);
 #endif
     if (pModule == NULL) {
-        CMN_LOG_INIT_ERROR << "PyTextCtrlHook::InitModule failed" << std::endl;
+        cmnLog::Logger()->error("PyTextCtrlHook::InitModule failed");
     }
     return pModule;
 }
@@ -351,7 +386,7 @@ ireFramework* ireFramework::Instance(void) {
 void ireFramework::InitShellInstance(void)
 {
     if (IRE_State != IRE_NOT_CONSTRUCTED) {
-        CMN_LOG_INIT_WARNING << "ireFramework already constructed" << std::endl;
+        cmnLog::Logger()->warn("ireFramework already constructed");
         return;
     }
 #if (CISST_OS == CISST_LINUX)
@@ -366,8 +401,8 @@ void ireFramework::InitShellInstance(void)
     if (msg) {
         std::cerr << "InitShellInstance: dlerror when loading " << libname
                            << ": " << msg << std::endl;
-        CMN_LOG_INIT_ERROR << "InitShellInstance: dlerror when loading " << libname
-                           << ": " << msg << std::endl;
+        cmnLog::Logger()->error("ireFramework::InitShellInstance: dlerror when loading {}: {}",
+                                libname, msg);
     }
 #endif
     IRE_State = IRE_CONSTRUCTED;
@@ -405,7 +440,8 @@ void ireFramework::LaunchIREShellInstance(const char * startup, bool newPythonTh
                                           bool useStreambuf)
 {
     if (IRE_State != IRE_CONSTRUCTED) {
-        CMN_LOG_INIT_ERROR << "LaunchIREShellInstance:  IRE state is " << IRE_State << "." << std::endl;
+        cmnLog::Logger()->error("ireFramework::LaunchIREShellInstance: IRE state is {}.",
+                                static_cast<int>(IRE_State));
         cmnThrow(std::runtime_error("LaunchIREShellInstance: invalid IRE state."));
     }
 
@@ -421,7 +457,7 @@ void ireFramework::LaunchIREShellInstance(const char * startup, bool newPythonTh
     // Note that currently, startup script run separately for IPython.
     const char * python_args[] = { "", startup };
     PySys_SetArgv(2, const_cast<char **>(python_args));
-    // Initialize ireLogger module, which is used for the cmnLogger output window
+    // Initialize ireLogger module, which is used for the cmnLog output window
     PyTextCtrlHook::InitModule();
 #else
     // Following setting of python_args appears to be necessary when using Python 3
@@ -430,19 +466,21 @@ void ireFramework::LaunchIREShellInstance(const char * startup, bool newPythonTh
     PyConfig config;
     PyConfig_InitPythonConfig(&config);
     PyConfig_SetBytesArgv(&config, 3, const_cast<char **>(python_args));
-    // Initialize ireLogger module, which is used for the cmnLogger output window
+    // Initialize ireLogger module, which is used for the cmnLog output window
     if (PyImport_AppendInittab("ireLogger", PyTextCtrlHook::InitModule) == -1) {
-        CMN_LOG_INIT_WARNING << "LaunchIREShellInstance: failed to import ireLogger" << std::endl;
+        cmnLog::Logger()->warn("ireFramework::LaunchIREShellInstance: failed to import ireLogger");
     }
     PyStatus status;
     status = Py_InitializeFromConfig(&config);
     PyConfig_Clear(&config);
     if (PyStatus_IsError(status)) {
-        CMN_LOG_INIT_ERROR << "LaunchIREShellInstance: init error: " << status.err_msg << std::endl;
+        cmnLog::Logger()->error("ireFramework::LaunchIREShellInstance: init error: {}",
+                                status.err_msg ? status.err_msg : "");
         cmnThrow(std::runtime_error("LaunchIREShellInstance: init error"));
     }
     else if (PyStatus_IsExit(status)) {
-        CMN_LOG_INIT_ERROR << "LaunchIREShellInstance: init exit: " << status.err_msg << std::endl;
+        cmnLog::Logger()->error("ireFramework::LaunchIREShellInstance: init exit: {}",
+                                status.err_msg ? status.err_msg : "");
         cmnThrow(std::runtime_error("LaunchIREShellInstance: init exit"));
     }
 #endif
@@ -522,7 +560,7 @@ void ireFramework::LaunchIREShellInstance(const char * startup, bool newPythonTh
             "        sys.exit(1)\n"
         );
         if (result != 0) {
-            CMN_LOG_INIT_ERROR << "LaunchIREShellInstance: Python error while attempting to start Jupyter kernel" << std::endl;
+            cmnLog::Logger()->error("ireFramework::LaunchIREShellInstance: Python error while attempting to start Jupyter kernel");
             IRE_State = IRE_FINISHED;
             return;
         }

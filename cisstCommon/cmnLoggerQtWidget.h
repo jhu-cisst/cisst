@@ -11,6 +11,7 @@
 #define _cmnLoggerQtWidget_h
 
 #include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnLog.h>
 
 // forward declarations
 class QWidget;
@@ -23,23 +24,25 @@ class QComboBox;
 class QPlainTextEdit;
 class QSortFilterProxyModel;
 class QTimer;
-#include <QStringList>
+#include <QList>
+#include <QPair>
+#include <QString>
 
-class cmnLoggerQtWidgetClassServicesModel;
-class cmnLoggerQtWidgetLoDDelegate;
-class cmnLoggerQtStreambufEmitter;
-class cmnLoggerQtStreambuf;
+class cmnLoggerQtLoggerModel;
+class cmnLoggerQtLevelDelegate;
+class cmnLoggerQtSinkEmitter;
 
 // Always include last
 #include <cisstCommon/cmnExportQt.h>
 
 /*!
-  \brief Qt widget for interactive log level management.
+  \brief Qt widget for interactive spdlog level management and live log viewing.
 
   Provides:
-  - "Logs" tab: live log message display with timestamp and color coding.
-  - "Settings" tab: per-class Init/Run mask controls, global overall/function
-    mask controls, and a class name search filter.
+  - "Logs" tab: live log message display with timestamp, logger name, and
+    severity-based color coding.
+  - "Settings" tab: per-logger spdlog level controls, default level control,
+    and a logger name search filter.
 
   Typical use (via mtsCommandLineOptionsQt -L) or embedded directly:
   \code
@@ -49,48 +52,44 @@ class cmnLoggerQtStreambuf;
 */
 class CISST_EXPORT cmnLoggerQtWidget: public cmnGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
     cmnLoggerQtWidget(QWidget * parent = nullptr);
-    ~cmnLoggerQtWidget();
+    ~cmnLoggerQtWidget() override;
 
     /*! Return the top-level QWidget so it can be embedded or shown. */
     inline QWidget * GetWidget(void) { return this->Widget; }
 
 protected:
+    struct PendingEntry {
+        QString Timestamp;
+        QString Body;
+        int Level;
+    };
+
     // top-level container
-    QWidget    * Widget;
+    QWidget     * Widget;
     QVBoxLayout * Layout;
 
-    // Settings tab — global mask grid
-    QWidget     * MainFilterWidget;
-    QGridLayout * MainFilterLayout;
-    QLabel      * OverallFilterLabel;
-    QComboBox   * OverallFilterData;   // Init nibble of overall mask
-    QComboBox   * OverallRunData;      // Run  nibble of overall mask
-    QLabel      * FunctionFilterLabel;
-    QComboBox   * FunctionFilterData;  // Init nibble of function mask
-    QComboBox   * FunctionRunData;     // Run  nibble of function mask
-
-    // Settings tab — class table
-    QLineEdit                         * ClassNameFilterLineEdit;
-    cmnLoggerQtWidgetClassServicesModel * Model;
-    QSortFilterProxyModel               * ProxyModel;
-    cmnLoggerQtWidgetLoDDelegate        * Delegate;
-    QTableView                          * View;
+    // Settings tab — default level & logger table
+    QComboBox               * DefaultLevelCombo;
+    QLineEdit               * LoggerFilterLineEdit;
+    cmnLoggerQtLoggerModel  * Model;
+    QSortFilterProxyModel   * ProxyModel;
+    cmnLoggerQtLevelDelegate * Delegate;
+    QTableView              * View;
 
     // Logs tab
     QPlainTextEdit * LogDisplay;
     QComboBox      * MaxLinesDisplay;
 
-    // Log capture
-    cmnLoggerQtStreambufEmitter * Emitter;
-    cmnLoggerQtStreambuf        * Streambuf;
-    std::ostream               * LogStream;
-    QStringList                  PendingLines; // accumulated between GUI flush ticks
+    // spdlog sink capture
+    cmnLoggerQtSinkEmitter * Emitter;
+    spdlog::sink_ptr         QtSink;
+    QList<PendingEntry>      PendingEntries;
 
-    // Periodic class-list refresh
+    // Periodic logger-list refresh
     QTimer * Timer;
 };
 

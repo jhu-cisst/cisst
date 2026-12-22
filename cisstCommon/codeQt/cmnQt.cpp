@@ -8,7 +8,7 @@
 #include <cisstCommon/cmnQt.h>
 
 #include <cisstCommon/cmnPortability.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 
 #include <QApplication>
 #include <QPalette>
@@ -21,7 +21,7 @@
 
 void cmnQtQApplicationExitsOnCtrlC_SignalHandler(int)
 {
-    CMN_LOG_INIT_WARNING << "cmnQtQApplicationExitsOnCtrlC_SignalHandler: exiting Qt Core Application" << std::endl;
+    cmnLog::Logger()->warn("cmnQtQApplicationExitsOnCtrlC_SignalHandler: exiting Qt Core Application");
     QCoreApplication::exit(0);
 }
 #endif // CISST_OS

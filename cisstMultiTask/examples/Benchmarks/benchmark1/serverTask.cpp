@@ -47,7 +47,7 @@ serverTask::serverTask(const std::string & taskName, double period):
 
 void serverTask::Write(const value_type & data)
 {
-    CMN_LOG_CLASS_RUN_VERBOSE << "Write" << std::endl;
+    this->Logger()->info("Write");
     if (this->BenchmarkDoneMember == false) {
         if (this->NumberOfskippedElement < confNumberOfSamplesToSkip) {
             this->NumberOfskippedElement++;
@@ -79,7 +79,7 @@ void serverTask::Write(const value_type & data)
 
 void serverTask::TriggerEvent(const value_type & data)
 {
-    CMN_LOG_CLASS_RUN_VERBOSE << "TriggerEvent" << std::endl;
+    this->Logger()->info("TriggerEvent");
     // send data back to measure loop time
     this->EventWrite(data);
 }

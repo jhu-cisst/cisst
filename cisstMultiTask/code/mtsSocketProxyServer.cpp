@@ -234,11 +234,11 @@ bool FinishedEventEntry::SerializeFilter(const mtsGenericObject &arg, mtsGeneric
 {
     mtsStdString *argSerialized = dynamic_cast<mtsStdString *>(&out);
     if (!argSerialized) {
-        CMN_LOG_RUN_ERROR << "FinishedEventEntry: output is not a string type, class = " << out.Services()->GetName() << std::endl;
+        cmnLog::Logger()->error("FinishedEventEntry: output is not a string type, class = {}", out.Services()->GetName());
         return false;
     }
     if (!Serializer->Serialize(arg, argSerialized->GetData())) {
-        CMN_LOG_RUN_ERROR << "FinishedEventEntry: failed to serialize return value" << std::endl;
+        cmnLog::Logger()->error("FinishedEventEntry: failed to serialize return value");
         return false;
     }
     return true;
@@ -247,7 +247,7 @@ bool FinishedEventEntry::SerializeFilter(const mtsGenericObject &arg, mtsGeneric
 void FinishedEventEntry::Method(const mtsStdString &argSerialized)
 {
     if (!Used) {
-        CMN_LOG_RUN_WARNING << "FinishedEventEntry: attempt to execute unused entry" << std::endl;
+        cmnLog::Logger()->warn("FinishedEventEntry: attempt to execute unused entry");
     }
     CMN_ASSERT(Socket);
     CMN_ASSERT(Serializer);
@@ -315,7 +315,7 @@ mtsCommandWriteBase *FinishedEventList::AllocateEntry(osaSocket *socket, const o
     }
     // If we got here, we have run out of entries.  Since we are using std::vector, we could automatically increase the size
     // of the list (e.g., using push_back). For now, we just consider that to be an error.
-    CMN_LOG_RUN_ERROR << "FinishedEventList: could not find available entry in list" << std::endl;
+    cmnLog::Logger()->error("FinishedEventList: could not find available entry in list");
     return 0;
 }
 
@@ -379,7 +379,7 @@ FunctionWriteProxy::FunctionWriteProxy(mtsSocketProxyServer *proxy, const std::s
 {
     InitObjects();
     if (!arg) {
-        CMN_LOG_INIT_ERROR << "FunctionWriteProxy: could not deserialize argument prototype" << std::endl;
+        cmnLog::Logger()->error("FunctionWriteProxy: could not deserialize argument prototype");
     }
 }
 
@@ -398,7 +398,7 @@ void FunctionWriteProxy::InitObjects(void)
             cmnDeSerializer deserializer(argStream);
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "FunctionWriteProxy::InitObjects: DeSerialization of arg failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("FunctionWriteProxy::InitObjects: DeSerialization of arg failed: {}", e.what());
         }
     }
 }
@@ -410,7 +410,7 @@ mtsExecutionResult FunctionWriteProxy::ExecuteSerialized(const std::string &inpu
     mtsExecutionResult ret(mtsExecutionResult::ARGUMENT_DYNAMIC_CREATION_FAILED);
     InitObjects();
     if (!arg) {
-        CMN_LOG_INIT_WARNING << "FunctionWriteProxy: could not deserialize argument prototype" << std::endl;
+        cmnLog::Logger()->warn("FunctionWriteProxy: could not deserialize argument prototype");
     }
     if (arg) {
         mtsProxySerializer *serializer = Proxy->GetSerializerForCurrentClient();
@@ -447,7 +447,7 @@ FunctionReadProxy::FunctionReadProxy(mtsSocketProxyServer *proxy, const std::str
 {
     InitObjects();
     if (!arg) {
-        CMN_LOG_INIT_ERROR << "FunctionReadProxy: could not deserialize argument prototype" << std::endl;
+        cmnLog::Logger()->error("FunctionReadProxy: could not deserialize argument prototype");
     }
 }
 
@@ -466,7 +466,7 @@ void FunctionReadProxy::InitObjects(void)
             cmnDeSerializer deserializer(argStream);
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "FunctionReadProxy::InitObjects: DeSerialization of arg failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("FunctionReadProxy::InitObjects: DeSerialization of arg failed: {}", e.what());
         }
     }
 }
@@ -485,7 +485,7 @@ mtsExecutionResult FunctionReadProxy::ExecuteSerialized(std::string &resultArgSe
         }
     }
     else
-        CMN_LOG_INIT_WARNING << "FunctionReadProxy: could not deserialize argument prototype" << std::endl;
+        cmnLog::Logger()->warn("FunctionReadProxy: could not deserialize argument prototype");
     return ret;
 }
 
@@ -516,10 +516,10 @@ FunctionQualifiedReadProxy::FunctionQualifiedReadProxy(mtsSocketProxyServer *pro
 {
     InitObjects();
     if (!arg1) {
-        CMN_LOG_INIT_ERROR << "FunctionQualifiedReadProxy: could not deserialize argument1 prototype" << std::endl;
+        cmnLog::Logger()->error("FunctionQualifiedReadProxy: could not deserialize argument1 prototype");
     }
     if (!arg2) {
-        CMN_LOG_INIT_ERROR << "FunctionQualifiedReadProxy: could not deserialize argument2 prototype" << std::endl;
+        cmnLog::Logger()->error("FunctionQualifiedReadProxy: could not deserialize argument2 prototype");
     }
 }
 
@@ -539,7 +539,7 @@ void FunctionQualifiedReadProxy::InitObjects(void)
             cmnDeSerializer deserializer(argStream);
             arg1 = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "FunctionQualifiedReadProxy::InitObjects: DeSerialization of arg1 failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("FunctionQualifiedReadProxy::InitObjects: DeSerialization of arg1 failed: {}", e.what());
         }
     }
     if (!arg2) {
@@ -548,7 +548,7 @@ void FunctionQualifiedReadProxy::InitObjects(void)
             cmnDeSerializer deserializer(argStream);
             arg2 = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "FunctionQualifiedReadProxy::InitObjects: DeSerialization of arg2 failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("FunctionQualifiedReadProxy::InitObjects: DeSerialization of arg2 failed: {}", e.what());
         }
     }
 }
@@ -561,10 +561,10 @@ mtsExecutionResult FunctionQualifiedReadProxy::ExecuteSerialized(const std::stri
     mtsExecutionResult ret(mtsExecutionResult::ARGUMENT_DYNAMIC_CREATION_FAILED);
     InitObjects();
     if (!arg1) {
-        CMN_LOG_INIT_WARNING << "FunctionQualifiedReadProxy: could not deserialize argument1 prototype" << std::endl;
+        cmnLog::Logger()->warn("FunctionQualifiedReadProxy: could not deserialize argument1 prototype");
     }
     if (!arg2) {
-        CMN_LOG_INIT_WARNING << "FunctionQualifiedReadProxy: could not deserialize argument2 prototype" << std::endl;
+        cmnLog::Logger()->warn("FunctionQualifiedReadProxy: could not deserialize argument2 prototype");
     }
     if (arg1 && arg2) {
         mtsProxySerializer *serializer = Proxy->GetSerializerForCurrentClient();
@@ -616,7 +616,7 @@ void FunctionVoidReturnProxy::InitObjects(void)
             cmnDeSerializer deserializer(argStream);
             retVal = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "FunctionVoidReturnProxy::InitObjects: DeSerialization of retVal failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("FunctionVoidReturnProxy::InitObjects: DeSerialization of retVal failed: {}", e.what());
         }
     }
 }
@@ -627,7 +627,7 @@ mtsExecutionResult FunctionVoidReturnProxy::ExecuteSerialized(mtsCommandWriteBas
     mtsExecutionResult ret(mtsExecutionResult::ARGUMENT_DYNAMIC_CREATION_FAILED);
     InitObjects();
     if (!retVal) {
-        CMN_LOG_INIT_WARNING << "FunctionVoidReturnProxy: could not deserialize return prototype" << std::endl;
+        cmnLog::Logger()->warn("FunctionVoidReturnProxy: could not deserialize return prototype");
     }
     if (retVal) {
         ret = GetCommand()->Execute(*retVal, eventSenderCommand);
@@ -659,7 +659,7 @@ FunctionWriteReturnProxy::FunctionWriteReturnProxy(mtsSocketProxyServer *proxy,
 {
     InitObjects();
     if (!arg) {
-        CMN_LOG_INIT_WARNING << "FunctionWriteReturnProxy: could not deserialize arg prototype" << std::endl;
+        cmnLog::Logger()->warn("FunctionWriteReturnProxy: could not deserialize arg prototype");
     }
 }
 
@@ -679,7 +679,7 @@ void FunctionWriteReturnProxy::InitObjects(void)
             cmnDeSerializer deserializer(argStream);
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "FunctionWriteReturnProxy::InitObjects: DeSerialization of arg failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("FunctionWriteReturnProxy::InitObjects: DeSerialization of arg failed: {}", e.what());
         }
     }
 
@@ -691,7 +691,7 @@ void FunctionWriteReturnProxy::InitObjects(void)
             cmnDeSerializer deserializer(argStream);
             retVal = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "FunctionWriteReturnProxy::InitObjects: DeSerialization of retVal failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("FunctionWriteReturnProxy::InitObjects: DeSerialization of retVal failed: {}", e.what());
         }
     }
 }
@@ -702,10 +702,10 @@ mtsExecutionResult FunctionWriteReturnProxy::ExecuteSerialized(const std::string
     mtsExecutionResult ret(mtsExecutionResult::ARGUMENT_DYNAMIC_CREATION_FAILED);
     InitObjects();
     if (!arg) {
-        CMN_LOG_INIT_WARNING << "FunctionWriteReturnProxy: could not deserialize arg prototype" << std::endl;
+        cmnLog::Logger()->warn("FunctionWriteReturnProxy: could not deserialize arg prototype");
     }
     if (!retVal) {
-        CMN_LOG_INIT_WARNING << "FunctionWriteReturnProxy: could not deserialize return prototype" << std::endl;
+        cmnLog::Logger()->warn("FunctionWriteReturnProxy: could not deserialize return prototype");
     }
     if (arg && retVal) {
         mtsProxySerializer *serializer = Proxy->GetSerializerForCurrentClient();
@@ -735,7 +735,7 @@ mtsSocketProxyServer::mtsSocketProxyServer(const std::string & proxyName, const 
     FinishedEvents(0)
 {
     if (Init(componentName, providedInterfaceName)) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "Created required interface in " << proxyName << std::endl;
+        this->Logger()->info("Created required interface in {}", proxyName);
     }
     Socket.AssignPort(port);
 }
@@ -754,7 +754,7 @@ mtsSocketProxyServer::mtsSocketProxyServer(const mtsSocketProxyServerConstructor
     FinishedEvents(0)
 {
     if (Init(arg.ComponentName, arg.ProvidedInterfaceName)) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "Created required interface in " << arg.Name << std::endl;
+        this->Logger()->info("Created required interface in {}", arg.Name);
     }
     Socket.AssignPort(arg.Port);
 }
@@ -868,7 +868,7 @@ void mtsSocketProxyServer::Run(void)
                       if (functionVoid)
                           ret = functionVoid->ExecuteSerialized(MTS_NOT_BLOCKING, 0);
                       else {
-                          CMN_LOG_CLASS_RUN_ERROR << "FunctionVoidProxy dynamic cast failed" << std::endl;
+                          this->Logger()->error("FunctionVoidProxy dynamic cast failed");
                           ret = mtsExecutionResult::INVALID_COMMAND_ID;
                       }
                       break;
@@ -882,7 +882,7 @@ void mtsSocketProxyServer::Run(void)
                               ret = mtsExecutionResult::NO_FINISHED_EVENT;
                       }
                       else {
-                          CMN_LOG_CLASS_RUN_ERROR << "FunctionVoidProxy(blocking) dynamic cast failed" << std::endl;
+                          this->Logger()->error("FunctionVoidProxy(blocking) dynamic cast failed");
                           ret = mtsExecutionResult::INVALID_COMMAND_ID;
                       }
                       break;
@@ -896,7 +896,7 @@ void mtsSocketProxyServer::Run(void)
                               ret = mtsExecutionResult::NO_FINISHED_EVENT;
                       }
                       else {
-                          CMN_LOG_CLASS_RUN_ERROR << "FunctionReadProxy dynamic cast failed" << std::endl;
+                          this->Logger()->error("FunctionReadProxy dynamic cast failed");
                           ret = mtsExecutionResult::INVALID_COMMAND_ID;
                       }
                       break;
@@ -906,7 +906,7 @@ void mtsSocketProxyServer::Run(void)
                       if (functionWriteProxy)
                           ret = functionWriteProxy->ExecuteSerialized(inputArgString, MTS_NOT_BLOCKING, 0);
                       else {
-                          CMN_LOG_CLASS_RUN_ERROR << "FunctionWriteProxy dynamic cast failed" << std::endl;
+                          this->Logger()->error("FunctionWriteProxy dynamic cast failed");
                           ret = mtsExecutionResult::INVALID_COMMAND_ID;
                       }
                       break;
@@ -920,7 +920,7 @@ void mtsSocketProxyServer::Run(void)
                               ret = mtsExecutionResult::NO_FINISHED_EVENT;
                       }
                       else {
-                          CMN_LOG_CLASS_RUN_ERROR << "FunctionWriteProxy dynamic cast failed" << std::endl;
+                          this->Logger()->error("FunctionWriteProxy dynamic cast failed");
                           ret = mtsExecutionResult::INVALID_COMMAND_ID;
                       }
                       break;
@@ -934,7 +934,7 @@ void mtsSocketProxyServer::Run(void)
                               ret = mtsExecutionResult::NO_FINISHED_EVENT;
                       }
                       else {
-                          CMN_LOG_CLASS_RUN_ERROR << "FunctionQualifiedReadProxy dynamic cast failed" << std::endl;
+                          this->Logger()->error("FunctionQualifiedReadProxy dynamic cast failed");
                           ret = mtsExecutionResult::INVALID_COMMAND_ID;
                       }
                       break;
@@ -948,7 +948,7 @@ void mtsSocketProxyServer::Run(void)
                               ret = mtsExecutionResult::NO_FINISHED_EVENT;
                       }
                       else {
-                          CMN_LOG_CLASS_RUN_ERROR << "FunctionVoidReturnProxy dynamic cast failed" << std::endl;
+                          this->Logger()->error("FunctionVoidReturnProxy dynamic cast failed");
                           ret = mtsExecutionResult::INVALID_COMMAND_ID;
                       }
                       break;
@@ -962,21 +962,20 @@ void mtsSocketProxyServer::Run(void)
                               ret = mtsExecutionResult::NO_FINISHED_EVENT;
                       }
                       else {
-                          CMN_LOG_CLASS_RUN_ERROR << "FunctionWriteReturnProxy dynamic cast failed" << std::endl;
+                          this->Logger()->error("FunctionWriteReturnProxy dynamic cast failed");
                           ret = mtsExecutionResult::INVALID_COMMAND_ID;
                       }
                       break;
                 default:
-                    CMN_LOG_CLASS_RUN_ERROR << "Invalid command type: " << handle.cmdType << std::endl;
+                    this->Logger()->error("Invalid command type: {}", handle.cmdType);
                 }
             }
             catch (const std::runtime_error &e) {
-                CMN_LOG_CLASS_RUN_ERROR << "Exception while using command handle for type " << handle.cmdType
-                                        << ", addr = " << std::hex << handle.addr << ": " << e.what() << std::endl;
+                this->Logger()->error("Exception while using command handle for type {}, addr = {}{}: {}", handle.cmdType, std::hex, handle.addr, e.what());
                 ret = mtsExecutionResult::INVALID_COMMAND_ID;
             }
             if (!ret.IsOK()) {
-                CMN_LOG_CLASS_RUN_WARNING << "Command type: " << handle.cmdType << ", result = " << ret << std::endl;
+                this->Logger()->warn("Command type: {}, result = {}", handle.cmdType, ret);
             }
         }
         else {
@@ -1046,7 +1045,7 @@ void mtsSocketProxyServer::Run(void)
                 }
             }
             if (!ret.IsOK()) {
-                CMN_LOG_CLASS_RUN_WARNING << "Command: " << commandName << ", result = " << ret << std::endl;
+                this->Logger()->warn("Command: {}, result = {}", commandName, ret);
             }
         }
 
@@ -1056,12 +1055,11 @@ void mtsSocketProxyServer::Run(void)
             // If the command failed, send the execution result instead
             if (ret.Value() != mtsExecutionResult::COMMAND_SUCCEEDED) {
                 outputArgString.clear();
-                CMN_LOG_CLASS_RUN_WARNING << "Returning failed execution result: "
-                                          << mtsExecutionResult::ToString(ret.Value()) << std::endl;
+                this->Logger()->warn("Returning failed execution result: {}", mtsExecutionResult::ToString(ret.Value()));
             }
             if (outputArgString.empty()) {
                 if (!serializer->Serialize(mtsExecutionResultProxy(ret), outputArgString)) {
-                    CMN_LOG_CLASS_RUN_ERROR << "Failed to serialize execution result for blocking command" << std::endl;
+                    this->Logger()->error("Failed to serialize execution result for blocking command");
                 }
             }
             // We won't be using the eventSender, so free it
@@ -1111,11 +1109,10 @@ bool mtsSocketProxyServer::Init(const std::string &componentName, const std::str
             success = true;
         }
         else
-            CMN_LOG_CLASS_INIT_ERROR << "Failed to find provided interface " << providedInterfaceName
-                                     << " in component " << componentName << std::endl;
+            this->Logger()->error("Failed to find provided interface {} in component {}", providedInterfaceName, componentName);
     }
     else
-        CMN_LOG_CLASS_INIT_ERROR << "Failed to find component " << componentName << std::endl;
+        this->Logger()->error("Failed to find component {}", componentName);
 
     return success;
 }
@@ -1129,7 +1126,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
     // Create a local required interface
     mtsInterfaceRequired * requiredInterfaceProxy = AddInterfaceRequiredWithoutSystemEventHandlers(requiredInterfaceName, MTS_OPTIONAL);
     if (!requiredInterfaceProxy) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateServerProxy: failed to add required interface proxy: " << requiredInterfaceName << std::endl;
+        this->Logger()->error("CreateServerProxy: failed to add required interface proxy: {}", requiredInterfaceName);
         return false;
     }
 
@@ -1141,8 +1138,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
     if (providedMailboxSize > 0)
         FinishedEvents = new FinishedEventList(providedMailboxSize, requiredInterfaceProxy->MailBox, requiredInterfaceProxy->ArgumentQueuesSize);
     else
-        CMN_LOG_CLASS_INIT_WARNING << "Cannot create finished event list; connected provided interface has no mailbox"
-                                   << std::endl;
+        this->Logger()->warn("Cannot create finished event list; connected provided interface has no mailbox");
 
     // Populate the new required interface
     bool success;
@@ -1155,7 +1151,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
         success = requiredInterfaceProxy->AddFunction(commandName, *functionVoidProxy);
         success &= FunctionVoidProxyMap.AddItem(commandName, functionVoidProxy);
         if (!success) {
-            CMN_LOG_CLASS_INIT_ERROR << "CreateServerProxy: failed to add void function proxy: \"" << commandName << "\"" << std::endl;
+            this->Logger()->error("{}{}{}", "CreateServerProxy: failed to add void function proxy: \"", commandName, "\"");
             return false;
         }
     }
@@ -1167,7 +1163,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
         success = requiredInterfaceProxy->AddFunction(cmd.Name, *functionWriteProxy);
         success &= FunctionWriteProxyMap.AddItem(cmd.Name, functionWriteProxy);
         if (!success) {
-            CMN_LOG_CLASS_INIT_ERROR << "CreateServerProxy: failed to add write function proxy: \"" << cmd.Name << "\"" << std::endl;
+            this->Logger()->error("{}{}{}", "CreateServerProxy: failed to add write function proxy: \"", cmd.Name, "\"");
             return false;
         }
     }
@@ -1179,7 +1175,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
         success = requiredInterfaceProxy->AddFunction(cmd.Name, *functionReadProxy);
         success &= FunctionReadProxyMap.AddItem(cmd.Name, functionReadProxy);
         if (!success) {
-            CMN_LOG_CLASS_INIT_ERROR << "CreateServerProxy: failed to add read function proxy: \"" << cmd.Name << "\"" << std::endl;
+            this->Logger()->error("{}{}{}", "CreateServerProxy: failed to add read function proxy: \"", cmd.Name, "\"");
             return false;
         }
     }
@@ -1193,8 +1189,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
         success = requiredInterfaceProxy->AddFunction(cmd.Name, *functionQualifiedReadProxy);
         success &= FunctionQualifiedReadProxyMap.AddItem(cmd.Name, functionQualifiedReadProxy);
         if (!success) {
-            CMN_LOG_CLASS_INIT_ERROR << "CreateServerProxy: failed to add qualified read function proxy: \""
-                                     << cmd.Name << "\"" << std::endl;
+            this->Logger()->error("{}{}{}", "CreateServerProxy: failed to add qualified read function proxy: \"", cmd.Name, "\"");
             return false;
         }
     }
@@ -1206,8 +1201,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
         success = requiredInterfaceProxy->AddFunction(cmd.Name, *functionVoidReturnProxy);
         success &= FunctionVoidReturnProxyMap.AddItem(cmd.Name, functionVoidReturnProxy);
         if (!success) {
-            CMN_LOG_CLASS_INIT_ERROR << "CreateServerProxy: failed to add void return function proxy: \""
-                                     << cmd.Name << "\"" << std::endl;
+            this->Logger()->error("{}{}{}", "CreateServerProxy: failed to add void return function proxy: \"", cmd.Name, "\"");
             return false;
         }
     }
@@ -1221,8 +1215,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
         success = requiredInterfaceProxy->AddFunction(cmd.Name, *functionWriteReturnProxy);
         success &= FunctionWriteReturnProxyMap.AddItem(cmd.Name, functionWriteReturnProxy);
         if (!success) {
-            CMN_LOG_CLASS_INIT_ERROR << "CreateServerProxy: failed to add write return function proxy: \""
-                                     << cmd.Name << "\"" << std::endl;
+            this->Logger()->error("{}{}{}", "CreateServerProxy: failed to add write return function proxy: \"", cmd.Name, "\"");
             return false;
         }
     }
@@ -1236,8 +1229,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
             if (requiredInterfaceProxy->AddEventHandlerVoid(&mtsEventSenderVoid::Method, eventSender, evt.Name))
                 success = EventGeneratorVoidProxyMap.AddItem(evt.Name, eventSender);
             if (!success) {
-                CMN_LOG_CLASS_INIT_ERROR << "CreateServerProxy: failed to add event void handler: \""
-                                         << evt.Name << "\"" << std::endl;
+                this->Logger()->error("{}{}{}", "CreateServerProxy: failed to add event void handler: \"", evt.Name, "\"");
                 return false;
             }
         }
@@ -1253,22 +1245,19 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
         try {
             mtsGenericObject *argPrototype = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
             if (!argPrototype) {
-                CMN_LOG_CLASS_INIT_ERROR << "CreateServerProxy: failed to deserialize argument prototype for write event "
-                                         << evt.Name << std::endl;
+                this->Logger()->error("CreateServerProxy: failed to deserialize argument prototype for write event {}", evt.Name);
                 return false;
             }
             if (requiredInterfaceProxy->AddEventHandlerWriteGeneric(&mtsEventSenderWrite::Method, eventSender, evt.Name,
                                                                     MTS_INTERFACE_EVENT_POLICY, argPrototype))
                 success = EventGeneratorWriteProxyMap.AddItem(evt.Name, eventSender);
             if (!success) {
-                CMN_LOG_CLASS_INIT_ERROR << "CreateServerProxy: failed to add event write handler: \""
-                                         << evt.Name << "\"" << std::endl;
+                this->Logger()->error("{}{}{}", "CreateServerProxy: failed to add event write handler: \"", evt.Name, "\"");
                 return false;
             }
         }
         catch (const std::runtime_error &e) {
-            CMN_LOG_CLASS_INIT_WARNING << "CreateServeProxy: failed to deserialize arg prototype for event write " << evt.Name
-                                       << ": " << e.what() << std::endl;
+            this->Logger()->warn("CreateServeProxy: failed to deserialize arg prototype for event write {}: {}", evt.Name, e.what());
             return false;
         }
     }
@@ -1363,7 +1352,7 @@ mtsExecutionResult mtsSocketProxyServer::GetInitData(std::string &outputArgSeria
     // Reset serializer just in case client was previously connected
     serializer->Reset();
     if (!serializer->Serialize(init, outputArgSerialized)) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInitData: serialization failure: " << std::endl;
+        this->Logger()->error("GetInitData: serialization failure:");
         ret = mtsExecutionResult::SERIALIZATION_ERROR;
     }
     return ret;
@@ -1483,12 +1472,11 @@ void mtsSocketProxyServer::EventEnable(const std::string &eventHandleAndName)
         Socket.GetDestination(ip_port);
         mtsProxySerializer *serializer = GetSerializerForClient(ip_port);
         if (!eventSender->AddClient(ip_port, handle, serializer)) {
-            CMN_LOG_CLASS_RUN_ERROR << "EventEnable " << eventName << " failed for "
-                                    << ip_port.IP << ":" << ip_port.Port << std::endl;
+            this->Logger()->error("EventEnable {} failed for {}:{}", eventName, ip_port.IP, ip_port.Port);
         }
     }
     else {
-        CMN_LOG_CLASS_RUN_ERROR << "EventEnable " << eventName << " not found" << std::endl;
+        this->Logger()->error("EventEnable {} not found", eventName);
     }
 }
 
@@ -1507,11 +1495,10 @@ void mtsSocketProxyServer::EventDisable(const std::string &eventHandleAndName)
         osaIPandPort ip_port;
         Socket.GetDestination(ip_port);
         if (!eventSender->RemoveClient(ip_port, handle)) {
-            CMN_LOG_CLASS_RUN_ERROR << "EventDisable " << eventName << " failed for "
-                                    << ip_port.IP << ":" << ip_port.Port << std::endl;
+            this->Logger()->error("EventDisable {} failed for {}:{}", eventName, ip_port.IP, ip_port.Port);
         }
     }
     else {
-        CMN_LOG_CLASS_RUN_ERROR << "EventDisable " << eventName << " not found" << std::endl;
+        this->Logger()->error("EventDisable {} not found", eventName);
     }
 }

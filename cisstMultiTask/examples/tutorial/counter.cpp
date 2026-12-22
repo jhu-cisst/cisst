@@ -51,8 +51,7 @@ void counter::SetupInterfaces(void)
     // AddInterfaceProvided could fail if there is already an
     // interface with the same name.
     if (!interfaceProvided) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add \"User\" to component \""
-                                 << this->GetName() << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add \"User\" to component \"", this->GetName(), "\"");
         return;
     }
     // [doc-provided-interface-end]
@@ -62,9 +61,7 @@ void counter::SetupInterfaces(void)
     // check if a command has been added properly using the returned
     // value.
     if (!interfaceProvided->AddCommandVoid(&counter::Reset, this, "Reset")) {
-        CMN_LOG_CLASS_INIT_ERROR << "failed to add command to interface \""
-                                 << interfaceProvided->GetFullName()
-                                 << "\"" << std::endl;
+        this->Logger()->error("{}{}{}", "failed to add command to interface \"", interfaceProvided->GetFullName(), "\"");
     }
 
     // in this example, all the commands have a different name so
@@ -111,8 +108,7 @@ void counter::SetIncrement(const double & increment)
         // error should only occur if the programmer forgot to use
         // this function for an event
         if (!result) {
-            CMN_LOG_CLASS_RUN_ERROR << "SetIncrement: trigger \"InvalidIncrementEvent\" returned "
-                                    << result << std::endl;
+            this->Logger()->error("{}{}", "SetIncrement: trigger \"InvalidIncrementEvent\" returned ", result);
         }
         return;
     }
@@ -121,8 +117,7 @@ void counter::SetIncrement(const double & increment)
         mtsExecutionResult result
             = InvalidIncrementEvent(std::string("increment must be greater than 1.0"));
         if (!result) {
-            CMN_LOG_CLASS_RUN_ERROR << "SetIncrement: trigger \"InvalidIncrementEvent\" returned "
-                                    << result << std::endl;
+            this->Logger()->error("{}{}", "SetIncrement: trigger \"InvalidIncrementEvent\" returned ", result);
         }
         return;
     }
@@ -157,8 +152,7 @@ void counter::Run(void)
         // it's good practice to check the returned value
         mtsExecutionResult result = OverflowEvent();
         if (!result) {
-            CMN_LOG_CLASS_RUN_ERROR << "SetIncrement: trigger \"OverflowEvent\" returned "
-                                    << result << std::endl;
+            this->Logger()->error("{}{}", "SetIncrement: trigger \"OverflowEvent\" returned ", result);
         }
         // [doc-trigger-event-end]
     }

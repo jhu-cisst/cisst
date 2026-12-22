@@ -64,9 +64,8 @@ void prmPositionCartesianGetQtWidgetFactory::AddFactorySource(const std::string 
     // first, make sure this doesn't already exist
     FactoriesType::const_iterator found = mFactories.find(source);
     if (found != mFactories.end()) {
-        CMN_LOG_CLASS_INIT_WARNING << "AddFactorySource: factory already added for component \""
-                                   << componentName << "\" with interface \""
-                                   << interfaceName << "\"" << std::endl;
+        this->Logger()->warn("AddFactorySource: factory already added for component \"{}\" with interface \"{}\"",
+                             componentName, interfaceName);
         return;
     }
     // create new factory
@@ -85,8 +84,8 @@ void prmPositionCartesianGetQtWidgetFactory::AddFactorySource(const std::string 
         mConnections.Add(this->GetName(), reqInterfaceName,
                          componentName, interfaceName);
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "AddFactorySource: there's already an interface name \""
-                                 << reqInterfaceName << "\"" << std::endl;
+        this->Logger()->error("AddFactorySource: there's already an interface name \"{}\"",
+                              reqInterfaceName);
         return;
     }
 }
@@ -142,9 +141,8 @@ void prmPositionCartesianGetQtWidgetFactory::SlotCRTKInterfacesProvidedUpdated(v
                         ManagerComponentServices->Connect(this->GetName(), interfaceName,
                                                           source->ComponentName, source->InterfaceName);
                     } else {
-                        CMN_LOG_CLASS_INIT_ERROR << "SlotCRTKInterfacesProvidedUpdated: "
-                                                 << this->GetName() << ", unable to create required interface \""
-                                                 << interfaceName << "\"" << std::endl;
+                        this->Logger()->error("SlotCRTKInterfacesProvidedUpdated: {}, unable to create required interface \"{}\"",
+                                              this->GetName(), interfaceName);
                     }
                 }
             }

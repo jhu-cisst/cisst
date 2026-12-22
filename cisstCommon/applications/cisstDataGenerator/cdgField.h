@@ -16,7 +16,7 @@
 #include <vector>
 
 class cdgField: public cmnGenericObject {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
     cdgField(const std::string & keyword, const std::string & defaultValue, const bool required, const std::string & description);

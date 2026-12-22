@@ -12,7 +12,7 @@ Naming conventions
       -  ``cisstParameterTypes`` uses ``prm``
       -  ``cisstRobot`` uses ``rob``
 
-   -  Global classes and functions use the lower case library prefix (e.g. ``mtsInterfaceRequired``) while constants, enums and macros use the upper case prefix (e.g. ``CMN_LOG_ALLOW_ALL``).
+   -  Global classes and functions use the lower case library prefix (e.g. ``mtsInterfaceRequired``) while constants, enums and macros use the upper case prefix (e.g. ``CMN_DYNAMIC_CREATION``).
 
       -  One exception to that rule is for STL compatibility, where lower case and underscores are used (e.g. typedef ``value_type``, method ``size()``).
 
@@ -79,7 +79,7 @@ C++ guidelines
 cisst guidelines
 ----------------
 
--  The cisst libraries provide a logging mechanism. Please use it instead of custom ``#if debug  std::cerr << "Error message" << std::endl``. See the class ``cmnLogger`` and macros ``CMN_LOG_XXX`` and ``CMN_LOG_CLASS_XXX``, where the ``XXX`` indicates the log message type (e.g., ``INIT_WARNING``, ``RUN_ERROR``, ``RUN_VERBOSE``).
+-  The cisst libraries use `spdlog <https://github.com/gabime/spdlog>`__ for logging (configured via ``cmnLog`` in ``<cisstCommon/cmnLog.h>``). Please use it instead of custom ``#if debug  std::cerr << "Error message" << std::endl``. Inside ``cmnGenericObject`` / ``mtsComponent`` classes, call ``this->Logger()->error/warn/info/debug(...)``; in free functions or standalone helpers, call ``cmnLog::Logger()->...``. Use ``fmt::format(...)`` (included via ``<cisstCommon/cmnLog.h>``) for formatted strings.
 -  Do not use ``throw``, use the utility ``cmnThrow`` instead. This allows to log and optionally disable exception. Furthermore, one can use this function as a breakpoint and ease the debugging with exceptions.
 -  Do not use ``assert``, use the utility ``CMN_ASSERT`` instead. As for ``cmnThrow``, this allows to customize the behaviors of assertions and provides a trace in the cisst log file.
 -  cisst targets **C++17**. Prefer standard C++17 primitives (``std::thread``, ``std::mutex``, ``std::chrono``, ``std::filesystem::path``, ``std::optional``, ``std::unique_ptr`` / ``std::shared_ptr``) over legacy OS or custom wrappers.

@@ -9,7 +9,6 @@
 #include <thread>
 
 #include <cisstCommon/cmnPortability.h>
-#include <cisstCommon/cmnPrintf.h>
 #include <cisstOSAbstraction/osaSleep.h>
 #include <cisstOSAbstraction/osaStopwatch.h>
 #include <cisstOSAbstraction/osaThreadSignal.h>

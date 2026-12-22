@@ -99,24 +99,20 @@
 #ifdef CMN_DECLARE_SERVICES
 #undef CMN_DECLARE_SERVICES
 #endif
-#define CMN_DECLARE_SERVICES(hasDynamicCreation, lod) \
+#define CMN_DECLARE_SERVICES(hasDynamicCreation) \
     public: \
       enum {HAS_DYNAMIC_CREATION = hasDynamicCreation}; \
-      enum {InitialLoD = lod}; \
       static cmnClassServicesBase * ClassServices(void); \
       const cmnClassServicesBase * Services(void) const override; \
     private: \
       static cmnClassServicesBase * ClassServicesPointer;
 
-
-
 #ifdef CMN_DECLARE_SERVICES_EXPORT
 #undef CMN_DECLARE_SERVICES_EXPORT
 #endif
-#define CMN_DECLARE_SERVICES_EXPORT(hasDynamicCreation, lod) \
+#define CMN_DECLARE_SERVICES_EXPORT(hasDynamicCreation) \
     public: \
       enum {HAS_DYNAMIC_CREATION = hasDynamicCreation}; \
-      enum {InitialLoD = lod}; \
       CISST_EXPORT static cmnClassServicesBase * ClassServices(void); \
       CISST_EXPORT const cmnClassServicesBase * Services(void) const override; \
     private: \
@@ -126,16 +122,15 @@
 #undef CMN_DECLARE_SERVICES_EXPORT_ALWAYS
 #endif
 #if WIN32 && _MSC_VER && CISST_DLL
-#define CMN_DECLARE_SERVICES_EXPORT_ALWAYS(hasDynamicCreation, lod) \
+#define CMN_DECLARE_SERVICES_EXPORT_ALWAYS(hasDynamicCreation) \
     public: \
       enum {HAS_DYNAMIC_CREATION = hasDynamicCreation}; \
-      enum {InitialLoD = lod}; \
       _declspec(dllexport) static cmnClassServicesBase * ClassServices(void); \
       _declspec(dllexport) const cmnClassServicesBase * Services(void) const override; \
     private: \
       static cmnClassServicesBase * ClassServicesPointer;
 #else
-#define CMN_DECLARE_SERVICES_EXPORT_ALWAYS(hasDynamicCreation, lod) CMN_DECLARE_SERVICES_EXPORT(hasDynamicCreation, lod)
+#define CMN_DECLARE_SERVICES_EXPORT_ALWAYS(hasDynamicCreation) CMN_DECLARE_SERVICES_EXPORT(hasDynamicCreation)
 #endif
 
 //@}
@@ -245,7 +240,7 @@ template<> \
 cmnClassServicesBase * cmnClassServicesInstantiate<className>(void) \
 { \
     static cmnClassServices<className::HAS_DYNAMIC_CREATION, className, argType> \
-        classServices(#className, &typeid(className), parentServices, LIBRARY_NAME_FOR_CISST_REGISTER, className::InitialLoD); \
+        classServices(#className, &typeid(className), parentServices, LIBRARY_NAME_FOR_CISST_REGISTER); \
     return static_cast<cmnClassServicesBase *>(&classServices); \
 } \
 static cmnClassServicesBase * className##ClassServicesPointer = className::ClassServices();
@@ -265,7 +260,7 @@ template<> \
 cmnClassServicesBase * cmnClassServicesInstantiate<className>(void) \
 { \
     static cmnClassServices<className::HAS_DYNAMIC_CREATION, className, argType> \
-        classServices(#className, &typeid(className), parentServices, LIBRARY_NAME_FOR_CISST_REGISTER, className::InitialLoD); \
+        classServices(#className, &typeid(className), parentServices, LIBRARY_NAME_FOR_CISST_REGISTER); \
     return static_cast<cmnClassServicesBase *>(&classServices); \
 } \
 template<> \

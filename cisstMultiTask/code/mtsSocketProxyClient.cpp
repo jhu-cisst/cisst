@@ -119,7 +119,7 @@ public:
     void ExecuteSerialized(const std::string &argString)
     {
         if (!CallerEvent) {
-            CMN_LOG_RUN_WARNING << "EventReceiverWriteProxy: CallerEvent is NULL" << std::endl;
+            cmnLog::Logger()->warn("EventReceiverWriteProxy: CallerEvent is NULL");
         }
         if (arg && Serializer->DeSerialize(argString, *arg)) {
             if (CallerEvent) {
@@ -129,14 +129,13 @@ public:
         else {
             mtsExecutionResultProxy resultProxy;
             if (!Serializer->DeSerialize(argString, resultProxy)) {
-                CMN_LOG_RUN_ERROR << "EventReceiverWriteProxy: failed to deserialize execution result" << std::endl;
+                cmnLog::Logger()->error("EventReceiverWriteProxy: failed to deserialize execution result");
                 resultProxy = mtsExecutionResult(mtsExecutionResult::DESERIALIZATION_ERROR);
             }
             mtsExecutionResult result(resultProxy.GetData());
             if (arg) {
                 if (result.Value() == mtsExecutionResult::COMMAND_SUCCEEDED) {
-                    CMN_LOG_RUN_WARNING << "EventReceiverWriteProxy: got COMMAND_SUCCEEDED instead of arg of type "
-                                        << arg->Services()->GetName() << std::endl;
+                    cmnLog::Logger()->warn("EventReceiverWriteProxy: got COMMAND_SUCCEEDED instead of arg of type {}", arg->Services()->GetName());
                 }
                 arg->SetValid(false);
                 if (CallerEvent) {
@@ -145,7 +144,7 @@ public:
             }
             else {
                 if (result.Value() == mtsExecutionResult::COMMAND_QUEUED) {
-                    CMN_LOG_RUN_ERROR << "EventReceiverWriteProxy: got unexpected COMMAND_QUEUED" << std::endl;
+                    cmnLog::Logger()->error("EventReceiverWriteProxy: got unexpected COMMAND_QUEUED");
                 }
                 if (CallerEvent) {
                     CallerEvent->Execute(resultProxy, MTS_NOT_BLOCKING);
@@ -247,7 +246,7 @@ public:
     void Method(void)
     {
         if ((Handle[0] != ' ') || (Handle[1] != 'V')) {
-            CMN_LOG_RUN_ERROR << "CommandWrapperVoid: invalid handle = " << Handle[1] << std::endl;
+            cmnLog::Logger()->error("CommandWrapperVoid: invalid handle = {}", Handle[1]);
             return;
         }
         Receiver->SetArg(0);
@@ -282,7 +281,7 @@ public:
     void Method(const mtsGenericObject &arg)
     {
         if ((Handle[0] != ' ') || (Handle[1] != 'W')) {
-            CMN_LOG_RUN_ERROR << "CommandWrapperWrite: invalid handle = " << Handle[1] << std::endl;
+            cmnLog::Logger()->error("CommandWrapperWrite: invalid handle = {}", Handle[1]);
             return;
         }
         std::string sendBuffer;
@@ -325,7 +324,7 @@ public:
     bool Method(mtsGenericObject &arg) const
     {
         if ((Handle[0] != ' ') || ((Handle[1] != 'R') && (Handle[1] != 'I'))) {
-            CMN_LOG_RUN_ERROR << "CommandWrapperRead: invalid handle = " << Handle[1] << std::endl;
+            cmnLog::Logger()->error("CommandWrapperRead: invalid handle = {}", Handle[1]);
             return false;
         }
         Receiver->SetArg(&arg);
@@ -359,7 +358,7 @@ public:
     bool Method(const mtsGenericObject &arg1, mtsGenericObject &arg2) const
     {
         if ((Handle[0] != ' ') || (Handle[1] != 'Q')) {
-            CMN_LOG_RUN_ERROR << "CommandWrapperQualifiedRead: invalid handle = " << Handle[1] << std::endl;
+            cmnLog::Logger()->error("CommandWrapperQualifiedRead: invalid handle = {}", Handle[1]);
             return false;
         }
         Receiver->SetArg(&arg2);
@@ -399,7 +398,7 @@ public:
     void Method(mtsGenericObject &arg)
     {
         if ((Handle[0] != ' ') || (Handle[1] != 'r')) {
-            CMN_LOG_RUN_ERROR << "CommandWrapperVoidReturn: invalid handle = " << Handle[1] << std::endl;
+            cmnLog::Logger()->error("CommandWrapperVoidReturn: invalid handle = {}", Handle[1]);
             return;
         }
         Receiver->SetArg(&arg);
@@ -436,7 +435,7 @@ public:
     void Method(const mtsGenericObject &arg1, mtsGenericObject &arg2)
     {
         if ((Handle[0] != ' ') || (Handle[1] != 'q')) {
-            CMN_LOG_RUN_ERROR << "CommandWrapperWriteReturn: invalid handle = " << Handle[1] << std::endl;
+            cmnLog::Logger()->error("CommandWrapperWriteReturn: invalid handle = {}", Handle[1]);
             return;
         }
         Receiver->SetArg(&arg2);
@@ -642,7 +641,7 @@ bool MulticastCommandVoidProxy::AddCommand(mtsMulticastCommandVoid::BaseType * c
 {
     if (mtsMulticastCommandVoid::AddCommand(command)) {
         if (Commands.size() == 1) {
-            CMN_LOG_RUN_VERBOSE << "MulticastCommandVoidProxy: enabling event " << GetName() << std::endl;
+            cmnLog::Logger()->info("MulticastCommandVoidProxy: enabling event {}", GetName());
             CommandHandle handle('V', this);
             char handleBuf[CommandHandle::COMMAND_HANDLE_STRING_SIZE];
             handle.ToString(handleBuf);
@@ -657,7 +656,7 @@ bool MulticastCommandVoidProxy::RemoveCommand(mtsMulticastCommandVoid::BaseType 
 {
     if (mtsMulticastCommandVoid::RemoveCommand(command)) {
         if (Commands.size() == 0) {
-            CMN_LOG_RUN_VERBOSE << "MulticastCommandVoidProxy: disabling event " << GetName() << std::endl;
+            cmnLog::Logger()->info("MulticastCommandVoidProxy: disabling event {}", GetName());
             CommandHandle handle('V', this);
             char handleBuf[CommandHandle::COMMAND_HANDLE_STRING_SIZE];
             handle.ToString(handleBuf);
@@ -698,7 +697,7 @@ MulticastCommandWriteProxy::MulticastCommandWriteProxy(const std::string &name, 
     : mtsMulticastCommandWriteBase(name), argSerialized(argPrototypeSerialized), arg(0), Proxy(proxy)
 {
     if (!CreateArg()) {
-        CMN_LOG_INIT_ERROR << "MulticastCommandWriteProxy: could not deserialize argument prototype" << std::endl;
+        cmnLog::Logger()->error("MulticastCommandWriteProxy: could not deserialize argument prototype");
     }
 }
 
@@ -717,7 +716,7 @@ bool MulticastCommandWriteProxy::CreateArg(void)
             if (arg)
                 SetArgumentPrototype(arg);
         }  catch (const std::runtime_error &e) {
-            CMN_LOG_RUN_ERROR << "MulticastCommandWriteProxy::CreateArg: DeSerialization failed: " << e.what() << std::endl;
+            cmnLog::Logger()->error("MulticastCommandWriteProxy::CreateArg: DeSerialization failed: {}", e.what());
         }
     }
     return (arg != 0);
@@ -730,7 +729,7 @@ bool MulticastCommandWriteProxy::AddCommand(mtsMulticastCommandWriteBase::BaseTy
     CreateArg();
     if (mtsMulticastCommandWriteBase::AddCommand(command)) {
         if (Commands.size() == 1) {
-            CMN_LOG_RUN_VERBOSE << "MulticastCommandWriteProxy: enabling event " << GetName() << std::endl;
+            cmnLog::Logger()->info("MulticastCommandWriteProxy: enabling event {}", GetName());
             CommandHandle handle('W', this);
             char handleBuf[CommandHandle::COMMAND_HANDLE_STRING_SIZE];
             handle.ToString(handleBuf);
@@ -745,7 +744,7 @@ bool MulticastCommandWriteProxy::RemoveCommand(mtsMulticastCommandWriteBase::Bas
 {
     if (mtsMulticastCommandWriteBase::RemoveCommand(command)) {
         if (Commands.size() == 0) {
-            CMN_LOG_RUN_VERBOSE << "MulticastCommandWriteProxy: disabling event " << GetName() << std::endl;
+            cmnLog::Logger()->info("MulticastCommandWriteProxy: disabling event {}", GetName());
             CommandHandle handle('W', this);
             char handleBuf[CommandHandle::COMMAND_HANDLE_STRING_SIZE];
             handle.ToString(handleBuf);
@@ -864,7 +863,7 @@ void mtsSocketProxyClient::CheckForEvents(double timeoutInSec)
                       if (commandVoid)
                           commandVoid->Execute(MTS_NOT_BLOCKING);
                       else
-                          CMN_LOG_CLASS_RUN_ERROR << "MulticastCommandVoidProxy dynamic cast failed" << std::endl;
+                          this->Logger()->error("MulticastCommandVoidProxy dynamic cast failed");
                       break;
                   case 'W':
                       commandWrite = dynamic_cast<MulticastCommandWriteProxy *>(commandBase);
@@ -876,20 +875,19 @@ void mtsSocketProxyClient::CheckForEvents(double timeoutInSec)
                           if (commandWriteInternal)
                               commandWriteInternal->Execute(mtsStdString(inputArgString), MTS_NOT_BLOCKING);
                           else
-                              CMN_LOG_CLASS_RUN_ERROR << "MulticastCommandWriteProxy dynamic cast failed" << std::endl;
+                              this->Logger()->error("MulticastCommandWriteProxy dynamic cast failed");
                       }
                       break;
                   default:
-                      CMN_LOG_CLASS_RUN_ERROR << "Received invalid event handle, type = " << handle.cmdType << std::endl;
+                      this->Logger()->error("Received invalid event handle, type = {}", handle.cmdType);
                 }
             }
             catch (const std::runtime_error &e) {
-                CMN_LOG_CLASS_RUN_ERROR << "Exception while using command handle for type " << handle.cmdType
-                                        << ", addr = " << std::hex << handle.addr << ": " << e.what() << std::endl;
+                this->Logger()->error("Exception while using command handle for type {}, addr = {}{}: {}", handle.cmdType, std::hex, handle.addr, e.what());
             }
         }
         else
-            CMN_LOG_CLASS_RUN_ERROR << "Received invalid data: " << inputArgString << std::endl;
+            this->Logger()->error("Received invalid data: {}", inputArgString);
     }
 }
 
@@ -926,7 +924,7 @@ bool mtsSocketProxyClient::WaitForResponse(double timeoutInSec)
     // If LocalWaiting is initially false, it is probably an error; but it could be due to a
     // race condition, in which case it is not an error.
     if (!LocalWaiting) {
-        CMN_LOG_CLASS_RUN_WARNING << "WaitForResponse, LocalWaiting is false on entry" << std::endl;
+        this->Logger()->warn("WaitForResponse, LocalWaiting is false on entry");
     }
     const auto start_time = std::chrono::steady_clock::now();
     const auto end_time = start_time + std::chrono::duration<double>(timeoutInSec);
@@ -936,7 +934,7 @@ bool mtsSocketProxyClient::WaitForResponse(double timeoutInSec)
         timeout = (end_time - std::chrono::steady_clock::now()).count();
     }
     if (LocalWaiting) {
-        CMN_LOG_CLASS_RUN_ERROR << "WaitForResponse timed out, timeout = " << timeoutInSec << std::endl;
+        this->Logger()->error("WaitForResponse timed out, timeout = {}", timeoutInSec);
     }
     return !LocalWaiting;
 }
@@ -957,16 +955,14 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
     LocalWaiting = true;
     if (GetInitData.Method(ServerData) && WaitForResponse(3.0)) {
         if (ServerData.InterfaceVersion() != mtsSocketProxy::SOCKET_PROXY_VERSION) {
-            CMN_LOG_CLASS_RUN_WARNING << "Client interface version = " << mtsSocketProxy::SOCKET_PROXY_VERSION
-                                      << ", Server interface version = " << ServerData.InterfaceVersion() << std::endl;
+            this->Logger()->warn("Client interface version = {}, Server interface version = {}", mtsSocketProxy::SOCKET_PROXY_VERSION, ServerData.InterfaceVersion());
         }
         if (ServerData.PacketSize() != mtsSocketProxy::SOCKET_PROXY_PACKET_SIZE) {
-            CMN_LOG_CLASS_RUN_WARNING << "Client packet size = " << mtsSocketProxy::SOCKET_PROXY_PACKET_SIZE
-                                      << ", Server packet size = " << ServerData.PacketSize() << std::endl;
+            this->Logger()->warn("Client packet size = {}, Server packet size = {}", mtsSocketProxy::SOCKET_PROXY_PACKET_SIZE, ServerData.PacketSize());
         }
     }
     else {
-        CMN_LOG_CLASS_RUN_WARNING << "GetInitData failed" << std::endl;
+        this->Logger()->warn("GetInitData failed");
         return false;
     }
 
@@ -990,7 +986,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
     GetInterfaceDescription.SetCallerEvent(localUnblockingCommand);
     LocalWaiting = true;
     if (!GetInterfaceDescription.Method(descProxy) || !WaitForResponse(3.0)) {
-        CMN_LOG_CLASS_RUN_ERROR << "GetInterfaceDescription failed" << std::endl;
+        this->Logger()->error("GetInterfaceDescription failed");
         return false;
     }
     mtsInterfaceProvidedDescription & providedInterfaceDescription(descProxy.GetData());
@@ -998,7 +994,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
     // Create a local provided interface
     mtsInterfaceProvided * providedInterface = AddInterfaceProvided(providedInterfaceName);
     if (!providedInterface) {
-        CMN_LOG_CLASS_INIT_ERROR << "CreateClientProxy: failed to add provided interface: " << providedInterfaceName << std::endl;
+        this->Logger()->error("CreateClientProxy: failed to add provided interface: {}", providedInterfaceName);
         return false;
     }
 
@@ -1016,7 +1012,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         if (GetHandleVoid.Method(mtsStdString(commandName), handleSerialized) && WaitForResponse(2.0))
             wrapper->SetHandle(handleSerialized);
         else
-            CMN_LOG_CLASS_INIT_ERROR << "Could not get handle for void command " << commandName << std::endl;
+            this->Logger()->error("Could not get handle for void command {}", commandName);
         // Make sure that queuedCommand gets deleted
         mtsCommandQueuedVoidProxy *queuedCommand = new mtsCommandQueuedVoidProxy(commandName, wrapper, 0, 0);
         providedInterface->AddCommandVoid(queuedCommand);
@@ -1032,7 +1028,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         if (GetHandleWrite.Method(mtsStdString(cmd.Name), handleSerialized) && WaitForResponse(2.0))
             wrapper->SetHandle(handleSerialized);
         else
-            CMN_LOG_CLASS_INIT_ERROR << "Could not get handle for write command " << cmd.Name << std::endl;
+            this->Logger()->error("Could not get handle for write command {}", cmd.Name);
         std::stringstream argStream(cmd.ArgumentPrototypeSerialized);
         cmnDeSerializer deserializer(argStream);
         mtsGenericObject *arg = 0;
@@ -1040,8 +1036,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }
         catch (const std::runtime_error &e) {
-            CMN_LOG_CLASS_INIT_WARNING << "Failed to deserialize arg prototype for write command " << cmd.Name
-                                       << ": " << e.what() << std::endl;
+            this->Logger()->warn("Failed to deserialize arg prototype for write command {}: {}", cmd.Name, e.what());
         }
         // Make sure that queuedCommand gets deleted
         mtsCommandQueuedWriteProxy *queuedCommand = new mtsCommandQueuedWriteProxy(cmd.Name, wrapper, arg, 0, 0);
@@ -1058,7 +1053,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         if (GetHandleRead.Method(mtsStdString(cmd.Name), handleSerialized) && WaitForResponse(2.0))
             wrapper->SetHandle(handleSerialized);
         else
-            CMN_LOG_CLASS_INIT_ERROR << "Could not get handle for read command " << cmd.Name << std::endl;
+            this->Logger()->error("Could not get handle for read command {}", cmd.Name);
         std::stringstream argStream(cmd.ArgumentPrototypeSerialized);
         cmnDeSerializer deserializer(argStream);
         mtsGenericObject *arg = 0;
@@ -1066,8 +1061,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }
         catch (const std::runtime_error &e) {
-            CMN_LOG_CLASS_INIT_WARNING << "Failed to deserialize arg prototype for read command " << cmd.Name
-                                       << ": " << e.what() << std::endl;
+            this->Logger()->warn("Failed to deserialize arg prototype for read command {}: {}", cmd.Name, e.what());
         }
         // Make sure that queuedCommand gets deleted
         mtsCommandQueuedReadProxy *queuedCommand = new mtsCommandQueuedReadProxy(cmd.Name, wrapper, arg, 0, 0);
@@ -1084,7 +1078,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         if (GetHandleQualifiedRead.Method(mtsStdString(cmd.Name), handleSerialized) && WaitForResponse(2.0))
             wrapper->SetHandle(handleSerialized);
         else
-            CMN_LOG_CLASS_INIT_ERROR << "Could not get handle for qualified read command " << cmd.Name << std::endl;
+            this->Logger()->error("Could not get handle for qualified read command {}", cmd.Name);
         std::stringstream argStream(cmd.Argument1PrototypeSerialized+cmd.Argument2PrototypeSerialized);
         cmnDeSerializer deserializer(argStream);
         mtsGenericObject *arg1 = 0;
@@ -1095,8 +1089,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
             arg2 = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }
         catch (const std::runtime_error &e) {
-            CMN_LOG_CLASS_INIT_WARNING << "Failed to deserialize arg prototypes for qualified read command " << cmd.Name
-                                       << ": " << e.what() << std::endl;
+            this->Logger()->warn("Failed to deserialize arg prototypes for qualified read command {}: {}", cmd.Name, e.what());
         }
         // Make sure that queuedCommand gets deleted
         mtsCommandQueuedQualifiedReadProxy *queuedCommand = new mtsCommandQueuedQualifiedReadProxy(cmd.Name, wrapper, arg1, arg2, 0, 0);
@@ -1113,7 +1106,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         if (GetHandleVoidReturn.Method(mtsStdString(cmd.Name), handleSerialized) && WaitForResponse(2.0))
             wrapper->SetHandle(handleSerialized);
         else
-            CMN_LOG_CLASS_INIT_ERROR << "Could not get handle for void return command " << cmd.Name << std::endl;
+            this->Logger()->error("Could not get handle for void return command {}", cmd.Name);
         std::stringstream argStream(cmd.ResultPrototypeSerialized);
         cmnDeSerializer deserializer(argStream);
         mtsGenericObject *arg = 0;
@@ -1121,8 +1114,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }
         catch (const std::runtime_error &e) {
-            CMN_LOG_CLASS_INIT_WARNING << "Failed to deserialize arg prototype for void return command " << cmd.Name
-                                       << ": " << e.what() << std::endl;
+            this->Logger()->warn("Failed to deserialize arg prototype for void return command {}: {}", cmd.Name, e.what());
         }
         // Make sure that queuedCommand gets deleted
         mtsCommandQueuedVoidReturnProxy *queuedCommand = new mtsCommandQueuedVoidReturnProxy(cmd.Name, wrapper, arg, 0, 0);
@@ -1139,7 +1131,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         if (GetHandleWriteReturn.Method(mtsStdString(cmd.Name), handleSerialized) && WaitForResponse(2.0))
             wrapper->SetHandle(handleSerialized);
         else
-            CMN_LOG_CLASS_INIT_ERROR << "Could not get handle for write return command " << cmd.Name << std::endl;
+            this->Logger()->error("Could not get handle for write return command {}", cmd.Name);
         std::stringstream argStream(cmd.ArgumentPrototypeSerialized+cmd.ResultPrototypeSerialized);
         cmnDeSerializer deserializer(argStream);
         mtsGenericObject *arg1 = 0;
@@ -1150,8 +1142,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
             arg2 = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }
         catch (const std::runtime_error &e) {
-            CMN_LOG_CLASS_INIT_WARNING << "Failed to deserialize arg prototypes for write return command " << cmd.Name
-                                       << ": " << e.what() << std::endl;
+            this->Logger()->warn("Failed to deserialize arg prototypes for write return command {}: {}", cmd.Name, e.what());
         }
         // Make sure that queuedCommand gets deleted
         mtsCommandQueuedWriteReturnProxy *queuedCommand = new mtsCommandQueuedWriteReturnProxy(cmd.Name, wrapper, arg1, arg2, 0, 0);
@@ -1195,7 +1186,7 @@ void mtsSocketProxyClient::EventEnable(const std::string &eventName, const char 
     if (EventEnableCommand)
         EventEnableCommand->Execute(mtsStdString(handleAndName), MTS_NOT_BLOCKING);
     else
-        CMN_LOG_CLASS_RUN_ERROR << "EventEnable: null command pointer" << std::endl;
+        this->Logger()->error("EventEnable: null command pointer");
 }
 
 void mtsSocketProxyClient::EventDisable(const std::string &eventName, const char *handle)
@@ -1205,5 +1196,5 @@ void mtsSocketProxyClient::EventDisable(const std::string &eventName, const char
     if (EventDisableCommand)
         EventDisableCommand->Execute(mtsStdString(handleAndName), MTS_NOT_BLOCKING);
     else
-        CMN_LOG_CLASS_RUN_ERROR << "EventDisable: null command pointer" << std::endl;
+        this->Logger()->error("EventDisable: null command pointer");
 }

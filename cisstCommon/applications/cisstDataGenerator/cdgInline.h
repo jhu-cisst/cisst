@@ -15,7 +15,7 @@
 
 class cdgInline: public cdgScope
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_LOD_RUN_ERROR);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     friend class cdgGlobal;
     friend class cdgClass;

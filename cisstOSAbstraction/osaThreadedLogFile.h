@@ -23,7 +23,7 @@
 
 /*! \brief
   
-   \sa C++ manual on basic_ostream and basic_streambuf, cmnLogger
+   \sa C++ manual on basic_ostream and basic_streambuf, cmnLog
  */
 template<class _element, class _trait = std::char_traits<_element> >
 class osaThreadedLogFileStreambuf: public std::basic_streambuf<_element, _trait>

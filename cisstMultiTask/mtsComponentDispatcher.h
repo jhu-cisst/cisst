@@ -27,7 +27,7 @@
 template <class BaseClass, class ConstructorArgType>
 class CISST_EXPORT mtsComponentDispatcherBase : public BaseClass
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
     mtsFunctionVoid StartupEvent;
     mtsFunctionVoid RunPriorityEvent;

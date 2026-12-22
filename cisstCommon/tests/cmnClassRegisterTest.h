@@ -27,29 +27,26 @@
 
 class myGenericObject: public cmnGenericObject {
  public:
-    inline void Message(cmnLogLevel lod) {
-        CMN_LOG(lod) << "Function " << Services()->GetName() << ": " << cmnLogLevelToIndex(lod) << std::endl;
-        CMN_LOG_CLASS(lod) << cmnLogLevelToIndex(lod) << std::endl;
+    inline void Message(spdlog::level::level_enum level) {
+        cmnLog::Logger()->log(level, "Function {}: {}", Services()->GetName(), static_cast<int>(level));
+        this->Logger()->log(level, "{}", static_cast<int>(level));
     }
 };
 
 class TestA: public myGenericObject {
-    /* register this class with default mask */
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 public:
 };
 CMN_DECLARE_SERVICES_INSTANTIATION(TestA);
 
 class TestB : public myGenericObject {
-    /* register this class with mask CMN_LOG_ALLOW_VERBOSE */
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_VERBOSE);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 public:
 };
 CMN_DECLARE_SERVICES_INSTANTIATION(TestB);
 
 class TestC : public myGenericObject {
-    /* register this class with mask CMN_LOG_ALLOW_DEBUG */
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEBUG);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 public:
 };
 CMN_DECLARE_SERVICES_INSTANTIATION(TestC);
@@ -60,8 +57,7 @@ public:
 };
 
 class TestC2: public TestC {
-    /* register this class with a mas CMN_LOG_ALLOW_RUN_ERROR */
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_WARNINGS);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 public:
     unsigned int Size;
     double * Elements;
@@ -90,8 +86,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(TestC2);
 
 template <int _x, int _y>
 class TestD: public cmnGenericObject {
-    /* register these classes with mask */
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_ALL);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 public:
     enum {X = _x};
     enum {Y = _y};

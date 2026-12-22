@@ -10,25 +10,19 @@
 CMN_IMPLEMENT_SERVICES(cmnXMLPath);
 
 #include <cisstCommon/cmnAssert.h>
-#include <cisstCommon/cmnPrintf.h>
+#include <cisstCommon/cmnLog.h>
 
+#include <cstdio>
 #include <limits>
 
 // common to libxml2 and Qt implementations
 class cmnXMLPathDataBase
 {
 public:
-    // to allow log to be associate to owner class
-    const cmnClassServicesBase * OwnerServices;
+    std::shared_ptr<spdlog::logger> LoggerPtr;
 
-    // methods use to emulate the cmnGenericObject interface used by
-    // CMN_LOG_CLASS macros.
-    inline const cmnClassServicesBase * Services(void) const {
-        return this->OwnerServices;
-    }
-
-    inline cmnLogger::StreamBufType * GetLogMultiplexer(void) const {
-        return cmnLogger::GetMultiplexer();
+    inline const std::shared_ptr<spdlog::logger> & Logger(void) const {
+        return this->LoggerPtr ? this->LoggerPtr : cmnLog::Logger();
     }
 
     // string to hold all errors
@@ -103,11 +97,11 @@ public:
         this->Document = new QDomDocument(docName.c_str());
         this->File = new QFile(filename);
         if (!this->File->open(QIODevice::ReadOnly | QIODevice::Text)) {
-            CMN_LOG_CLASS_INIT_ERROR << "SetInputSource (Qt): an error occured while opening \"" << filename << "\"" << std::endl;
+            this->Logger()->error("SetInputSource (Qt): an error occured while opening \"{}\"", filename);
             return;
         }
         if (!this->Document->setContent(this->File)) {
-            CMN_LOG_CLASS_INIT_ERROR << "SetInputSource (Qt): an error occured while loading \"" << filename << "\"" << std::endl;
+            this->Logger()->error("SetInputSource (Qt): an error occured while loading \"{}\"", filename);
             this->File->close();
             return;
         }
@@ -120,19 +114,16 @@ public:
         std::string url = "file://";
         url.append(filename);
         if (!schema.load(QUrl(url.c_str()))) {
-            CMN_LOG_CLASS_INIT_ERROR << "ValidateWithSchema (Qt): the schema cannot be loaded \""
-                                     << filename << "\"" << std::endl;
+            this->Logger()->error("ValidateWithSchema (Qt): the schema cannot be loaded \"{}\"", filename);
         }
         if (!schema.isValid()) {
-            CMN_LOG_CLASS_INIT_ERROR << "ValidateWithSchema (Qt): the schema itself is not valid \""
-                                     << filename << "\"" << std::endl;
+            this->Logger()->error("ValidateWithSchema (Qt): the schema itself is not valid \"{}\"", filename);
             return false;
         }
         QXmlSchemaValidator validator(schema);
         validator.setMessageHandler(&MessageHandler);
         if (!validator.validate(this->Document->toByteArray())) {
-            CMN_LOG_CLASS_RUN_ERROR << "ValidateWithSchema: using schema \"" << filename << "\", Qt reported: " << std::endl
-                                    << this->Errors;
+            this->Logger()->error("ValidateWithSchema: using schema \"{}\", Qt reported:\n{}", filename, this->Errors);
             return false;
         }
         return true;
@@ -156,7 +147,7 @@ public:
         message += ", ";
         message += sourceLocation.uri().toString().toStdString();
         message += "\n";
-        CMN_LOG_CLASS_RUN_DEBUG << "AppendToErrors: received: " << message;
+        this->Logger()->debug("AppendToErrors: received: {}", message);
         this->Errors += message;
     }
 
@@ -164,7 +155,7 @@ public:
     {
         std::ofstream file(filename);
         if (!file) {
-            CMN_LOG_CLASS_INIT_ERROR << "SaveAs (Qt): failed to open file \"" << filename << "\"" << std::endl;
+            this->Logger()->error("SaveAs (Qt): failed to open file \"{}\"", filename);
             return false;
         }
         file << this->Document->toString().toStdString();
@@ -213,27 +204,26 @@ public:
         qquery.setFocus(this->Document->toString());
         qquery.setQuery(query);
         if (!qquery.isValid()) {
-            CMN_LOG_CLASS_RUN_ERROR << "GetXMLValueStdString (Qt): invalid query [" << query << "]" << std::endl;
+            this->Logger()->error("GetXMLValueStdString (Qt): invalid query [{}]", query);
             return false;
         }
         qquery.evaluateTo(&results);
         if (results.hasError()) {
-            CMN_LOG_CLASS_RUN_ERROR << "GetXMLValueStdString (Qt): query result has errors [" << query << "]" << std::endl;
+            this->Logger()->error("GetXMLValueStdString (Qt): query result has errors [{}]", query);
             return false;
         }
         bool attributeFound = false;
         for (QXmlItem result = results.next(); !result.isNull(); result = results.next()) {
             storage = result.toAtomicValue().toString().toStdString();
             attributeFound = true;
-            CMN_LOG_CLASS_RUN_VERBOSE << "GetXMLValueStdString (Qt): query [" << query
-                                      << "]  Content [" << storage << "]" << std::endl;
+            this->Logger()->debug("GetXMLValueStdString (Qt): query [{}] Content [{}]", query, storage);
         }
         return attributeFound;
     }
 
-    bool SetXMLValueStdString(const char * context, const char * XPath, const std::string & storage)
+    bool SetXMLValueStdString(const char * CMN_UNUSED(context), const char * CMN_UNUSED(XPath), const std::string & CMN_UNUSED(storage))
     {
-        CMN_LOG_CLASS_INIT_ERROR << "SetXMLValueStdString: not implemented for Qt yet " << CMN_LOG_DETAILS << std::endl;
+        this->Logger()->error("SetXMLValueStdString: not implemented for Qt yet");
         return false;
     }
 };
@@ -287,13 +277,13 @@ public:
     {
         this->Document = xmlParseFile(filename);
         if (this->Document == 0) {
-            CMN_LOG_CLASS_INIT_ERROR << "SetInputSource (libxml2): an error occured while parsing \"" << filename << "\"" << std::endl;
+            this->Logger()->error("SetInputSource (libxml2): an error occured while parsing \"{}\"", filename);
         }
         CMN_ASSERT(this->Document != 0);
 
         this->XPathContext = xmlXPathNewContext(this->Document);
         if (this->XPathContext == 0) {
-            CMN_LOG_CLASS_INIT_ERROR << "SetInputSource (libxml2): an error occured while parsing \"" << filename << "\"" << std::endl;
+            this->Logger()->error("SetInputSource (libxml2): an error occured while parsing \"{}\"", filename);
             xmlFreeDoc(this->Document);
         }
         CMN_ASSERT(this->XPathContext != 0);
@@ -305,35 +295,30 @@ public:
         this->Errors = "";
         xmlDocPtr schemaDoc = xmlReadFile(filename, NULL, XML_PARSE_NONET);
         if (schemaDoc == 0) {
-            CMN_LOG_CLASS_INIT_ERROR << "ValidateWithSchema (libxml2): the schema cannot be loaded or is not well-formed \""
-                                     << filename << "\"" << std::endl;
+            this->Logger()->error("ValidateWithSchema (libxml2): the schema cannot be loaded or is not well-formed \"{}\"", filename);
             return false;
         }
         xmlSchemaParserCtxtPtr parserContext = xmlSchemaNewDocParserCtxt(schemaDoc);
         if (parserContext == 0) {
-            CMN_LOG_CLASS_INIT_ERROR << "ValidateWithSchema (libxml2): unable to create a parser context for the schema \""
-                                     << filename << "\"" << std::endl;
+            this->Logger()->error("ValidateWithSchema (libxml2): unable to create a parser context for the schema \"{}\"", filename);
             xmlFreeDoc(schemaDoc);
             return false;
         }
         xmlSchemaPtr schema = xmlSchemaParse(parserContext);
         if (schema == 0) {
-            CMN_LOG_CLASS_INIT_ERROR << "ValidateWithSchema (libxml2): the schema itself is not valid \""
-                                     << filename << "\"" << std::endl;
+            this->Logger()->error("ValidateWithSchema (libxml2): the schema itself is not valid \"{}\"", filename);
             xmlSchemaFreeParserCtxt(parserContext);
             xmlFreeDoc(schemaDoc);
             return false;
         }
         xmlSchemaValidCtxtPtr validationContext = xmlSchemaNewValidCtxt(schema);
         if (validationContext == 0) {
-            CMN_LOG_CLASS_INIT_ERROR << "ValidateWithSchema (libxml2): unable to create a validation context for the schema \""
-                                     << filename << "\"" << std::endl;
+            this->Logger()->error("ValidateWithSchema (libxml2): unable to create a validation context for the schema \"{}\"", filename);
             xmlSchemaFree(schema);
             xmlSchemaFreeParserCtxt(parserContext);
             xmlFreeDoc(schemaDoc);
             return false;
         }
-        // xmlSchemaSetValidErrors(validationContext, (xmlValidityErrorFunc)fprintf, (xmlValidityWarningFunc)fprintf, stderr);
         xmlSchemaSetValidErrors(validationContext,
                                 (xmlValidityErrorFunc) cmnXMLPathErrorFunc,
                                 (xmlValidityWarningFunc) cmnXMLPathWarningFunc, this);
@@ -343,25 +328,25 @@ public:
         xmlSchemaFreeParserCtxt(parserContext);
         xmlFreeDoc(schemaDoc);
         if (!isValid) {
-            CMN_LOG_CLASS_RUN_ERROR << "ValidateWithSchema: using schema \"" << filename << "\", libxml2 reported: " << std::endl
-                                    << this->Errors;
+            this->Logger()->error("ValidateWithSchema: using schema \"{}\", libxml2 reported:\n{}", filename, this->Errors);
         }
         return isValid ? true : false;
     }
 
     void AppendToErrors(const std::string & prefix, const char * format, const char * message)
     {
-        std::stringstream stream;
-        stream << prefix << cmnPrintf(format) << message;
-        CMN_LOG_CLASS_RUN_DEBUG << "AppendToErrors: received: " << stream.str();
-        this->Errors += stream.str();
+        char formatted[1024];
+        std::snprintf(formatted, sizeof(formatted), format ? format : "%s", message ? message : "");
+        const std::string entry = prefix + formatted;
+        this->Logger()->debug("AppendToErrors: received: {}", entry);
+        this->Errors += entry;
     }
 
     // save to file
     bool SaveAs(const char * filename) const
     {
         if (xmlSaveFile(filename, this->Document) <= 0) {
-            CMN_LOG_CLASS_INIT_ERROR << "SaveAs (libxml2): failed to open file \"" << filename << "\"" << std::endl;
+            this->Logger()->error("SaveAs (libxml2): failed to open file \"{}\"", filename);
             return false;
         }
         return true;
@@ -426,15 +411,15 @@ public:
                     if (xmlCharPointer) {
                         storage.assign(reinterpret_cast<char *>(xmlCharPointer));
                         attributeFound = true;
-                        CMN_LOG_CLASS_RUN_VERBOSE << "QueryStdString (libxml2): query [" << query << "] Node name ["
-                                                  << currentNode->name << "] Content [" << storage << "]" << std::endl;
+                        this->Logger()->debug("QueryStdString (libxml2): query [{}] Node name [{}] Content [{}]",
+                                              query, reinterpret_cast<const char *>(currentNode->name), storage);
                         xmlFree(xmlCharPointer);
                     }
                 }
                 else {
                     currentNode = nodes->nodeTab[i];
-                    CMN_LOG_CLASS_RUN_WARNING << "QueryStdString (libxml2): node is not attribute node [" << query
-                                              << "] Node name [" << currentNode->name << "]" << std::endl;
+                    this->Logger()->warn("QueryStdString (libxml2): node is not attribute node [{}] Node name [{}]",
+                                         query, reinterpret_cast<const char *>(currentNode->name));
                 }
             }
             if (size == 0 && xpathObj->type == XPATH_NUMBER) {
@@ -445,8 +430,7 @@ public:
             }
         }
         if (!attributeFound) {
-            CMN_LOG_CLASS_RUN_VERBOSE << "QueryStdString (libxml2): no result for query [" << query
-                                      << "]" << std::endl;
+            this->Logger()->debug("QueryStdString (libxml2): no result for query [{}]", query);
             return false;
         }
         return true;
@@ -470,51 +454,24 @@ public:
             int size = (nodes)? nodes->nodeNr: 0;
             int i;
 
-            /*
-              NOTE: the nodes are processed in reverse order, i.e. reverse
-              document order because xmlNodeSetContent can actually
-              free up descendant of the node and such nodes may have
-              been selected too ! Handling in reverse order ensure
-              that descendant are accessed first, before they get
-              removed. Mixing XPath and modifications on a tree must
-              be done carefully !
-            */
             for (i = size - 1; i >= 0; i--) {
                 CMN_ASSERT(nodes->nodeTab[i] != 0);
                 if (nodes->nodeTab[i]->type == XML_ATTRIBUTE_NODE) {
                     xmlNodeSetContent(nodes->nodeTab[i], reinterpret_cast<const xmlChar *>(storage.c_str()));
-                    CMN_LOG_CLASS_RUN_VERBOSE << "SetXMLValueStdString (libxml2): write Xpath [" << XPath << "] Node name ["
-                                              << nodes->nodeTab[i]->name << "] Content [" << storage << "]" << std::endl;
+                    this->Logger()->debug("SetXMLValueStdString (libxml2): write Xpath [{}] Node name [{}] Content [{}]",
+                                          XPath, reinterpret_cast<const char *>(nodes->nodeTab[i]->name), storage);
                 }
-                /*
-                  All the elements returned by an XPath query are pointers to
-                  elements from the tree *except* namespace nodes where the XPath
-                  semantic is different from the implementation in libxml2 tree.
-                  As a result when a returned node set is freed when
-                  xmlXPathFreeObject() is called, that routine must check the
-                  element type. But node from the returned set may have been removed
-                  by xmlNodeSetContent() resulting in access to freed data.
-                  This can be exercised by running
-                  valgrind xpath2 test3.xml '//discarded' discarded
-
-                  There is 2 ways around it:
-                  - make a copy of the pointers to the nodes from the result set
-                    then call xmlXPathFreeObject() and then modify the nodes
-                  - remove the reference to the modified nodes from the node set
-                    as they are processed, if they are not namespace nodes.
-                */
                 else if (nodes->nodeTab[i]->type != XML_NAMESPACE_DECL) {
                     nodes->nodeTab[i] = 0;
                 } else {
                     currentNode = nodes->nodeTab[i];
-                    CMN_LOG_CLASS_RUN_WARNING << "SetXMLValueStdString (libxml2): node is not attribute node [" << XPath
-                                              << "] Node name [" << currentNode->name << "]" << std::endl;
+                    this->Logger()->warn("SetXMLValueStdString (libxml2): node is not attribute node [{}] Node name [{}]",
+                                         XPath, reinterpret_cast<const char *>(currentNode->name));
                 }
             }
             return true;
         }
-        CMN_LOG_CLASS_RUN_WARNING << "SetXMLValueStdString (libxml2): enable to match the location path [" << XPath
-                                  << "]" << std::endl;
+        this->Logger()->warn("SetXMLValueStdString (libxml2): unable to match the location path [{}]", XPath);
         return false;
     }
 };
@@ -540,9 +497,8 @@ void cmnXMLPathWarningFunc(void * context, const char * format, const char * mes
 cmnXMLPath::cmnXMLPath():
     Data(0)
 {
-    // create internal data and set pointers to services to control log
     this->Data = new cmnXMLPathData();
-    this->Data->OwnerServices = this->Services();
+    this->Data->LoggerPtr = this->Logger();
 }
 
 
@@ -600,8 +556,7 @@ void cmnXMLPath::PrintValue(std::ostream & outputStream, const char * context, c
 {
     std::string str;
     if (GetXMLValue(context, XPath, str) == false) {
-        CMN_LOG_CLASS_RUN_WARNING << "PrintValue: no nodes matched the location path [" << XPath
-                                  << "]" << std::endl;
+        this->Logger()->warn("PrintValue: no nodes matched the location path [{}]", XPath);
     } else {
         outputStream << str << std::endl;
     }
@@ -712,10 +667,7 @@ bool cmnXMLPath::Query(const char * query, int & value)
 
 bool cmnXMLPath::SetXMLValue(const char * context, const char * XPath, const int & value)
 {
-    std::stringstream storage;
-    // this way we can control the printing format.
-    storage << cmnPrintf("%d") << value;
-    return this->Data->SetXMLValueStdString(context, XPath, storage.str());
+    return this->Data->SetXMLValueStdString(context, XPath, fmt::format("{}", value));
 }
 
 
@@ -773,21 +725,17 @@ bool cmnXMLPath::Query(const char * query, double & value)
 
 bool cmnXMLPath::SetXMLValue(const char * context, const char * XPath, const double & value)
 {
-    std::stringstream storage;
-    // treat infinity cases
+    std::string storage;
     if (value == std::numeric_limits<double>::infinity()) {
-        storage << "INF";
+        storage = "INF";
     } else if (value == -1.0 * std::numeric_limits<double>::infinity()) {
-        storage << "-INF";
+        storage = "-INF";
+    } else if (fabs(value) < 1e-3) {
+        storage = fmt::format("{:g}", value);
     } else {
-        // this way we can control the printing size.
-        if (fabs(value) < 1e-3) {
-            storage << cmnPrintf("%g") << value;
-        } else {
-            storage << cmnPrintf("%f") << value;
-        }
+        storage = fmt::format("{:f}", value);
     }
-    return this->Data->SetXMLValueStdString(context, XPath, storage.str());
+    return this->Data->SetXMLValueStdString(context, XPath, storage);
 }
 
 

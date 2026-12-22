@@ -46,7 +46,6 @@
 
 #include <cisstCommon/cmnAssert.h>
 #include <cisstCommon/cmnGenericObject.h>
-#include <cisstCommon/cmnLogger.h>
 #include <cisstCommon/cmnPortability.h>
 // Always include last
 #include <cisstOSAbstraction/osaExport.h>
@@ -161,7 +160,7 @@ class CISST_EXPORT osaSocket : public cmnGenericObject
 , public std::iostream
 #endif // OSA_SOCKET_WITH_STREAM
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     enum { INTERNALS_SIZE = 16 };
     char Internals[INTERNALS_SIZE];

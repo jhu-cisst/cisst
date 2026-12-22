@@ -11,6 +11,7 @@
   <url>https://github.com/jhu-cisst/cisst</url>
 
   <buildtool_depend condition="$ROS_VERSION == 1">catkin</buildtool_depend>
+  <depend>spdlog</depend>
 
   <export>
     <build_type condition="$ROS_VERSION == 1">catkin</build_type>

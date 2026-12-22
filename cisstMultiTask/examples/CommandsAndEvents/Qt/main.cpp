@@ -18,12 +18,12 @@
 int main(int argc, char *argv[])
 {
     // log configuration
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_ALL);
-    cmnLogger::AddChannel(std::cout, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
-    cmnLogger::SetMaskClassMatching("mts", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("clientQtComponent", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("serverQtComponent", CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::SetDefaultLogFileLevel(spdlog::level::trace);
+    cmnLog::AddStdOut(spdlog::level::warn);
+    cmnLog::SetLoggerLevelMatching("mts", spdlog::level::trace);
+    cmnLog::SetLoggerLevel("clientQtComponent", spdlog::level::trace);
+    cmnLog::SetLoggerLevel("serverQtComponent", spdlog::level::trace);
 
     // create a Qt user interface
     QApplication application(argc, argv);

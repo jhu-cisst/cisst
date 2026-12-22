@@ -69,8 +69,7 @@ public:
             mtsCommandWriteBase *cmd = 0;
             FinishedEventQueue.SetSize(size, cmd);
         } else {
-            CMN_LOG_INIT_ERROR << "Class mtsCommandQueuedWrite: constructor: can't find argument prototype from actual command."
-                               << std::endl;
+            cmnLog::Logger()->error("Class mtsCommandQueuedWrite: constructor: can't find argument prototype from actual command.");
         }
     }
 
@@ -88,8 +87,8 @@ public:
         if (ArgumentsQueue.GetSize() != size) {
             if (ArgumentsQueue.GetSize() > 0) {
                 // Probably should never happen
-                CMN_LOG_INIT_WARNING << "Class mtsCommandQueuedWrite: Allocate(): changing ArgumentsQueue size from " << ArgumentsQueue.GetSize()
-                                     << " to " << size << std::endl;
+                cmnLog::Logger()->warn("Class mtsCommandQueuedWrite: Allocate(): changing ArgumentsQueue size from {} to {}",
+                                       ArgumentsQueue.GetSize(), size);
             }
             const ArgumentQueueType * argumentPrototype = dynamic_cast<const ArgumentQueueType *>(this->GetArgumentPrototype());
             if (argumentPrototype) {
@@ -98,8 +97,7 @@ public:
                 mtsCommandWriteBase *cmd = 0;
                 FinishedEventQueue.SetSize(size, cmd);
             } else {
-                CMN_LOG_INIT_ERROR << "Class mtsCommandQueuedWrite: constructor: can't find argument prototype from actual command."
-                                   << std::endl;
+                cmnLog::Logger()->error("Class mtsCommandQueuedWrite: constructor: can't find argument prototype from actual command.");
             }
         }
     }
@@ -113,8 +111,8 @@ public:
         }
         // check if there is a mailbox (i.e. if the command is associated to an interface
         if (!MailBox) {
-            CMN_LOG_RUN_ERROR << "Class mtsCommandQueuedWrite: Execute: no mailbox for \""
-                              << this->Name << "\"" << std::endl;
+            cmnLog::Logger()->error("Class mtsCommandQueuedWrite: Execute: no mailbox for \"{}\"",
+                                    this->Name);
             return mtsExecutionResult::COMMAND_HAS_NO_MAILBOX;
         }
         // try to cast the input type
@@ -124,44 +122,43 @@ public:
         }
         // check if all queues have some space
         if (ArgumentsQueue.IsFull() || BlockingFlagQueue.IsFull() || FinishedEventQueue.IsFull() || MailBox->IsFull()) {
-            CMN_LOG_RUN_WARNING << "Class mtsCommandQueuedWrite: Execute: Queue full for \""
-                                << this->Name << "\" ["
-                                << ArgumentsQueue.IsFull() << "|"
-                                << BlockingFlagQueue.IsFull() << "|"
-                                << FinishedEventQueue.IsFull() << "|"
-                                << MailBox->IsFull() << "]"
-                                << std::endl;
+            cmnLog::Logger()->warn("Class mtsCommandQueuedWrite: Execute: Queue full for \"{}\" [{}|{}|{}|{}]",
+                                   this->Name,
+                                   ArgumentsQueue.IsFull(),
+                                   BlockingFlagQueue.IsFull(),
+                                   FinishedEventQueue.IsFull(),
+                                   MailBox->IsFull());
             return mtsExecutionResult::COMMAND_ARGUMENT_QUEUE_FULL;
         }
         // copy the argument to the local storage.
         auto argument_reservation = ArgumentsQueue.Reserve(*argumentTyped);
         if (!argument_reservation) {
-            CMN_LOG_RUN_ERROR << "Class mtsCommandQueuedWrite: Execute: ArgumentsQueue.Reserve failed for \""
-                              << this->Name << "\"" << std::endl;
+            cmnLog::Logger()->error("Class mtsCommandQueuedWrite: Execute: ArgumentsQueue.Reserve failed for \"{}\"",
+                                    this->Name);
             cmnThrow("mtsCommandQueuedWrite: Execute: ArgumentsQueue.Reserve failed");
             return mtsExecutionResult::UNDEFINED;
         }
         // copy the blocking flag to the local storage.
         auto block_reservation = BlockingFlagQueue.Reserve(blocking);
         if (!block_reservation) {
-            CMN_LOG_RUN_ERROR << "Class mtsCommandQueuedWrite: Execute: BlockingFlagQueue.Reserve failed for \""
-                              << this->Name << "\"" << std::endl;
+            cmnLog::Logger()->error("Class mtsCommandQueuedWrite: Execute: BlockingFlagQueue.Reserve failed for \"{}\"",
+                                    this->Name);
             cmnThrow("mtsCommandQueuedWrite: Execute: BlockingFlagQueue.Reserve failed");
             return mtsExecutionResult::UNDEFINED;
         }
         // copy the finished event handler to the local storage.
         auto finished_reservation = FinishedEventQueue.Reserve(finishedEventHandler);
         if (!finished_reservation) {
-            CMN_LOG_RUN_ERROR << "Class mtsCommandQueuedWrite: Execute: FinishedEventQueue.Reserve failed for \""
-                              << this->Name << "\"" << std::endl;
+            cmnLog::Logger()->error("Class mtsCommandQueuedWrite: Execute: FinishedEventQueue.Reserve failed for \"{}\"",
+                                    this->Name);
             cmnThrow("mtsCommandQueuedWrite: Execute: FinishedEventQueue.Reserve failed");
             return mtsExecutionResult::UNDEFINED;
         }
         // finally try to queue to mailbox
         auto mailbox_reservation = MailBox->Reserve(this);
         if (!mailbox_reservation) {
-            CMN_LOG_RUN_ERROR << "Class mtsCommandQueuedWrite: Execute: MailBox.Reserve failed for \""
-                              << this->Name << "\"" << std::endl;
+            cmnLog::Logger()->error("Class mtsCommandQueuedWrite: Execute: MailBox.Reserve failed for \"{}\"",
+                                    this->Name);
             cmnThrow("mtsCommandQueuedWrite: Execute: MailBox.Reserve failed");
             return mtsExecutionResult::UNDEFINED;
         }

@@ -28,6 +28,7 @@
 #endif
 
 #include <cisstCommon/cmnAssert.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstOSAbstraction/osaTime.h>
 
 enum {READ_END = 0, WRITE_END = 1};
@@ -82,8 +83,7 @@ int osaPipeExec::DoClose(int &n)
         int ret = -1;
 #endif
         if (ret == -1) {
-            CMN_LOG_RUN_WARNING << "osaPipeExec: failed to close handle for \""
-                                << this->Name << "\"" << std::endl;
+            cmnLog::Logger()->warn("osaPipeExec: failed to close handle for \"{}\"", this->Name);
         }
         n = -1;
     }
@@ -152,14 +152,14 @@ void osaPipeExec::RestoreIO(int newStdin, int newStdout)
 {
     if (newStdin >= 0) {
         if (_dup2(newStdin, _fileno(stdin)) == -1) {
-            CMN_LOG_INIT_ERROR << "Class osaPipeExec: failed to restore stdin" << std::endl;
+            cmnLog::Logger()->error("osaPipeExec: failed to restore stdin");
             CloseAllPipes();
         }
         _close(newStdin);
     }
     if (newStdout >= 0) {
         if (_dup2(newStdout, _fileno(stdout)) == -1) {
-            CMN_LOG_INIT_ERROR << "Class osaPipeExec: failed to restore stdout" << std::endl;
+            cmnLog::Logger()->error("osaPipeExec: failed to restore stdout");
             CloseAllPipes();
         }
         _close(newStdout);
@@ -197,13 +197,11 @@ bool osaPipeExec::Open(const std::string & executable,
 
 #if (CISST_OS == CISST_LINUX) || (CISST_OS == CISST_DARWIN) || (CISST_OS == CISST_QNX) || (CISST_OS == CISST_LINUX_XENOMAI)
     if (pipe(ToProgram) == -1) {
-        CMN_LOG_INIT_ERROR << "Class osaPipeExec: Open: can't create pipe \"" << this->Name << "\" ("
-                           << strerror(errno) << ")" << std::endl;
+        cmnLog::Logger()->error("osaPipeExec::Open: can't create pipe \"{}\" ({})", this->Name, strerror(errno));
         return false;
     }
     if (pipe(FromProgram) == -1) {
-        CMN_LOG_INIT_ERROR << "Class osaPipeExec: Open: can't create pipe \"" << this->Name << "\" ("
-                           << strerror(errno) << ")" << std::endl;
+        cmnLog::Logger()->error("osaPipeExec::Open: can't create pipe \"{}\" ({})", this->Name, strerror(errno));
         CloseAllPipes();
         return false;
     }
@@ -213,7 +211,7 @@ bool osaPipeExec::Open(const std::string & executable,
 
     /* If an error occurred */
     if (INTERNALS(pid) < 0) {
-        CMN_LOG_INIT_ERROR << "Class osaPipeExec: failed to fork process" << std::endl;
+        cmnLog::Logger()->error("osaPipeExec::Open: failed to fork process");
         CloseAllPipes();
         return false;
     }
@@ -261,12 +259,12 @@ bool osaPipeExec::Open(const std::string & executable,
 
         // Create a pipe for the child process stdout.
         if (!CreatePipe(&childStdout_Read, &childStdout_Write, &saAttr, 0)) {
-            CMN_LOG_INIT_ERROR << "Class osaPipeExec: failed to create stdout pipe" << std::endl;
+            cmnLog::Logger()->error("osaPipeExec::Open: failed to create stdout pipe");
             return false;
         }
         // Ensure the read handle to the pipe for stdout is not inherited.
         if (!SetHandleInformation(childStdout_Read, HANDLE_FLAG_INHERIT, 0))
-            CMN_LOG_INIT_WARNING << "Class osaPipeExec: failed to set stdout handle info" << std::endl;
+            cmnLog::Logger()->warn("osaPipeExec::Open: failed to set stdout handle info");
 
         // Save the read handle for use later
         INTERNALS(readHandle) = childStdout_Read;
@@ -276,13 +274,13 @@ bool osaPipeExec::Open(const std::string & executable,
 
         // Create a pipe for the child process stdin.
         if (!CreatePipe(&childStdin_Read, &childStdin_Write, &saAttr, 0)) {
-            CMN_LOG_INIT_ERROR << "Class osaPipeExec: failed to create stdin pipe" << std::endl;
+            cmnLog::Logger()->error("osaPipeExec::Open: failed to create stdin pipe");
             CloseAllPipes();
             return false;
         }
         // Ensure the write handle to the pipe for STDIN is not inherited.
         if (!SetHandleInformation(childStdin_Write, HANDLE_FLAG_INHERIT, 0))
-            CMN_LOG_INIT_WARNING << "Class osaPipeExec: failed to set stdin handle info" << std::endl;
+            cmnLog::Logger()->warn("osaPipeExec::Open: failed to set stdin handle info");
         ToProgram[WRITE_END] = _open_osfhandle((intptr_t) childStdin_Write, _O_WRONLY|_O_BINARY);
         ToProgram[READ_END] = _open_osfhandle((intptr_t) childStdin_Read, _O_RDONLY|_O_BINARY);
 
@@ -314,9 +312,9 @@ bool osaPipeExec::Open(const std::string & executable,
         ZeroMemory(&pi, sizeof(pi));
         char *cmdLine = strdup(commandLine.c_str());
         if (!CreateProcessA(NULL, cmdLine, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
-            CMN_LOG_INIT_ERROR << "osaPipeExec: failed to create child process " << executable
-                               << ", error = " << GetLastError() << std::endl;
-            CMN_LOG_INIT_ERROR << "commandLine: " << commandLine << std::endl;
+            cmnLog::Logger()->error("osaPipeExec::Open: failed to create child process {}, error = {}",
+                                    executable, GetLastError());
+            cmnLog::Logger()->error("osaPipeExec::Open: commandLine: {}", commandLine);
             free(cmdLine);
             CloseAllPipes();
             return false;
@@ -325,7 +323,7 @@ bool osaPipeExec::Open(const std::string & executable,
         INTERNALS(hProcess) = pi.hProcess;
 
         if (!INTERNALS(hProcess)) {
-            CMN_LOG_INIT_ERROR << "Class osaPipeExec: Open: exec failed for pipe \"" << this->Name << "\"" << std::endl;
+            cmnLog::Logger()->error("osaPipeExec::Open: exec failed for pipe \"{}\"", this->Name);
             CloseAllPipes();
             return false;
         }
@@ -335,11 +333,11 @@ bool osaPipeExec::Open(const std::string & executable,
     else {
         // Original implementation, which calls _pipe and _spawnvp
         if (_pipe(ToProgram, 4096, O_BINARY | O_NOINHERIT) == -1) {
-            CMN_LOG_INIT_ERROR << "Class osaPipeExec: Open: can't create pipe \"" << this->Name << "\"" << std::endl;
+            cmnLog::Logger()->error("osaPipeExec::Open: can't create pipe \"{}\"", this->Name);
             return false;
         }
         if (_pipe(FromProgram, 4096, O_BINARY | O_NOINHERIT) == -1) {
-            CMN_LOG_INIT_ERROR << "Class osaPipeExec: Open: can't create pipe \"" << this->Name << "\"" << std::endl;
+            cmnLog::Logger()->error("osaPipeExec::Open: can't create pipe \"{}\"", this->Name);
             CloseAllPipes();
             return false;
         }
@@ -350,20 +348,20 @@ bool osaPipeExec::Open(const std::string & executable,
         /* Copy stdin and stdout before we close them so we can restore them after the spawn */
         int stdinCopy = _dup(_fileno(stdin));
         if (stdinCopy < 0)
-            CMN_LOG_INIT_WARNING << "Class osaPipeExec: Open: failed to copy stdin" << std::endl;
+            cmnLog::Logger()->warn("osaPipeExec::Open: failed to copy stdin");
         int stdoutCopy = _dup(_fileno(stdout));
         if (stdoutCopy < 0)
-            CMN_LOG_INIT_WARNING << "Class osaPipeExec: Open: failed to copy stdout" << std::endl;
+            cmnLog::Logger()->warn("osaPipeExec::Open: failed to copy stdout");
 
         /* Replace stdin and stdout to receive from and write to the pipe */
         if (_dup2(ToProgram[READ_END], _fileno(stdin)) == -1) {
-            CMN_LOG_INIT_ERROR << "Class osaPipeExec: failed to dup stdin" << std::endl;
+            cmnLog::Logger()->error("osaPipeExec::Open: failed to dup stdin");
             RestoreIO(stdinCopy, stdoutCopy);
             CloseAllPipes();
             return false;
         }
         if (_dup2(FromProgram[WRITE_END], _fileno(stdout)) == -1) {
-            CMN_LOG_INIT_ERROR << "Class osaPipeExec: failed to dup stdout" << std::endl;
+            cmnLog::Logger()->error("osaPipeExec::Open: failed to dup stdout");
             RestoreIO(stdinCopy, stdoutCopy);
             CloseAllPipes();
             return false;
@@ -377,13 +375,13 @@ bool osaPipeExec::Open(const std::string & executable,
         intptr_t ret = _spawnvp(P_NOWAIT, executable.c_str(), cmd);
         FreeCommand(cmd);
         if (ret == -1)
-           CMN_LOG_INIT_ERROR << "Class osaPipeExec: failed to spawn executable: " << executable
-                              << ", " << strerror(errno) << std::endl;
+           cmnLog::Logger()->error("osaPipeExec::Open: failed to spawn executable: {}, {}",
+                                   executable, strerror(errno));
         else
            INTERNALS(hProcess) = (HANDLE) ret;
 
         if (!INTERNALS(hProcess)) {
-            CMN_LOG_INIT_ERROR << "Class osaPipeExec: Open: exec failed for pipe \"" << this->Name << "\"" << std::endl;
+            cmnLog::Logger()->error("osaPipeExec::Open: exec failed for pipe \"{}\"", this->Name);
             RestoreIO(stdinCopy, stdoutCopy);
             CloseAllPipes();
             return false;
@@ -516,11 +514,11 @@ int osaPipeExec::ReadUntil(char * buffer, int length, char stopChar, double time
                 if (SetNamedPipeHandleState(INTERNALS_CONST(readHandle), &pipe_mode, NULL, NULL))
                     nonblocking = true;
                 else
-                    CMN_LOG_RUN_WARNING << "osaPipeExec::ReadUntil failed to set PIPE_NOWAIT, error = " << GetLastError() << std::endl;
+                    cmnLog::Logger()->warn("osaPipeExec::ReadUntil: failed to set PIPE_NOWAIT, error = {}", GetLastError());
             }
         }
         else
-            CMN_LOG_RUN_WARNING << "osaPipeExec::ReadUntil failed to query pipe mode, error = " << GetLastError() << std::endl;
+            cmnLog::Logger()->warn("osaPipeExec::ReadUntil: failed to query pipe mode, error = {}", GetLastError());
     }
     bool processEnded = false;  // Whether child process has ended
     HANDLE handles[1] = { INTERNALS_CONST(hProcess) };
@@ -541,15 +539,14 @@ int osaPipeExec::ReadUntil(char * buffer, int length, char stopChar, double time
             if (processEnded) {
                 // If we have already detected that the child process has ended and we just
                 // read 0 bytes, then we are finished.
-                CMN_LOG_RUN_WARNING << "osaPipeExec::ReadUntil returning " << charsRead
-                                    << " bytes after child process ended" << std::endl;
+                cmnLog::Logger()->warn("osaPipeExec::ReadUntil: returning {} bytes after child process ended", charsRead);
                 break;
             }
             double timeLeft = durationToSeconds(end_time-std::chrono::steady_clock::now());
             DWORD timeout_msec = static_cast<DWORD>(1000.0*timeLeft/100.0 + 0.5);
             DWORD ret = MsgWaitForMultipleObjects(1, handles, FALSE, timeout_msec, QS_ALLEVENTS);
             if (ret == WAIT_OBJECT_0) {
-                CMN_LOG_RUN_WARNING << "osaPipeExec::ReadUntil detected that child process has ended" << std::endl;
+                cmnLog::Logger()->warn("osaPipeExec::ReadUntil: detected that child process has ended");
                 // We do not exit right away because there may still be some bytes in the pipe.
                 processEnded = true;
             }
@@ -559,7 +556,7 @@ int osaPipeExec::ReadUntil(char * buffer, int length, char stopChar, double time
                 while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
                     // If it is a quit message, exit.
                     if (msg.message == WM_QUIT) {
-                        CMN_LOG_RUN_WARNING << "osaPipeExec::ReadUntil got quit message" << std::endl;
+                        cmnLog::Logger()->warn("osaPipeExec::ReadUntil: got quit message");
                         end_time = std::chrono::steady_clock::now();  // force a timeout
                     }
                     else {
@@ -590,8 +587,8 @@ int osaPipeExec::ReadUntil(char * buffer, int length, char stopChar, double time
 
             int retval = select(nfds, &readfds, NULL, NULL, &timeout);
             if (retval == -1) {
-                CMN_LOG_RUN_WARNING << "osaPipeExec::ReadUntil select failed after " << charsRead
-                                    << " bytes, " << strerror(errno) << std::endl;
+                cmnLog::Logger()->warn("osaPipeExec::ReadUntil: select failed after {} bytes, {}",
+                                       charsRead, strerror(errno));
                 charsRead = -1;
                 break;
             }
@@ -603,7 +600,7 @@ int osaPipeExec::ReadUntil(char * buffer, int length, char stopChar, double time
 #endif
         if (result == -1) {
             if (charsRead > 0) {
-                CMN_LOG_RUN_WARNING << "osaPipeExec::ReadUntil discarding " << charsRead << " characters." << std::endl;
+                cmnLog::Logger()->warn("osaPipeExec::ReadUntil: discarding {} characters.", charsRead);
             }
             charsRead = -1;
             break;
@@ -619,7 +616,7 @@ int osaPipeExec::ReadUntil(char * buffer, int length, char stopChar, double time
     if (nonblocking) {
         // Restore pipe mode (probably blocking)
         if (!SetNamedPipeHandleState(INTERNALS_CONST(readHandle), &saved_pipe_mode, NULL, NULL))
-            CMN_LOG_RUN_WARNING << "osaPipeExec::ReadUntil failed to set PIPE_WAIT, error = " << GetLastError() << std::endl;
+            cmnLog::Logger()->warn("osaPipeExec::ReadUntil: failed to set PIPE_WAIT, error = {}", GetLastError());
     }
 #endif
 

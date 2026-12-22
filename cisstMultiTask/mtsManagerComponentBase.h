@@ -52,7 +52,7 @@
 
 class CISST_EXPORT mtsManagerComponentBase : public mtsTaskFromSignal
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
     /*! Component name definitions */

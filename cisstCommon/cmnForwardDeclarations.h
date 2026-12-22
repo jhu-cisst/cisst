@@ -20,13 +20,6 @@ class cmnDeSerializer;
 
 class cmnGenericObject;
 
-class cmnLogger;
-
-template <class _element, class _trait = std::char_traits<_element> >
-class cmnMultiplexerStreambufProxy;
-
-class cmnLODOutputMultiplexer;
-
 class cmnObjectRegister;
 
 class cmnSearchPath;

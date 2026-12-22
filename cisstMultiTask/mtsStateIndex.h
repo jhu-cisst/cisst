@@ -36,7 +36,7 @@
  */
 class CISST_EXPORT mtsStateIndex : public mtsGenericObject {
 
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
  public:
     /*! TimeTicks are typedef'ed as unsigned long long (64 bits)*/

@@ -15,9 +15,8 @@
 void * mtsTaskPeriodic::RunInternal(void *data)
 {
     if (ExecIn && ExecIn->GetConnectedInterface()) {
-        CMN_LOG_CLASS_RUN_ERROR << "RunInternal for " << this->GetName()
-                                << " called, even though task receives thread from "
-                                << ExecIn->GetConnectedInterface()->GetComponent()->GetName() << std::endl;
+        this->Logger()->error("RunInternal for {} called, even though task receives thread from {}",
+                              this->GetName(), ExecIn->GetConnectedInterface()->GetComponent()->GetName());
         return 0;
     }
 
@@ -45,13 +44,13 @@ void * mtsTaskPeriodic::RunInternal(void *data)
         currentState = this->State;
     }
 
-    CMN_LOG_CLASS_RUN_VERBOSE << "RunInternal: End of task " << Name << std::endl;
+    this->Logger()->info("RunInternal: End of task {}", Name);
     CleanupInternal();
     return this->ReturnValue;
 }
 
 void mtsTaskPeriodic::StartupInternal(void) {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Starting StartupInternal (periodic) for " << Name << std::endl;
+    this->Logger()->info("Starting StartupInternal (periodic) for {}", Name);
     // user defined initialization, find commands from associated resource interfaces
     ThreadBuddy.Create(Period); // convert to nano seconds
 
@@ -111,7 +110,7 @@ mtsTaskPeriodic::mtsTaskPeriodic(const mtsTaskPeriodicConstructorArg &arg):
 }
 
 mtsTaskPeriodic::~mtsTaskPeriodic() {
-    CMN_LOG_CLASS_RUN_DEBUG << "mtsTaskPeriodic destructor: deleting task " << Name << std::endl;
+    this->Logger()->debug("mtsTaskPeriodic destructor: deleting task {}", Name);
     //If the task was waiting on a queue, i.e. semaphore, mailbox,
     //etc, it is removed from such a queue and messaging tasks
     //pending on its message queue are unblocked with an error return.
@@ -130,7 +129,7 @@ void mtsTaskPeriodic::Suspend(void)
     if (this->State == mtsComponentState::ACTIVE) {
         BaseType::Suspend();
         ThreadBuddy.Suspend();
-        CMN_LOG_CLASS_RUN_DEBUG << "Suspended task " << Name << std::endl;
+        this->Logger()->debug("Suspended task {}", Name);
     }
 }
 

@@ -42,22 +42,7 @@ class CISST_EXPORT prmInputDataConverter
     typedef std::list<prmInputDataConverterBase *> ConvertersType;
     ConvertersType mConverters;
 
-    /*! Pointer on existing services.  This allows to use the class
-      name and level of detail of the component using the
-      prmInputDataConverter. */
-    const cmnClassServicesBase * mComponentServices;
-
-    /*! Methods use to emulate the cmnGenericObject interface used by
-      CMN_LOG_CLASS macros. */
-    //@{
-    inline const cmnClassServicesBase * Services(void) const {
-        return this->mComponentServices;
-    }
-
-    inline cmnLogger::StreamBufType * GetLogMultiplexer(void) const {
-        return cmnLogger::GetMultiplexer();
-    }
-    //@}
+    std::shared_ptr<spdlog::logger> m_logger;
 };
 
 #endif // _prmInputDataConverter_h

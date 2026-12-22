@@ -39,7 +39,7 @@ class BasicTimerHandler;
 
 class CISST_EXPORT mtsQtApplicationConstructorArg : public mtsGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
     std::string Name;
     std::vector<std::string> Args;   // argc, argv
@@ -70,7 +70,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(mtsQtApplicationConstructorArg);
 
 class CISST_EXPORT mtsQtApplication: public mtsTaskContinuous
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_ALL)
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG)
 
     QApplication * QtApp;   // Could also use global variable qApp
     int ArgcCopy;

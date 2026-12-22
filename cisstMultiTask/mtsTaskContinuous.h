@@ -28,7 +28,7 @@
 */
 class CISST_EXPORT mtsTaskContinuous: public mtsTask
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
     typedef mtsTask BaseType;
@@ -122,7 +122,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(mtsTaskContinuous)
 
 class CISST_EXPORT mtsTaskMain : public mtsTaskContinuous
 {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 public:
     mtsTaskMain(const std::string &name) : mtsTaskContinuous(name, 256, false) {}
     ~mtsTaskMain() {}

@@ -13,7 +13,7 @@
 
 
 class mtsTaskTestTask : public mtsTaskPeriodic {
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, 5);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
 public:
     mtsTaskTestTask(const std::string & name,

@@ -34,7 +34,7 @@ class FinishedEventList;
 
 class CISST_EXPORT mtsSocketProxyServerConstructorArg : public mtsGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 public:
     std::string Name;
     std::string ComponentName;
@@ -65,7 +65,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(mtsSocketProxyServerConstructorArg);
 
 class CISST_EXPORT mtsSocketProxyServer : public mtsTaskContinuous
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
  protected:
 

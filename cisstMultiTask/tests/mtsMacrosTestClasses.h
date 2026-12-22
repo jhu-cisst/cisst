@@ -17,7 +17,7 @@
 class CISST_EXPORT mtsMacrosTestClass: public mtsGenericObject
 {
 protected:
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, 5);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
     CMN_DECLARE_MEMBER_AND_ACCESSORS(double, Value);
 
 public:

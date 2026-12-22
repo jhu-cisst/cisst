@@ -31,7 +31,7 @@ class QFileDialog;
 class CISST_EXPORT mtsCollectorFactoryQtWidget: public QWidget, public mtsComponent
 {
     Q_OBJECT;
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
  public:
     mtsCollectorFactoryQtWidget(const std::string & component_name);

@@ -2,13 +2,17 @@ cisstCommon API
 ===============
 
 ``cisstCommon`` provides the base services used by all cisst libraries:
-class registration, logging (``cmnLogger``), serialization, and portability
-macros.
+class registration, ``spdlog``-based logging (``cmnLog``), serialization, and
+portability macros.
 
 Key classes
 -----------
 
-.. doxygenclass:: cmnLogger
+.. doxygenclass:: cmnLog
+   :project: cisst
+   :members:
+
+.. doxygenclass:: cmnLogStreambuf
    :project: cisst
    :members:
 

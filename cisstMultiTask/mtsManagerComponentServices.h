@@ -23,7 +23,7 @@
 // There may be a better way to implement this.
 class CISST_EXPORT mtsComponentPointer : public mtsGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT)
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION)
     mtsComponent * component;
 
 public:
@@ -40,7 +40,7 @@ public:
 
 class CISST_EXPORT mtsManagerComponentServices : public cmnGenericObject {
 
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT)
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION)
 
 protected:
     mtsInterfaceRequired * InternalInterfaceRequired;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 
 #ifdef TEST_QT
 #include <QApplication>
@@ -16,7 +16,7 @@
 
 int main(int argc, char ** argv)
 {
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLevel(spdlog::level::debug);
 #ifdef TEST_QT
     QApplication application(argc, argv);
     QWidget widget;

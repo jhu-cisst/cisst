@@ -28,7 +28,7 @@
 
 class CISST_EXPORT mtsEventHandlerList: public mtsGenericObject
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION, CMN_LOG_LOD_RUN_ERROR);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
 #ifndef SWIG
     template <class _commandType>

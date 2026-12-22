@@ -84,7 +84,7 @@ void mtsCollectorFactory::Configure(const std::string & configuration)
 
     // first see if this is a file name
     if (!std::filesystem::exists(config_file)) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: can't find file \"" << configuration << "\"" << std::endl;
+        this->Logger()->error("Configure: can't find file \"{}\"", configuration);
         return;
     }
 
@@ -94,8 +94,8 @@ void mtsCollectorFactory::Configure(const std::string & configuration)
     Json::Value jsonConfig;
     Json::Reader jsonReader;
     if (!jsonReader.parse(jsonStream, jsonConfig)) {
-        CMN_LOG_CLASS_INIT_WARNING << "Configure: failed to parse configuration\n"
-                                   << jsonReader.getFormattedErrorMessages();
+        this->Logger()->warn("Configure: failed to parse configuration\n{}",
+                             jsonReader.getFormattedErrorMessages());
         return;
     } else {
         // look for components to collect from
@@ -195,8 +195,8 @@ void mtsCollectorFactory::AddStateCollector(const std::string & component,
         // check if there is already a component with that name
         mtsComponent * genericComponent = GetManagerComponentServices()->ComponentGet(collector_name);
         if (genericComponent) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddStateCollector: found an existing component with name \""
-                                     << collector_name << "\".  Can't create state collector." << std::endl;
+            this->Logger()->error("AddStateCollector: found an existing component with name \"{}\".  Can't create state collector.",
+                                  collector_name);
             return;
         }
         // create the collector
@@ -207,7 +207,7 @@ void mtsCollectorFactory::AddStateCollector(const std::string & component,
             collector->SetStateTable(component, table);
         } catch (std::exception & except) {
             delete collector;
-            CMN_LOG_CLASS_INIT_ERROR << "AddStateCollector: SetStateTable failed with error \"" << except.what() << "\"" << std::endl;
+            this->Logger()->error("AddStateCollector: SetStateTable failed with error \"{}\"", except.what());
             return;
         }
         // default name is based on component/state table name
@@ -217,9 +217,9 @@ void mtsCollectorFactory::AddStateCollector(const std::string & component,
         collector_data->SetInterfaceRequired(this->AddInterfaceRequired(collector_name));
         mStateCollectors[collectorId] = collector_data;
         mAllCollectors.push_back(collector_data);
-        CMN_LOG_CLASS_INIT_VERBOSE << "AddStateCollector: added state collector \"" << collector_name << "\"" << std::endl;
+        this->Logger()->info("AddStateCollector: added state collector \"{}\"", collector_name);
     } else {
-        CMN_LOG_CLASS_INIT_DEBUG << "AddStateCollector: state collector already exists \"" << collector_name << "\"" << std::endl;
+        this->Logger()->debug("AddStateCollector: state collector already exists \"{}\"", collector_name);
     }
 }
 
@@ -240,15 +240,15 @@ void mtsCollectorFactory::AddSignal(const std::string & component,
         // retrieve that state collector
         mtsCollectorState * collector = dynamic_cast<mtsCollectorState *>(GetManagerComponentServices()->ComponentGet(collector_name));
         if (!collector) {
-            CMN_LOG_CLASS_INIT_ERROR << "AddSignal: unable to find state collector \"" << collector_name << "\"" << std::endl;
+            this->Logger()->error("AddSignal: unable to find state collector \"{}\"", collector_name);
             return;
         }
         collector->AddSignal(signal);
-        CMN_LOG_CLASS_INIT_DEBUG << " AddSignal: signal \"" << signal << "\" added to \""
-                                 << collector_name << "\"" << std::endl;
+        this->Logger()->debug(" AddSignal: signal \"{}\" added to \"{}\"",
+                              signal, collector_name);
     } else {
-        CMN_LOG_CLASS_INIT_DEBUG << "AddSignal: signal \"" << signal << "\" already added to \""
-                                 << collector_name << "\"" << std::endl;
+        this->Logger()->debug("AddSignal: signal \"{}\" already added to \"{}\"",
+                              signal, collector_name);
     }
 }
 
@@ -262,8 +262,8 @@ void mtsCollectorFactory::SetSampling(const std::string & component,
     CollectorId collectorId(component, table);
     auto * collectorComponent = dynamic_cast<mtsCollectorState *>(mStateCollectors[collectorId]->CollectorComponent);
     collectorComponent->SetSamplingInterval(sampling);
-    CMN_LOG_CLASS_INIT_DEBUG << " SetSampling: sampling \"" << sampling << "\" set for \""
-                             << collectorComponent->GetName() << "\"" << std::endl;
+    this->Logger()->debug(" SetSampling: sampling \"{}\" set for \"{}\"",
+                          sampling, collectorComponent->GetName());
 }
 
 
@@ -282,7 +282,7 @@ mtsCollectorEvent * mtsCollectorFactory::GetEventCollector(const std::string & c
     collector_data->SetInterfaceRequired(this->AddInterfaceRequired(collector_name));
     mEventCollectors[collector_name] = collector_data;
     mAllCollectors.push_back(collector_data);
-    CMN_LOG_CLASS_INIT_VERBOSE << "GetEventCollector: added event collector \"" << collector_name << "\"" << std::endl;
+    this->Logger()->info("GetEventCollector: added event collector \"{}\"", collector_name);
     return collector;
 }
 

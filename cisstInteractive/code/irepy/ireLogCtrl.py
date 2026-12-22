@@ -3,37 +3,28 @@
 # Author(s): Peter Kazanzides
 # Created on: 2004-04-30
 #
-# Copyright (c) 2004-2025 Johns Hopkins University
+# Copyright (c) 2004-2026 Johns Hopkins University
 
 #  The ireLogCtrl class defines the panel used for the logger.
 #  Currently, it contains a header and a text control (wx.TextCtrl)
 #  for the log output.  The header includes a checkbox to enable/disable
-#  the logger and an IntCtrl box to allow the user to change the
-#  channel log mask.
+#  the logger and a Choice selector to allow the user to change the
+#  sink log level (cmnLogLevel).
 #
 #  Currently, if the IRE is not embedded (i.e., not called from a
 #  C++ program), the logger functionality is disabled because the
 #  ireLogger module is not available.
-#
-#  Future enhancements could include:
-#    - logging support for cases where the IRE is not embedded (need
-#      to create an importable Python module for ireLogger).
-#    - the ability to change the level of detail on a class-by-class
-#      basis (via the Class Registry).
-#    - the ability to change the global level of detail.
-#
 
 
 """ ireLogCtrl
 
 """
 
-from cisstCommonPython import *
+from cisstCommonPython import cmnLog, cmnLogLevel
 
 import wx
-import wx.lib.intctrl as intctrl
-
 import wx.lib.newevent
+
 # This creates a new Event class and a EVT binder function
 (UpdateLogEvent, EVT_UPDATE_LOG) = wx.lib.newevent.NewEvent()
 
@@ -44,12 +35,21 @@ import wx.lib.newevent
 ireEmbedded = True
 try:
     import ireLogger
-    from ireLogCtrl import *
-except ImportError as e:
+except ImportError:
     ireEmbedded = False
 
 
 class ireLogCtrl(wx.Panel):
+
+    _LOG_LEVELS = [
+        ('trace', cmnLogLevel.trace),
+        ('debug', cmnLogLevel.debug),
+        ('info', cmnLogLevel.info),
+        ('warn', cmnLogLevel.warn),
+        ('error', cmnLogLevel.err),
+        ('critical', cmnLogLevel.critical),
+        ('off', cmnLogLevel.off),
+    ]
 
     def __init__(self, parent, id, title='',
                  style=wx.TE_READONLY | wx.HSCROLL | wx.TE_MULTILINE | wx.TE_RICH):
@@ -64,34 +64,39 @@ class ireLogCtrl(wx.Panel):
         self.EnableBox = wx.CheckBox(self, -1, 'Enabled')
         self.EnableBox.SetForegroundColour(wx.WHITE)
         self.EnableBox.SetFont(Font)
-        self.ChannelMaskText = wx.StaticText(self, -1, 'Channel Mask: ')
-        self.ChannelMaskText.SetForegroundColour(wx.WHITE)
-        self.ChannelMaskText.SetFont(Font)
+        self.LogLevelText = wx.StaticText(self, -1, 'Log Level: ')
+        self.LogLevelText.SetForegroundColour(wx.WHITE)
+        self.LogLevelText.SetFont(Font)
 
         self.Bind(EVT_UPDATE_LOG, self.OnUpdateLog)
 
-        Mask = CMN_LOG_ALLOW_ALL
+        level_value = int(cmnLog.GetLevel())
         if ireEmbedded:
-            Mask = ireLogger.GetMask()
+            level_value = ireLogger.GetLevel()
 
-        # use the IntCtrl control to get the log mask.  Since this is now a mask,
-        # rather than a log level, it would make more sense to have a different
-        # interface (e.g., check boxes to enable/disable each type of log message).
-        self.ChannelMask= intctrl.IntCtrl(self, -1, Mask, min=CMN_LOG_ALLOW_NONE, max=CMN_LOG_ALLOW_ALL, limited=True)
+        self.LogLevelChoice = wx.Choice(
+            self, -1, choices=[name for name, _ in self._LOG_LEVELS]
+        )
+        selected_index = 0
+        for idx, (_, enum_val) in enumerate(self._LOG_LEVELS):
+            if int(enum_val) == int(level_value):
+                selected_index = idx
+                break
+        self.LogLevelChoice.SetSelection(selected_index)
 
         if not ireEmbedded:
             self.EnableBox.Enable(False)
-            self.ChannelMaskText.Enable(False)
-            self.ChannelMask.Enable(False)
+            self.LogLevelText.Enable(False)
+            self.LogLevelChoice.Enable(False)
 
         self.HeaderSizer = wx.BoxSizer(wx.HORIZONTAL)
         self.HeaderSizer.Add(self.Text, 0, wx.ALIGN_TOP)
-        self.HeaderSizer.Add((0,0),3)   # Add a stretchable space
+        self.HeaderSizer.Add((0, 0), 3)   # Add a stretchable space
         self.HeaderSizer.Add(self.EnableBox, 0, wx.ALIGN_TOP)
-        self.HeaderSizer.Add((0,0),3)   # Add a stretchable space
-        self.HeaderSizer.Add(self.ChannelMaskText, 0, wx.ALIGN_TOP)
-        self.HeaderSizer.Add(self.ChannelMask, 0, wx.ALIGN_TOP)
-        self.HeaderSizer.Add((0,0),1)   # Add a smaller stretchable space
+        self.HeaderSizer.Add((0, 0), 3)   # Add a stretchable space
+        self.HeaderSizer.Add(self.LogLevelText, 0, wx.ALIGN_TOP)
+        self.HeaderSizer.Add(self.LogLevelChoice, 0, wx.ALIGN_TOP)
+        self.HeaderSizer.Add((0, 0), 1)   # Add a smaller stretchable space
 
         self.logText = wx.TextCtrl(self, -1, style=style)
 
@@ -101,17 +106,16 @@ class ireLogCtrl(wx.Panel):
         self.SetSizer(self.LogSizer)
 
         self.Bind(wx.EVT_CHECKBOX, self.OnEnableBox, self.EnableBox)
-        self.Bind(intctrl.EVT_INT, self.OnChannelMask, self.ChannelMask)
+        self.Bind(wx.EVT_CHOICE, self.OnLogLevel, self.LogLevelChoice)
 
     def EnableLogger(self):
-        global ireEmbedded
         if ireEmbedded:
             # Callback to a Python function (via interpreter)
             callback = wx.PostEvent
             # Try to be clever and pass the (wrapped) C function as the
             # callback.  If a C function is passed, the ireLogger module
             # can call it directly.  If we can't find the C function,
-            # we'll use the Python callback function (wx.LogMessage).
+            # we'll use the Python callback function (wx.PostEvent).
             try:
                 callback = wx._core.PostEvent
             except AttributeError as e:
@@ -120,9 +124,7 @@ class ireLogCtrl(wx.Panel):
             ireLogger.SetTextOutput(callback, UpdateLogEvent, self)
             self.EnableBox.SetValue(True)
 
-
     def DisableLogger(self):
-        global ireEmbedded
         if ireEmbedded:
             ireLogger.ClearTextOutput()
             self.EnableBox.SetValue(False)
@@ -135,10 +137,12 @@ class ireLogCtrl(wx.Panel):
         else:
             self.DisableLogger()
 
-    def OnChannelMask(self, event):
+    def OnLogLevel(self, event):
         if ireEmbedded:
-            ireLogger.SetMask(event.GetValue())
+            idx = event.GetSelection()
+            if 0 <= idx < len(self._LOG_LEVELS):
+                _, level_enum = self._LOG_LEVELS[idx]
+                ireLogger.SetLevel(int(level_enum))
 
     def OnUpdateLog(self, evt):
         self.logText.AppendText(evt.msg)
-
