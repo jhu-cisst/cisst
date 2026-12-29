@@ -15,8 +15,8 @@
 
 #include <functional>
 
-#include <cisstCommon/cmnSerializer.h>
-#include <cisstCommon/cmnDeSerializer.h>
+#include <cisstMultiTask/mtsSerializer.h>
+#include <cisstMultiTask/mtsDeSerializer.h>
 #include <cisstMultiTask/mtsGenericObject.h>
 #include <cisstMultiTask/mtsGenericObjectProxy.h>
 

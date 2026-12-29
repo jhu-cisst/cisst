@@ -12,7 +12,7 @@
 #include <iostream>
 #include <Eigen/Core>
 
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 
 
 // code required for the DLL generation
@@ -23,7 +23,7 @@
 #undef CISST_THIS_LIBRARY_AS_DLL
 // end of code for the DLL generation
 
-class CISST_EXPORT myDerivedClass: public cmnGenericObject {
+class CISST_EXPORT myDerivedClass: public cmnRegisteredObject {
     CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
     
 protected:

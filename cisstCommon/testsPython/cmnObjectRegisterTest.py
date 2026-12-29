@@ -9,21 +9,22 @@ import unittest
 
 import cisstCommonPython
 from cisstCommonPython import cmnObjectRegister
-from cisstCommonPython import cmnGenericObject;
-from cisstCommonPython import cmnSearchPath;
+from cisstCommonPythonTestPython import cmnRegisteredPythonTestObject
 
 
 class ObjectRegisterTest(unittest.TestCase):
     def setUp(self):
         """Call before every test case."""
         self.objectRegister = cisstCommonPython.cmnObjectRegister.Instance()
-        self.path1 = cmnSearchPath()
+        self.path1 = cmnRegisteredPythonTestObject()
         self.objectRegister.Register("path1", self.path1);
-        self.path2 = cmnSearchPath()
+        self.path2 = cmnRegisteredPythonTestObject()
         self.objectRegister.Register("path2", self.path2);
 
     def tearDown(self):
-        """Call after every test case."""
+        """Remove entries before releasing their Python-owned objects."""
+        self.objectRegister.Remove("path1")
+        self.objectRegister.Remove("path2")
 
     def TestToString(self):
         """Test ToString."""

@@ -27,7 +27,7 @@
   otherwise, the "standard" library paths are used.
 
   This class should be used to dynamically load a library file if
-  it contains classes that are derived from \a cmnGenericObject, assuming
+  it contains classes that are derived from \a cmnRegisteredObject, assuming
   that they are set up for dynamic creation (e.g., \a CMN_DYNAMIC_CREATION flag
   used with \a CMN_DECLARE_SERVICES). For example, if the class "derivedClass"
   exists in a library file with the same name, the file can be dynamically
@@ -35,7 +35,7 @@
       \code
       osaDynamicLoader dload;
       dload.Load("derivedClass");
-      cmnGenericObject *obj = cmnObjectRegister::Instance()->Create("derivedClass");
+      cmnRegisteredObject *obj = cmnObjectRegister::Instance()->Create("derivedClass");
       \endcode
   Note that \c dynamic_cast can be used to cast \a obj up the hierarchy.
  */

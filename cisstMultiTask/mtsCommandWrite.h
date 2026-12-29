@@ -219,7 +219,7 @@ public:
     {
         // use dynamic creation with copy constructor if argument prototype has been provided
         if (argumentPrototype) {
-            cmnGenericObject * prototypePointer = argumentPrototype->Services()->Create(*argumentPrototype);
+            cmnRegisteredObject * prototypePointer = argumentPrototype->Services()->Create(*argumentPrototype);
             CMN_ASSERT(prototypePointer);
             this->ArgumentPrototype = dynamic_cast<mtsGenericObject *>(prototypePointer);
             CMN_ASSERT(this->ArgumentPrototype);

@@ -36,7 +36,7 @@
 // Forward declaration
 class ManagerLocalComponent;
 
-class CISST_EXPORT mtsManagerLocal: public cmnGenericObject
+class CISST_EXPORT mtsManagerLocal: public cmnRegisteredObject
 {
     CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 

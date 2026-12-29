@@ -115,7 +115,7 @@ PYBIND11_MODULE(_cisstMultiTaskPython, m)
         .export_values();
 
     // mtsGenericObject (must be bound before CDG types that inherit from it)
-    py::class_<mtsGenericObject, cmnGenericObject>(m, "mtsGenericObject")
+    py::class_<mtsGenericObject, cmnRegisteredObject>(m, "mtsGenericObject")
         .def("SetTimestamp", &mtsGenericObject::SetTimestamp)
         .def("Timestamp", py::overload_cast<>(&mtsGenericObject::Timestamp, py::const_))
         .def("GetTimestamp", [](const mtsGenericObject & self) { return self.Timestamp(); })
@@ -220,7 +220,7 @@ PYBIND11_MODULE(_cisstMultiTaskPython, m)
              py::return_value_policy::reference);
 
     // mtsInterface, mtsInterfaceProvided, mtsInterfaceRequired
-    py::class_<mtsInterface, cmnGenericObject>(m, "mtsInterface", py::dynamic_attr())
+    py::class_<mtsInterface, cmnRegisteredObject>(m, "mtsInterface", py::dynamic_attr())
         .def("GetName", &mtsInterface::GetName)
         .def("GetComponent", &mtsInterface::GetComponent,
              py::return_value_policy::reference);
@@ -300,7 +300,7 @@ PYBIND11_MODULE(_cisstMultiTaskPython, m)
         .def("GetDescription", py::overload_cast<>(&mtsInterfaceRequired::GetDescription, py::const_));
 
     // mtsComponent and mtsTask hierarchy
-    py::class_<mtsComponent, cmnGenericObject>(m, "mtsComponent", py::dynamic_attr())
+    py::class_<mtsComponent, cmnRegisteredObject>(m, "mtsComponent", py::dynamic_attr())
         .def(py::init<const std::string &>())
         .def("GetName", py::overload_cast<>(&mtsComponent::GetName, py::const_))
         .def("GetNamesOfInterfacesProvided", &mtsComponent::GetNamesOfInterfacesProvided)
@@ -354,7 +354,7 @@ PYBIND11_MODULE(_cisstMultiTaskPython, m)
              py::overload_cast<const std::string &, const std::string &>(&mtsManagerComponentServices::GetInterfaceRequiredDescription, py::const_));
 
     // mtsManagerLocal (singleton)
-    py::class_<mtsManagerLocal, cmnGenericObject, std::unique_ptr<mtsManagerLocal, py::nodelete>>(m, "mtsManagerLocal", py::dynamic_attr())
+    py::class_<mtsManagerLocal, cmnRegisteredObject, std::unique_ptr<mtsManagerLocal, py::nodelete>>(m, "mtsManagerLocal", py::dynamic_attr())
         .def_static("GetInstance", py::overload_cast<>(&mtsManagerLocal::GetInstance),
                     py::return_value_policy::reference)
         .def("AddComponent", &mtsManagerLocal::AddComponent)

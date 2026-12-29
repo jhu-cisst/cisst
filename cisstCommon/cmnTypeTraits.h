@@ -594,8 +594,8 @@ CMN_TYPE_TRAITS_SPECIALIZE_LIMITS(bool, true, true, false, false);
 #ifndef SWIG
 /*! Check whether class T is derived from class Base
     Examples:
-       cmnIsDerivedFrom<double, cmnGenericObject>::IS_DERIVED is false
-       cmnIsDerivedFrom<cmnDouble, cmnGenericObject>::IS_DERIVED is true
+       cmnIsDerivedFrom<double, cmnRegisteredObject>::IS_DERIVED is false
+       cmnIsDerivedFrom<mtsDouble, cmnRegisteredObject>::IS_DERIVED is true
 */
 template <typename T, typename Base>
 class cmnIsDerivedFrom {
@@ -615,12 +615,12 @@ public:
     is not known.
 
     Examples:
-       cmnIsDerivedFromTemplated<double, cmnGenericObjectProxy>::IS_DERIVED is false
-       cmnIsDerivedFromTemplated<cmnDouble, cmnGenericObjectProxy>::IS_DERIVED is true
+       cmnIsDerivedFromTemplated<double, mtsGenericObjectProxy>::IS_DERIVED is false
+       cmnIsDerivedFromTemplated<mtsDouble, mtsGenericObjectProxy>::IS_DERIVED is true
 
     Note that if you know the template argument to the Base class, you can
     instead use:
-       cmnIsDerivedFrom<cmnDouble, cmnGenericObjectProxy<double, void> >::IS_DERIVED
+       cmnIsDerivedFrom<mtsDouble, mtsGenericObjectProxy<double, void> >::IS_DERIVED
 
 */
 template <typename T, template <typename...> class Base>

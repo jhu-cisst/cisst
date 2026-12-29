@@ -2,9 +2,7 @@
 
 inline-header {
 
-#include <cisstCommon/cmnGenericObject.h>
-#include <cisstCommon/cmnSerializer.h>
-#include <cisstCommon/cmnDeSerializer.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnDataFunctionsArray.h>
 #include <cisstCommon/cmnDataFunctionsVector.h>
 #include <cisstCommon/cmnDataFunctionsString.h>
@@ -44,7 +42,7 @@ class {
     mts-proxy false;
 
     base-class {
-        type cmnGenericObject;
+        type cmnRegisteredObject;
         visibility public;
         is-data false;
     }

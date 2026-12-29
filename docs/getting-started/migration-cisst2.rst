@@ -54,14 +54,28 @@ Library API Changes
 cisstCommon
 ~~~~~~~~~~~
 
+-  **Registered objects and data objects are separate**: ``cmnGenericObject`` is
+   renamed to ``cmnRegisteredObject``; include ``<cisstCommon/cmnRegisteredObject.h>``.
+   It provides class services, factories, readable descriptions, and logging.
+   Serialization and ``ReconstructFrom`` now belong to ``mtsGenericObject``.
+   Plugins remain registered objects; their serialized constructor arguments are
+   data objects. Classes using virtual data methods must derive from
+   ``mtsGenericObject`` or use concrete methods and ``cmnData<T>`` traits.
+-  **Polymorphic serializers moved**: ``cmnSerializer`` and ``cmnDeSerializer``
+   become ``mtsSerializer`` and ``mtsDeSerializer`` in cisstMultiTask. Include
+   ``<cisstMultiTask/mtsSerializer.h>`` / ``<cisstMultiTask/mtsDeSerializer.h>``
+   and link cisstMultiTask. Their object interfaces use ``mtsGenericObject``;
+   the serialized representation and concrete registered class names are unchanged.
+   Rebuild dependent libraries and Python extensions; no old-name aliases are provided.
+
 -  **``cmnPath`` renamed to ``cmnSearchPath``**: modernized around ``std::filesystem::path`` (with UTF-8 ``std::string`` overloads and ``cmnSearchPath::Position::HEAD`` / ``TAIL``).
 -  **Eigen and STL serialization**: added ``cmnDataFunctionsEigen.h`` and ``cmnDataFunctionsEigenJSON.h`` for Eigen matrices, vectors, arrays, ``Eigen::Quaternion``, ``Eigen::Transform``, and ``Eigen::Rotation2D``; added ``cmnDataFunctionsPath.h`` for ``std::filesystem::path``; improved ``std::vector`` (including ``std::vector<bool>``) and ``std::array`` support.
 -  **Removed utilities**: removed ``cmnGenericObjectProxy``, ``cmnPlugin``, ``cmnRandomSequence``, and ``cmnIsNan`` / ``cmnIsFinite`` (use standard C++ ``std::isnan``, ``std::isfinite``, and ``<random>``).
 -  **``spdlog`` replaces ``cmnLogger`` and ``CMN_LOG_*`` macros**:
 
-   -  Include ``<cisstCommon/cmnLog.h>`` (also included by ``cmnGenericObject.h``).
+   -  Include ``<cisstCommon/cmnLog.h>`` (also included by ``cmnRegisteredObject.h``).
    -  ``cmnLogger``, ``cmnLogLoD``, ``cmnLODOutputMultiplexer``, ``cmnLODMultiplexerStreambuf``, ``cmnMultiplexerStreambuf*``, ``cmnOutputMultiplexer``, and ``cmnPrintf`` have been removed.
-   -  In ``cmnGenericObject`` / ``mtsComponent`` classes, call ``this->Logger()->error/warn/info/debug(...)`` (per-component named loggers on ``mtsComponent``). In free functions or standalone classes, call ``cmnLog::Logger()->...``.
+   -  In ``cmnRegisteredObject`` / ``mtsComponent`` classes, call ``this->Logger()->error/warn/info/debug(...)`` (per-component named loggers on ``mtsComponent``). In free functions or standalone classes, call ``cmnLog::Logger()->...``.
    -  Use ``fmt::format(...)`` (available via ``<cisstCommon/cmnLog.h>``) instead of ``cmnPrintf``.
    -  Use ``cmnLogStreambuf`` when an ``std::ostream`` must forward line-by-line into a ``spdlog::logger``.
    -  ``CMN_DECLARE_SERVICES`` / ``CMN_DECLARE_SERVICES_EXPORT`` now take a single argument (the ``lod`` parameter and per-class ``LogMask`` / ``InitialLoD`` have been removed).
@@ -119,7 +133,7 @@ Generic objects and data traits
    Read values with ``DeSerializeText(stream, delimiter)``. The default delimiter is a comma.
 -  Replace ``SerializeRaw`` and ``DeSerializeRaw`` with ``SerializeBinary`` and ``DeSerializeBinary``.
    The reader takes the local and remote ``cmnDataFormat`` after the stream.
-   ``cmnSerializer`` and ``cmnDeSerializer`` use binary traits and assume matching native formats.
+   ``mtsSerializer`` and ``mtsDeSerializer`` use binary traits and assume matching native formats.
 -  The indexed ``Scalar`` accessors and their count and description helpers have been removed.
    Access typed members directly for numerical processing.
 

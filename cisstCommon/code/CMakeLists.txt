@@ -20,15 +20,13 @@ set (SOURCE_FILES
      cmnDataFunctionsJSON.cpp
      cmnDataFunctionsString.cpp
      cmnDataFormat.cpp
-     cmnDeSerializer.cpp
-     cmnGenericObject.cpp
+     cmnRegisteredObject.cpp
      cmnGetChar.cpp
      cmnKbHit.cpp
      cmnLog.cpp
      cmnObjectRegister.cpp
      cmnPortability.cpp
      cmnSearchPath.cpp
-     cmnSerializer.cpp
      cmnStreamRawParser.cpp
      cmnStrings.cpp
      cmnTokenizer.cpp
@@ -61,11 +59,10 @@ set (HEADER_FILES
      cmnDataFunctionsMatrixHelpers.h
      cmnDataFunctionsEigen.h
      cmnDataFormat.h
-     cmnDeSerializer.h
      cmnExport.h
      cmnExportMacros.h
      cmnForwardDeclarations.h
-     cmnGenericObject.h
+     cmnRegisteredObject.h
      cmnGetChar.h
      cmnKbHit.h
      cmnLog.h
@@ -74,7 +71,6 @@ set (HEADER_FILES
      cmnPortability.h
      cmnRequiresDeepCopy.h
      cmnSearchPath.h
-     cmnSerializer.h
      cmnStreamRawParser.h
      cmnStrings.h
      cmnThrow.h

@@ -38,7 +38,7 @@ public:
     void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat, const cmnDataFormat & remoteFormat) override;
 };
 
-class CISST_EXPORT mtsManagerComponentServices : public cmnGenericObject {
+class CISST_EXPORT mtsManagerComponentServices : public cmnRegisteredObject {
 
     CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION)
 

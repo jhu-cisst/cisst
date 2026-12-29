@@ -13,7 +13,7 @@ cdgBaseClass::cdgBaseClass(size_t lineNumber):
 {
     cdgField * field;
     field = this->AddField("type", "", true,
-                           "C++ type for the base class, e.g. cmnGenericObject");
+                           "C++ type for the base class, e.g. cmnRegisteredObject");
     CMN_ASSERT(field);
 
     field = this->AddField("visibility", "public", false,

@@ -142,7 +142,7 @@ protected:
 
     /*! Serializer for binary logging. DeSerializer is used only at
       ConvertBinaryToText() method so we don't define it here. */
-    cmnSerializer * Serializer = nullptr;
+    mtsSerializer * Serializer = nullptr;
 
     /*! Update the delimiter used in output files based on file
       format.  Should be used everytime FileFormat is set. */

@@ -55,6 +55,8 @@ set (SOURCE_FILES
      mtsFunctionWrite.cpp
      mtsFunctionWriteReturn.cpp
 
+     mtsSerializer.cpp
+     mtsDeSerializer.cpp
      mtsGenericObject.cpp
 
      mtsInterface.cpp
@@ -136,6 +138,8 @@ set (HEADER_FILES
      mtsFunctionWriteReturn.h
      mtsForwardDeclarations.h
 
+     mtsSerializer.h
+     mtsDeSerializer.h
      mtsGenericObject.h
      mtsGenericObjectProxy.h
 

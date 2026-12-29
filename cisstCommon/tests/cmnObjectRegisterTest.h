@@ -11,7 +11,7 @@
 #include "cisstCommon/cmnObjectRegister.h"
 
 
-class myObjectRegisterObject: public cmnGenericObject {
+class myObjectRegisterObject: public cmnRegisteredObject {
     CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
  public:
     int flag;

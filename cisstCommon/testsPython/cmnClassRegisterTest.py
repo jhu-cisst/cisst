@@ -9,6 +9,7 @@ import unittest
 
 import cisstCommonPython
 from cisstCommonPython import cmnClassRegister
+import cisstCommonPythonTestPython  # Register the test class.
 
 
 class ClassRegisterTest(unittest.TestCase):
@@ -27,25 +28,25 @@ class ClassRegisterTest(unittest.TestCase):
     def TestIterator(self):
         """Test iterator"""
         gotStopIteration = False
-        found_cmnSearchPath = False
+        found_registered_object = False
         try:
             try:
                 it = self.classRegister.__iter__()
                 while True:
                     key, classInfo = next(it)
-                    if classInfo.GetName() == "cmnSearchPath":
-                        found_cmnSearchPath = True
+                    if classInfo.GetName() == "cmnRegisteredPythonTestObject":
+                        found_registered_object = True
             except StopIteration:
                 gotStopIteration = True
         except:
             self.fail("Unexpected exception")
         self.assertTrue(gotStopIteration)
-        self.assertTrue(found_cmnSearchPath)
+        self.assertTrue(found_registered_object)
 
     def TestForLoop(self):
         """Test for loop"""
-        found_cmnSearchPath = False
+        found_registered_object = False
         for key, classInfo in self.classRegister:
-            if classInfo.GetName() == "cmnSearchPath":
-                found_cmnSearchPath = True
-        self.assertTrue(found_cmnSearchPath)
+            if classInfo.GetName() == "cmnRegisteredPythonTestObject":
+                found_registered_object = True
+        self.assertTrue(found_registered_object)

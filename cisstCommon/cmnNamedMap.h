@@ -14,7 +14,7 @@
 #include <vector>
 #include <string>
 
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnLog.h>
 
 /*!
@@ -66,9 +66,9 @@ protected:
     /*! Name of the map, mostly for logging purposes. */
     std::string MapName;
 
-    /*! Optional pointer to the owning cmnGenericObject (e.g. mtsComponent)
+    /*! Optional pointer to the owning cmnRegisteredObject (e.g. mtsComponent)
       used to route log messages through the owner's spdlog logger. */
-    const cmnGenericObject * OwnerObject;
+    const cmnRegisteredObject * OwnerObject;
 
     inline const std::shared_ptr<spdlog::logger> & OwnerLogger(void) const {
         return this->OwnerObject ? this->OwnerObject->Logger() : cmnLog::Logger();
@@ -102,8 +102,8 @@ public:
     {}
 
     /*! Constructor with a map name and a reference to an owning
-      cmnGenericObject (typically `*this`). */
-    cmnNamedMap(const std::string & mapName, const cmnGenericObject & owner,
+      cmnRegisteredObject (typically `*this`). */
+    cmnNamedMap(const std::string & mapName, const cmnRegisteredObject & owner,
                 bool takesOwnership = false):
         Map(),
         TakesOwnership(takesOwnership),
@@ -117,7 +117,7 @@ public:
     }
 
     /*! Set the map owner */
-    inline void SetOwner(const cmnGenericObject & owner)
+    inline void SetOwner(const cmnRegisteredObject & owner)
     {
         this->OwnerObject = &owner;
     }

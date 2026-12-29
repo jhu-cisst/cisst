@@ -6,8 +6,7 @@
 // Inline code that will be placed in the generated header file
 inline-header {
 #include <Eigen/Core>
-#include <cisstCommon/cmnSerializer.h>
-#include <cisstCommon/cmnDeSerializer.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnDataFunctionsArray.h>
 #include <cisstCommon/cmnDataFunctionsEigen.h>
 #include <vector>
@@ -28,7 +27,7 @@ class {
     // for multiple inheritance.  The inheritance order is based on the order of
     // 'base-class' in this file.
     base-class {
-        type cmnGenericObject; // C/C++ type
+        type cmnRegisteredObject; // C/C++ type
         visibility public; // Default, can also use 'protected', 'private'
         is-data false; // This is used to indicate if the base class is a cisst data type.
         // If the base class is a cisst data type, the code generator will assume that all

@@ -594,10 +594,10 @@ bool mtsCollectorState::ConvertBinaryToText(const std::string sourceBinaryFileNa
         return false;
     }
 
-    cmnDeSerializer DeSerializer(inFile);
+    mtsDeSerializer DeSerializer(inFile);
 
     // Deserialize to get the total number of recorded signals.
-    cmnGenericObject * element = DeSerializer.DeSerialize();
+    mtsGenericObject * element = DeSerializer.DeSerialize();
     // Should we check that element is not 0?
     mtsULong * totalSignalCountObject = dynamic_cast<mtsULong *>(element);
     if (!totalSignalCountObject) {

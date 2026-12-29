@@ -9,10 +9,10 @@
 #define _cmnClassRegisterTestStatic_h
 
 #include <cisstCommon/cmnClassRegister.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 
 
-class staticAllInline: public cmnGenericObject {
+class staticAllInline: public cmnRegisteredObject {
     CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
 public:
@@ -25,7 +25,7 @@ public:
 
 CMN_DECLARE_SERVICES_INSTANTIATION(staticAllInline);
 
-class staticNoInline: public cmnGenericObject {
+class staticNoInline: public cmnRegisteredObject {
     CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
 public:

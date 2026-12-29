@@ -1282,7 +1282,7 @@ bool mtsInterfaceProvided::GetDescription(mtsInterfaceProvidedDescription & prov
 
     // Serializer initialization
     std::stringstream streamBuffer;
-    cmnSerializer serializer(streamBuffer);
+    mtsSerializer serializer(streamBuffer);
 
     // Get information about commands and events.  Note that we fetch void
     // command objects from non-queued command container assuming the non-

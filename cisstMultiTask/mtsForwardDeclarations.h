@@ -130,4 +130,7 @@ inline std::string mtsObjectName(const mtsGenericObject * object) {
     return object->Services()->GetName();
 }
 
+class mtsSerializer;
+class mtsDeSerializer;
+
 #endif  // _mtsForwardDeclarations_h

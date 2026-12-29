@@ -14,8 +14,8 @@
 #define _mtsStateIndex_h
 
 #include <cisstMultiTask/mtsGenericObject.h>
-#include <cisstCommon/cmnSerializer.h>
-#include <cisstCommon/cmnDeSerializer.h>
+#include <cisstMultiTask/mtsSerializer.h>
+#include <cisstMultiTask/mtsDeSerializer.h>
 
 #include <cisstMultiTask/mtsExport.h>
 

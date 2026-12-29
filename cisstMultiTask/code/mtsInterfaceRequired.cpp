@@ -16,7 +16,7 @@
 #include <cisstMultiTask/mtsEventReceiver.h>
 
 #include <cisstCommon/cmnStrings.h>
-#include <cisstCommon/cmnSerializer.h>
+#include <cisstMultiTask/mtsSerializer.h>
 #include <cisstCommon/cmnDataFunctions.h>
 #include <cisstMultiTask/mtsInterfaceProvided.h>
 #include <cisstMultiTask/mtsParameterTypes.h>
@@ -836,7 +836,7 @@ void mtsInterfaceRequired::GetDescription(mtsInterfaceRequiredDescription & requ
 {
     // Serializer initialization
     std::stringstream streamBuffer;
-    cmnSerializer serializer(streamBuffer);
+    mtsSerializer serializer(streamBuffer);
 
     // Extract "IsRequired" attribute
     requiredInterfaceDescription.IsRequired = (IsRequired() == MTS_REQUIRED);

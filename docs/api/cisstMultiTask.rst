@@ -42,3 +42,15 @@ Key classes
 .. doxygenclass:: mtsManagerLocal
    :project: cisst
    :members:
+
+.. doxygenclass:: mtsGenericObject
+   :project: cisst
+   :members:
+
+.. doxygenclass:: mtsSerializer
+   :project: cisst
+   :members:
+
+.. doxygenclass:: mtsDeSerializer
+   :project: cisst
+   :members:

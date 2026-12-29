@@ -10,7 +10,7 @@
 
 #include <cisstMultiTask/mtsTaskPeriodic.h>
 
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnClassServices.h>
 #include <cisstCommon/cmnClassRegisterMacros.h>
 

@@ -7,16 +7,16 @@
 
 /*!
   \file
-  \brief Declaration of cmnSerializer
+  \brief Declaration of mtsSerializer
 */
 #pragma once
 
-#ifndef _cmnSerializer_h
-#define _cmnSerializer_h
+#ifndef _mtsSerializer_h
+#define _mtsSerializer_h
 
 #include <cisstCommon/cmnPortability.h>
 #include <cisstCommon/cmnTypeTraits.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstMultiTask/mtsGenericObject.h>
 #include <list>
 #include <cisstCommon/cmnClassRegister.h>
 #include <cisstCommon/cmnThrow.h>
@@ -28,20 +28,20 @@
 #include <cstddef>
 
 #include <cisstCommon/cmnDataFunctionsString.h>
-#include <cisstCommon/cmnExport.h>
+#include <cisstMultiTask/mtsExport.h>
 /*!
   \brief Serialization utility class.
-  \ingroup cisstCommon
+  \ingroup cisstMultiTask
 
   This class allows to serialize objects of different types (all
-  derived from cmnGenericObject) as well as the information required
-  to deserialize them (see cmnDeSerializer) to and from an STL output
+  derived from mtsGenericObject) as well as the information required
+  to deserialize them (see mtsDeSerializer) to and from an STL output
   stream.
 
   The result is a sequence of class informations (i.e. class name as a
   string and unique identifier) and objects.  Each object is sent
   preceeded by its unique class identifier and class information is
-  preceeded by a 0.  This allows cmnDeSerializer to determine what is
+  preceeded by a 0.  This allows mtsDeSerializer to determine what is
   currently deserialized.
 
   The unique identifer used is the address of the object
@@ -52,9 +52,9 @@
   already been serialized.  If this is not the case, it will serialize
   the class information and then the object itself.
 
-  \sa cmnDeSerializer cmnGenericObject
+  \sa mtsDeSerializer mtsGenericObject
 */
-class CISST_EXPORT cmnSerializer {
+class CISST_EXPORT mtsSerializer {
 
 public:
 
@@ -69,10 +69,10 @@ public:
       <code>std::ostream</code>.  The output stream must be created
       with the open flag <code>std::ostream::binary</code>.
      */
-    cmnSerializer(std::ostream & outputStream);
+    mtsSerializer(std::ostream & outputStream);
 
     /*! Destructor */
-    ~cmnSerializer();
+    ~mtsSerializer();
 
     /*! Returns true if the services have already been serialized. */
     bool ServicesSerialized(const cmnClassServicesBase *servicesPointer) const;
@@ -87,7 +87,7 @@ public:
       class information, see cmnClassServices and cmnClassRegister)
       and finally call the object's method <code>SerializeBinary</code>.
 
-      \param object An object of a class derived from cmnGenericObject.  The
+      \param object An object of a class derived from mtsGenericObject.  The
       class of the object must have the virtual method
       <code>SerializeBinary</code> re-defined to properly serialize the
       content of the object.
@@ -98,7 +98,7 @@ public:
       \note As this method relies on cmnSerializeBinary, it might throw
       an exception.
      */
-    void Serialize(const cmnGenericObject & object, const bool serializeObject = true);
+    void Serialize(const mtsGenericObject & object, const bool serializeObject = true);
 
 
     /*! Serialize the class information if needed.  This method will
@@ -106,7 +106,7 @@ public:
       used on the serialization end to the output stream.  The type
       identifier used is the address of the class services object
       (cmnClassServices).  To avoid sending the same information
-      multiple times, this class (cmnSerializer) maintains a list of
+      multiple times, this class (mtsSerializer) maintains a list of
       the class identifier already sent.
 
       It is important to note that a regular user doesn't need to use

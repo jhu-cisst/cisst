@@ -177,22 +177,22 @@ void cmnClassRegisterTest::TestLog(void) {
 
 
 void cmnClassRegisterTest::TestDynamicCreation(void) {
-    cmnGenericObject* objectA = cmnClassRegister::Create("TestA");
+    cmnRegisteredObject* objectA = cmnClassRegister::Create("TestA");
     CPPUNIT_ASSERT(objectA == 0);
 
-    cmnGenericObject* objectB = cmnClassRegister::Create("TestB");
+    cmnRegisteredObject* objectB = cmnClassRegister::Create("TestB");
     CPPUNIT_ASSERT(objectB == 0);
 
-    cmnGenericObject* objectC = cmnClassRegister::Create("TestC");
+    cmnRegisteredObject* objectC = cmnClassRegister::Create("TestC");
     CPPUNIT_ASSERT(objectC);
     TestC realObjectC;
     CPPUNIT_ASSERT(typeid(*objectC) == typeid(realObjectC));
 
     /* if the class does not contain the needed macros, we should not be able to create */
-    cmnGenericObject* objectC1 = cmnClassRegister::Create("TestC1");
+    cmnRegisteredObject* objectC1 = cmnClassRegister::Create("TestC1");
     CPPUNIT_ASSERT(objectC1 == 0);
 
-    cmnGenericObject* objectC2 = cmnClassRegister::Create("TestC2");
+    cmnRegisteredObject* objectC2 = cmnClassRegister::Create("TestC2");
     CPPUNIT_ASSERT(objectC2);
     TestC2 realObjectC2;
     CPPUNIT_ASSERT(typeid(*objectC2) == typeid(realObjectC2));
@@ -210,7 +210,7 @@ void cmnClassRegisterTest::TestDynamicCreation(void) {
     createdOjectC2DefaultCtor->Elements[0] = 3;
     createdOjectC2DefaultCtor->Elements[1] = 2;
     createdOjectC2DefaultCtor->Elements[2] = 1;
-    cmnGenericObject * createdOjectCopyCtor = createdOjectC2DefaultCtor->ClassServices()->Create(*createdOjectC2DefaultCtor);
+    cmnRegisteredObject * createdOjectCopyCtor = createdOjectC2DefaultCtor->ClassServices()->Create(*createdOjectC2DefaultCtor);
     CPPUNIT_ASSERT(createdOjectCopyCtor != 0);
     TestC2 * createdOjectC2CopyCtor = dynamic_cast<TestC2 *>(createdOjectCopyCtor);
     CPPUNIT_ASSERT(createdOjectC2CopyCtor != 0);
@@ -249,7 +249,7 @@ void cmnClassRegisterTest::TestDynamicCreation(void) {
     CPPUNIT_ASSERT(createdOjectC2CopyCtor->Elements[3] == realObjectC2.Elements[3]);
 
     /* try to delete the object using the class register */
-    cmnGenericObject * pointer = createdOjectCopyCtor;
+    cmnRegisteredObject * pointer = createdOjectCopyCtor;
     services->Delete(createdOjectCopyCtor);
     CPPUNIT_ASSERT(pointer == createdOjectCopyCtor);
     CPPUNIT_ASSERT(typeid(*pointer) == typeid(*createdOjectCopyCtor));
@@ -259,7 +259,7 @@ void cmnClassRegisterTest::TestDynamicCreation(void) {
     CPPUNIT_ASSERT(createdOjectCopyCtor == 0);
 
     /* test dynamic creation of templated type */
-    cmnGenericObject* objectD34 = cmnClassRegister::Create("TestD34");
+    cmnRegisteredObject* objectD34 = cmnClassRegister::Create("TestD34");
     CPPUNIT_ASSERT(objectD34);
     TestD34 realObjectD34a;
     CPPUNIT_ASSERT(typeid(*objectD34) == typeid(realObjectD34a));

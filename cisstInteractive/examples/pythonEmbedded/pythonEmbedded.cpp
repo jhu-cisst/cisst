@@ -33,7 +33,7 @@ int main(void) {
     
     std::cout << "*** List from C: " << cmnObjectRegister::ToString() << std::endl;
     
-    cmnGenericObject* ptr = cmnObjectRegister::FindObject("derived1");
+    cmnRegisteredObject* ptr = cmnObjectRegister::FindObject("derived1");
     std::cout << "*** Addresses of derived1: " 
               << &derived1 << " "
               << ptr << std::endl;

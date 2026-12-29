@@ -135,7 +135,7 @@ void mtsCollectorBase::SetOutput(const std::filesystem::path& fileName,
         if (this->Serializer) {
             delete this->Serializer;
         }
-        Serializer = new cmnSerializer(StringStreamBufferForSerialization);
+        Serializer = new mtsSerializer(StringStreamBufferForSerialization);
     }
 
     // set an appropriate delimiter according to the log file format.

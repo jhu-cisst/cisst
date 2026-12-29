@@ -142,7 +142,7 @@ bool mtsManagerComponentServices::ComponentCreate(const std::string & className,
     componentDescription.ClassName     = className;
     componentDescription.ComponentName = "(serialized)";
     std::stringstream buffer;
-    cmnSerializer serializer(buffer);
+    mtsSerializer serializer(buffer);
     serializer.Serialize(constructorArg);
     componentDescription.ConstructorArgSerialized = buffer.str();
 

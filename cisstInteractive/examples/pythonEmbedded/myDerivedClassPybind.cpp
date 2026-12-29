@@ -12,7 +12,7 @@ PYBIND11_MODULE(myDerivedClassPython, module)
 {
     py::module_::import("cisstCommonPython");
 
-    py::class_<myDerivedClass, cmnGenericObject>(module, "myDerivedClass")
+    py::class_<myDerivedClass, cmnRegisteredObject>(module, "myDerivedClass")
         .def(py::init<>())
         .def("CommonMethod", &myDerivedClass::CommonMethod)
         .def("FixedSizeVector", [](myDerivedClass & self) -> Eigen::Vector3d & {

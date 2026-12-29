@@ -60,7 +60,7 @@ void mtsComponent::Initialize(void)
 
 
 mtsComponent::mtsComponent(const mtsComponent & other):
-    cmnGenericObject(other)
+    cmnRegisteredObject(other)
 {
     cmnThrow("Class mtsComponent: copy constructor for mtsComponent should never be called");
 }

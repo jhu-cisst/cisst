@@ -14,6 +14,6 @@ C++ code.
 
 This example uses the cisst object register (cmnObjectRegister) to share
 C++ objects with Python. The C++ classes are exposed with pybind11, including
-their inheritance from cmnGenericObject, so FindObject can return the concrete
+their inheritance from cmnRegisteredObject, so FindObject can return the concrete
 dynamic type (e.g. myDerivedClass) to Python.
 

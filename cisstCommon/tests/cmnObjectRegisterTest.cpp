@@ -19,7 +19,7 @@ void cmnObjectRegisterTest::TestRegistration(void) {
     CPPUNIT_ASSERT(cmnObjectRegister::Register("object1", &object1));
 
     // check if one can retrieve its address
-    cmnGenericObject * object1Ptr = cmnObjectRegister::FindObject("object1");
+    cmnRegisteredObject * object1Ptr = cmnObjectRegister::FindObject("object1");
     CPPUNIT_ASSERT(object1Ptr == &object1);
 
     // check if one can retrieve its name

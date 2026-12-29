@@ -1,14 +1,14 @@
 What does ``CMN_DECLARE_SERVICES`` do? And ``CMN_IMPLEMENT_SERVICES``?
 ======================================================================
 
-Objects derived from ``cmnGenericObject`` that require class registration (such as serializable data types or dynamically created ``mtsComponent`` plugins) use these macros. The base class ``cmnGenericObject`` defines pure virtual ``Services()`` methods that these macros declare and implement consistently. When and where to use them:
+Objects derived from ``cmnRegisteredObject`` that require class registration (such as data types derived from ``mtsGenericObject`` or dynamically created ``mtsComponent`` plugins) use these macros. The base class ``cmnRegisteredObject`` defines pure virtual ``Services()`` methods that these macros declare and implement consistently. When and where to use them:
 
 -  ``CMN_DECLARE_SERVICES`` should be used in the class declaration, e.g.
 
    .. code:: c++
 
         // in file aDerivedClass.h
-        class aDerivedClass: public cmnGenericObject
+        class aDerivedClass: public cmnRegisteredObject
         {
             CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
           protected:
@@ -25,7 +25,7 @@ Objects derived from ``cmnGenericObject`` that require class registration (such 
 
    .. code:: c++
 
-         class aDerivedClass: public cmnGenericObject
+         class aDerivedClass: public cmnRegisteredObject
          {
              CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
            protected:
@@ -47,7 +47,7 @@ To use these macros, include:
 
 .. code:: c++
 
-   #include <cisstCommon/cmnGenericObject.h>
+   #include <cisstCommon/cmnRegisteredObject.h>
    #include <cisstCommon/cmnClassServices.h>
    #include <cisstCommon/cmnClassRegisterMacros.h>
 
@@ -98,7 +98,7 @@ Writing log messages
 
 No macros are required. Log messages use standard ``spdlog`` levels (``trace``, ``debug``, ``info``, ``warn``, ``err``, ``critical``, ``off``):
 
--  Inside a ``cmnGenericObject`` or ``mtsComponent`` subclass, use ``this->Logger()``. On ``mtsComponent``, each component instance has its own named logger (e.g. ``"PSM1"``, ``"PSM2"``, ``"IO"``), allowing per-instance filtering:
+-  Inside a ``cmnRegisteredObject`` or ``mtsComponent`` subclass, use ``this->Logger()``. On ``mtsComponent``, each component instance has its own named logger (e.g. ``"PSM1"``, ``"PSM2"``, ``"IO"``), allowing per-instance filtering:
 
    .. code:: c++
 
@@ -111,7 +111,7 @@ No macros are required. Log messages use standard ``spdlog`` levels (``trace``, 
 
       cmnLog::Logger()->warn("Invalid value: {}", myVariable);
 
--  ``Eigen`` matrices/vectors/quaternions/transforms, ``cmnGenericObject`` subclasses (via ``HumanReadable()``), and ``std::filesystem::path`` can be formatted directly with ``{}``.
+-  ``Eigen`` matrices/vectors/quaternions/transforms, ``cmnRegisteredObject`` subclasses (via ``HumanReadable()``), and ``std::filesystem::path`` can be formatted directly with ``{}``.
 
 Configuring levels and sinks
 ----------------------------
@@ -156,9 +156,9 @@ What is the ``cmnClassRegister``?
 
 Main register for classes.
 
-This class handles the registration of classes derived from ``cmnGenericObject``. Registration enables dynamic object creation by class name (for deserialization of data objects and dynamic loading of ``mtsComponent`` plugins). Registration requires ``CMN_DECLARE_SERVICES`` (or ``CMN_DECLARE_SERVICES_EXPORT``), ``CMN_DECLARE_SERVICES_INSTANTIATION`` (or ``CMN_DECLARE_SERVICES_INSTANTIATION_EXPORT``), and ``CMN_IMPLEMENT_SERVICES`` (or ``CMN_IMPLEMENT_SERVICES_TEMPLATED``).
+This class handles the registration of classes derived from ``cmnRegisteredObject``. Registration enables dynamic object creation by class name (for deserialization of data objects and dynamic loading of ``mtsComponent`` plugins). Registration requires ``CMN_DECLARE_SERVICES`` (or ``CMN_DECLARE_SERVICES_EXPORT``), ``CMN_DECLARE_SERVICES_INSTANTIATION`` (or ``CMN_DECLARE_SERVICES_INSTANTIATION_EXPORT``), and ``CMN_IMPLEMENT_SERVICES`` (or ``CMN_IMPLEMENT_SERVICES_TEMPLATED``).
 
 What is the ``cmnObjectRegister``?
 ==================================
 
-The object register allows registering named ``cmnGenericObject`` instances in a global singleton so they can be retrieved by name from anywhere (for example, between threads or from an embedded Python interpreter).
+The object register allows registering named ``cmnRegisteredObject`` instances in a global singleton so they can be retrieved by name from anywhere (for example, between threads or from an embedded Python interpreter).

@@ -225,11 +225,16 @@ void cdgClass::GenerateHeader(std::ostream & outputStream) const
 void cdgClass::GenerateDataMethodsHeader(std::ostream & outputStream) const
 {
     std::string overrides = "";
+    std::string readableOverride = "";
+    // is-data indicates traits support, not the presence of virtual methods.
+    // Only known interfaces guarantee that these declarations override a base.
     for (size_t index = 0; index < BaseClasses.size(); index++) {
-        if ((BaseClasses[index]->GetFieldValue("is-data") == "true")
-            || (BaseClasses[index]->GetFieldValue("type") == "cmnGenericObject")) {
+        const auto & type = BaseClasses[index]->GetFieldValue("type");
+        if (type == "mtsGenericObject" || type.rfind("mtsGenericObjectProxy<", 0) == 0) {
             overrides = " override";
-            break;
+            readableOverride = " override";
+        } else if (type == "cmnRegisteredObject") {
+            readableOverride = " override";
         }
     }
 
@@ -242,7 +247,7 @@ void cdgClass::GenerateDataMethodsHeader(std::ostream & outputStream) const
                  << "    void SerializeText(std::ostream & outputStream, const char delimiter = ',') const CISST_THROW(std::runtime_error)" << overrides << ";" << std::endl
                  << "    std::string SerializeDescription(const char delimiter = ',', const std::string & userDescription = \"\") const" << overrides << ";" << std::endl
                  << "    void DeSerializeText(std::istream & inputStream, const char delimiter = ',') CISST_THROW(std::runtime_error)" << overrides << ";" << std::endl
-                 << "    std::string HumanReadable(void) const" << overrides << ";" << std::endl
+                 << "    std::string HumanReadable(void) const" << readableOverride << ";" << std::endl
                  << "    void SerializeTextJSON(Json::Value & jsonValue) const" << overrides << ";" << std::endl
                  << "    void DeSerializeTextJSON(const Json::Value & jsonValue) CISST_THROW(std::runtime_error)" << overrides << ";" << std::endl
                  << std::endl;

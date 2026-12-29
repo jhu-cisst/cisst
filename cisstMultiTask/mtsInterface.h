@@ -9,7 +9,7 @@
 #define _mtsInterface_h
 
 #include <set>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstMultiTask/mtsForwardDeclarations.h>
 
 // Always include last
@@ -28,7 +28,7 @@
   Base class for all interfaces.
  */
 
-class CISST_EXPORT mtsInterface: public cmnGenericObject
+class CISST_EXPORT mtsInterface: public cmnRegisteredObject
 {
 protected:
 

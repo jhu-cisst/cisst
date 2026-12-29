@@ -20,17 +20,17 @@ Class inheritance is one possible solution. Amongst its advantages:
 
 Amongst the drawbacks:
 
--  All objects must be derived from a *cisst* base type (let's call it ``cmnGenericObject``). If one wants to use an object from another library (of type ``X``) within the *cisst* "framework" one can either:
+-  All objects must be derived from a *cisst* base type (let's call it ``cmnRegisteredObject``). If one wants to use an object from another library (of type ``X``) within the *cisst* "framework" one can either:
 
-   -  Create a new class derived from ``cmnGenericObject`` and ``X``. Multiple inheritance can be tricky and can lead to strange problems. For example, Qt ``QObject`` need to be derived from ``QObject`` first as Qt tend to cast (``reinterpret_cast`` objects to ``QObject`` and this only works if the "vtable" for the ``QObject`` comes first). Keep in mind that constructors and assignment operators have to be redefined for all derived classes.
-   -  Create a new object derived from ``cmnGenericObject`` that has a data member of type ``X``. To access the object ``data`` the user will now have to write ``object.data``. The new type is often referred as a proxy object. Keep in mind that all constructors of class ``X`` still need to be duplicated.
+   -  Create a new class derived from ``cmnRegisteredObject`` and ``X``. Multiple inheritance can be tricky and can lead to strange problems. For example, Qt ``QObject`` need to be derived from ``QObject`` first as Qt tend to cast (``reinterpret_cast`` objects to ``QObject`` and this only works if the "vtable" for the ``QObject`` comes first). Keep in mind that constructors and assignment operators have to be redefined for all derived classes.
+   -  Create a new object derived from ``cmnRegisteredObject`` that has a data member of type ``X``. To access the object ``data`` the user will now have to write ``object.data``. The new type is often referred as a proxy object. Keep in mind that all constructors of class ``X`` still need to be duplicated.
 
 -  Run-time type checks are fine but in many cases the type is or should be known at compilation time. A compilation error might be preferable to a run-time error ...
 
 Type traits
 -----------
 
-An alternative solution is to use type traits. Type traits can be implemented using an overloaded global function or templates static methods. Let's consider a simple functionality: ``std::string HumanReadable(void)``. This can be implemented using a base class and a virtual method ``virtual std::string cmnGenericObject::HumanReadable(void) const = 0``. Using the type traits approach one can use a global function:
+An alternative solution is to use type traits. Type traits can be implemented using an overloaded global function or templates static methods. Let's consider a simple functionality: ``std::string HumanReadable(void)``. This can be implemented using a base class and a virtual method ``virtual std::string cmnRegisteredObject::HumanReadable(void) const``. Using the type traits approach one can use a global function:
 
 .. code:: c++
 
@@ -85,7 +85,7 @@ For the JSON, the following two methods are defined within ``cmnDataJSON<>``:
 
 There are different approaches implemented within the *cisst* libraries, mostly reflecting the history of the libraries.
 
-The oldest code relies on inheritance from a generic base type (``cmnGenericObject`` for *cisstCommon* and ``mtsGenericObject`` for *cisstMultiTask*). The *cisstMultiTask* library also uses type traits and internal proxies: you can directly pass native types, STL containers, and Eigen types (such as ``Eigen::Vector3d`` or ``Eigen::Isometry3d``) through ``cisstMultiTask`` commands and state tables because ``cisstMultiTask`` wraps them automatically with ``mtsGenericObjectProxy<T>`` using ``cmnData<T>``.
+The registration base ``cmnRegisteredObject`` provides factories, readable descriptions, and logging. Polymorphic data serialization belongs to ``mtsGenericObject`` in *cisstMultiTask*. Generated classes can also provide concrete data methods and ``cmnData<T>`` traits without inheriting from either base. The *cisstMultiTask* library also uses type traits and internal proxies: you can directly pass native types, STL containers, and Eigen types (such as ``Eigen::Vector3d`` or ``Eigen::Isometry3d``) through ``cisstMultiTask`` commands and state tables because ``cisstMultiTask`` wraps them automatically with ``mtsGenericObjectProxy<T>`` using ``cmnData<T>``.
 
 Ultimately, *cisstMultiTask* data types should all be using the type traits approach with ``cmnData`` and internal proxies.
 
@@ -122,7 +122,7 @@ The file format (supported scopes and fields) can be retrieved using the command
      class {
        base-class {
          is-data = <value must be one of 'true' 'false': default is 'true'>; // (optional) - indicates if the base class is a cisst data type itself
-         type = <user defined string>; // (required) - C++ type for the base class, e.g. cmnGenericObject
+         type = <user defined string>; // (required) - C++ type for the base class, e.g. cmnRegisteredObject
          visibility = <value must be one of 'public' 'private' 'protected': default is 'public'>; // (optional) - determines if the base class should be public, ...
        }
        typedef {

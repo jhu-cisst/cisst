@@ -18,7 +18,7 @@ void mtsMulticastCommandQualifiedReadOrWrite<_argumentType>::AddCommand(BaseType
 
 
 template <class _argumentType>
-mtsExecutionResult mtsMulticastCommandQualifiedReadOrWrite<_argumentType>::Execute(const cmnGenericObject & qualifier, ArgumentType argument) {
+mtsExecutionResult mtsMulticastCommandQualifiedReadOrWrite<_argumentType>::Execute(const cmnRegisteredObject & qualifier, ArgumentType argument) {
     int result = static_cast<int>(mtsExecutionResult::DEV_OK);
     for (unsigned int i = 0; i < Commands.size(); i++) {
         result =
@@ -39,5 +39,5 @@ void mtsMulticastCommandQualifiedReadOrWrite<_argumentType>::ToStream(std::ostre
 
 
 // force instantiation for both useful types
-template class mtsMulticastCommandQualifiedReadOrWrite<cmnGenericObject &>;
+template class mtsMulticastCommandQualifiedReadOrWrite<cmnRegisteredObject &>;
 

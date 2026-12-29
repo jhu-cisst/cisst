@@ -10,14 +10,14 @@
 #ifndef _mtsWatchdogServer_h
 #define _mtsWatchdogServer_h
 
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstOSAbstraction/osaStopwatch.h>
 #include <cisstMultiTask/mtsForwardDeclarations.h>
 
 /// A tool for observing a connection between two components for a set amount of time.
 /// \todo Should be easy to merge server and client into a single object. Could integrate into standard component interfaces.
 
-class mtsWatchdogServer: public cmnGenericObject {
+class mtsWatchdogServer: public cmnRegisteredObject {
     CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 protected:
     osaStopwatch<std::chrono::steady_clock> StopWatch;

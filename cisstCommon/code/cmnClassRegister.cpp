@@ -80,7 +80,7 @@ cmnClassServicesBase * cmnClassRegister::FindClassServicesInstance(const std::ty
 }
 
 
-cmnGenericObject * cmnClassRegister::Create(const std::string & className)
+cmnRegisteredObject * cmnClassRegister::Create(const std::string & className)
 {
     cmnClassServicesBase * classServicesPointer = FindClassServices(className);
     if (classServicesPointer) {
@@ -90,8 +90,8 @@ cmnGenericObject * cmnClassRegister::Create(const std::string & className)
 }
 
 
-cmnGenericObject * cmnClassRegister::Create(const std::string & className,
-                                            const cmnGenericObject & other) {
+cmnRegisteredObject * cmnClassRegister::Create(const std::string & className,
+                                            const cmnRegisteredObject & other) {
     cmnClassServicesBase * classServicesPointer = FindClassServices(className);
     if (classServicesPointer) {
         return (classServicesPointer->Create(other));

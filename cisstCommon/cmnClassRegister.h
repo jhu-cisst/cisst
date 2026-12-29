@@ -47,8 +47,8 @@
     cmnLogger for more details regarding the logging in cisst.
 
   Since the dynamic creation requires a base class, we have introduced
-  the cmnGenericObject class in cisstCommon.  One can only register
-  classes derived from cmnGenericObject.  The registration requires
+  the cmnRegisteredObject class in cisstCommon.  One can only register
+  classes derived from cmnRegisteredObject.  The registration requires
   the use of #CMN_DECLARE_SERVICES (or #CMN_DECLARE_SERVICES_EXPORT),
   #CMN_DECLARE_SERVICES_INSTANTIATION (or
   #CMN_DECLARE_SERVICES_INSTANTIATION_EXPORT) and
@@ -222,20 +222,20 @@ protected:
 
     \param className The name of the class of the object to be created.
 
-    \return A pointer on cmnGenericObject, NULL if the register
+    \return A pointer on cmnRegisteredObject, NULL if the register
     doesn't have this class registered. */
-    static cmnGenericObject * Create(const std::string & className);
+    static cmnRegisteredObject * Create(const std::string & className);
 
     /*! Dynamic creation of objects using copy constructor
 
     \param className The name of the class of the object to be created.
     \param other The object to be copied
 
-    \return A pointer on cmnGenericObject, NULL if the register
+    \return A pointer on cmnRegisteredObject, NULL if the register
     doesn't have this class registered or if the object provided is
     not of the right class type. */
-    static cmnGenericObject * Create(const std::string & className,
-                                     const cmnGenericObject & other);
+    static cmnRegisteredObject * Create(const std::string & className,
+                                     const cmnRegisteredObject & other);
 
 
     /*! Print the register content to an STL string and returns a copy

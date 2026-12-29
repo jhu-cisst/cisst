@@ -6,6 +6,9 @@
 // Copyright (c) 2020-2026 Johns Hopkins University
 
 #include <cisstCommon/cmnUnits.h>
+#include <cisstMultiTask/mtsSerializer.h>
+#include <cisstMultiTask/mtsDeSerializer.h>
+#include <cisstMultiTask/mtsManagerLocal.h>
 #include <cisstMultiTask/mtsTaskFromCallback.h>
 #include <cisstMultiTask/mtsInterfaceProvided.h>
 #include <cisstMultiTask/mtsInterfaceRequired.h>
@@ -14,6 +17,54 @@
 
 #include <memory>
 #include <sstream>
+
+// Registration and component APIs must not acquire data operations again.
+template <typename T, typename = void>
+struct HasBinarySerialization : std::false_type {};
+template <typename T>
+struct HasBinarySerialization<T, std::void_t<decltype(&T::SerializeBinary)>> : std::true_type {};
+static_assert(!HasBinarySerialization<cmnRegisteredObject>::value);
+static_assert(!HasBinarySerialization<mtsComponent>::value);
+static_assert(HasBinarySerialization<mtsGenericObject>::value);
+
+class mtsTypesRegisteredOnly: public cmnRegisteredObject {
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
+public:
+    inline static int LiveInstances = 0;
+    mtsTypesRegisteredOnly() { ++LiveInstances; }
+    mtsTypesRegisteredOnly(const mtsTypesRegisteredOnly &) { ++LiveInstances; }
+    ~mtsTypesRegisteredOnly() override { --LiveInstances; }
+};
+CMN_DECLARE_SERVICES_INSTANTIATION(mtsTypesRegisteredOnly);
+CMN_IMPLEMENT_SERVICES(mtsTypesRegisteredOnly);
+
+class mtsTypesConstructorData: public mtsStdString {
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
+public:
+    void SerializeTextJSON(Json::Value & value) const override { value = GetData(); }
+    void DeSerializeTextJSON(const Json::Value & value) override {
+        if (!value.isString()) { throw std::runtime_error("Expected a component name"); }
+        GetData() = value.asString();
+    }
+};
+CMN_DECLARE_SERVICES_INSTANTIATION(mtsTypesConstructorData);
+CMN_IMPLEMENT_SERVICES(mtsTypesConstructorData);
+
+class mtsTypesDataComponent: public mtsComponent {
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
+public:
+    explicit mtsTypesDataComponent(const mtsTypesConstructorData & arg): mtsComponent(arg.GetData()) {}
+};
+CMN_DECLARE_SERVICES_INSTANTIATION(mtsTypesDataComponent);
+CMN_IMPLEMENT_SERVICES_INTERNAL(mtsTypesDataComponent, mtsComponent::ClassServices(), mtsTypesConstructorData);
+
+class mtsTypesNonDataArgComponent: public mtsComponent {
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
+public:
+    explicit mtsTypesNonDataArgComponent(const mtsTypesRegisteredOnly &): mtsComponent("non-data") {}
+};
+CMN_DECLARE_SERVICES_INSTANTIATION(mtsTypesNonDataArgComponent);
+CMN_IMPLEMENT_SERVICES_INTERNAL(mtsTypesNonDataArgComponent, mtsComponent::ClassServices(), mtsTypesRegisteredOnly);
 
 class mtsTypesTestServer: public mtsTaskFromCallback {
     CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
@@ -140,7 +191,7 @@ void mtsTypesTest::TestSerialization(void)
     source.SetTimestamp(3.5);
     source.SetAutomaticTimestamp(false);
     source.SetValid(true);
-    const cmnGenericObject & object = source;
+    const mtsGenericObject & object = source;
 
     std::ostringstream readable;
     readable << object;
@@ -159,11 +210,11 @@ void mtsTypesTest::TestSerialization(void)
     CPPUNIT_ASSERT_EQUAL(source.Timestamp(), restored.Timestamp());
 
     std::stringstream binary;
-    cmnSerializer writer(binary);
+    mtsSerializer writer(binary);
     writer.Serialize(object);
     writer.Serialize(object);
-    cmnDeSerializer reader(binary);
-    std::unique_ptr<cmnGenericObject> copy(reader.DeSerialize());
+    mtsDeSerializer reader(binary);
+    std::unique_ptr<cmnRegisteredObject> copy(reader.DeSerialize());
     const auto * proxy = dynamic_cast<const mtsStdDoubleVecProxy *>(copy.get());
     CPPUNIT_ASSERT(proxy);
     CPPUNIT_ASSERT(proxy->GetData() == values);
@@ -172,4 +223,113 @@ void mtsTypesTest::TestSerialization(void)
     restored.GetData().clear();
     reader.DeSerialize(restored);
     CPPUNIT_ASSERT(restored.GetData() == values);
+}
+
+void mtsTypesTest::TestRegisteredFactory(void)
+{
+    CPPUNIT_ASSERT_EQUAL(0, mtsTypesRegisteredOnly::LiveInstances);
+    {
+        std::unique_ptr<cmnRegisteredObject> object(cmnClassRegister::Create("mtsTypesRegisteredOnly"));
+        CPPUNIT_ASSERT(dynamic_cast<mtsTypesRegisteredOnly *>(object.get()));
+        CPPUNIT_ASSERT_EQUAL(std::string("mtsTypesRegisteredOnly"), object->HumanReadable());
+        CPPUNIT_ASSERT(object->Logger());
+        CPPUNIT_ASSERT_EQUAL(1, mtsTypesRegisteredOnly::LiveInstances);
+    }
+    CPPUNIT_ASSERT_EQUAL(0, mtsTypesRegisteredOnly::LiveInstances);
+    std::unique_ptr<cmnRegisteredObject> data(mtsInt::ClassServices()->Create());
+    CPPUNIT_ASSERT(dynamic_cast<mtsGenericObject *>(data.get()));
+}
+
+void mtsTypesTest::TestReconstruction(void)
+{
+    mtsInt source(42), destination(7);
+    source.SetTimestamp(8.5);
+    source.SetValid(true);
+    source.SetAutomaticTimestamp(false);
+    const auto * address = &destination;
+    CPPUNIT_ASSERT(destination.ReconstructFrom(source));
+    CPPUNIT_ASSERT(address == &destination);
+    CPPUNIT_ASSERT_EQUAL(source.GetData(), destination.GetData());
+    CPPUNIT_ASSERT_EQUAL(source.Timestamp(), destination.Timestamp());
+    CPPUNIT_ASSERT_EQUAL(source.Valid(), destination.Valid());
+    CPPUNIT_ASSERT_EQUAL(source.AutomaticTimestamp(), destination.AutomaticTimestamp());
+    CPPUNIT_ASSERT(destination.ReconstructFrom(destination));
+    mtsDouble wrongType(2.0);
+    CPPUNIT_ASSERT(!destination.ReconstructFrom(wrongType));
+    CPPUNIT_ASSERT_EQUAL(42, destination.GetData());
+}
+
+void mtsTypesTest::TestSerializationBoundaries(void)
+{
+    mtsInt source(42), restored;
+    std::stringstream stream;
+    mtsSerializer writer(stream);
+    writer.Serialize(source);
+
+    // Build the original wire layout independently of the serializer.
+    std::stringstream expected;
+    using TypeId = mtsSerializer::TypeId;
+    const TypeId id = reinterpret_cast<TypeId>(source.Services());
+    cmnData<TypeId>::SerializeBinary(0, expected);
+    cmnData<std::string>::SerializeBinary(source.Services()->GetName(), expected);
+    cmnData<TypeId>::SerializeBinary(id, expected);
+    cmnData<TypeId>::SerializeBinary(id, expected);
+    source.SerializeBinary(expected);
+    CPPUNIT_ASSERT_EQUAL(expected.str(), stream.str());
+
+    writer.Reset();
+    CPPUNIT_ASSERT(!writer.ServicesSerialized(source.Services()));
+    writer.Serialize(source);
+    mtsDeSerializer reader(stream);
+    reader.DeSerialize(restored);
+    CPPUNIT_ASSERT_EQUAL(42, restored.GetData());
+    reader.Reset();
+    reader.DeSerialize(restored);
+    CPPUNIT_ASSERT_EQUAL(42, restored.GetData());
+
+    std::stringstream metadata;
+    mtsSerializer metadataWriter(metadata);
+    metadataWriter.Serialize(source, false);
+    mtsDeSerializer metadataReader(metadata);
+    CPPUNIT_ASSERT(metadataReader.DeSerialize(false) == nullptr); // services entry
+    std::unique_ptr<mtsGenericObject> prototype(metadataReader.DeSerialize(false));
+    CPPUNIT_ASSERT(dynamic_cast<mtsInt *>(prototype.get()));
+
+    // A factory entry can be valid without representing serializable data.
+    std::stringstream nonData;
+    mtsSerializer nonDataWriter(nonData);
+    nonDataWriter.SerializeServices(mtsTypesRegisteredOnly::ClassServices());
+    cmnData<TypeId>::SerializeBinary(reinterpret_cast<TypeId>(mtsTypesRegisteredOnly::ClassServices()), nonData);
+    mtsDeSerializer nonDataReader(nonData);
+    CPPUNIT_ASSERT_THROW(nonDataReader.DeSerialize(), std::runtime_error);
+    CPPUNIT_ASSERT_EQUAL(0, mtsTypesRegisteredOnly::LiveInstances);
+}
+
+void mtsTypesTest::TestComponentConstruction(void)
+{
+    struct Cleanup { ~Cleanup() { mtsManagerLocal::DeleteInstance(); } } cleanup;
+    auto * manager = mtsManagerLocal::GetInstance();
+    mtsTypesConstructorData argument;
+    argument.GetData() = "binary-component";
+    std::unique_ptr<mtsComponent> binary(manager->CreateComponentDynamically("mtsTypesDataComponent", argument));
+    CPPUNIT_ASSERT(binary);
+    CPPUNIT_ASSERT_EQUAL(argument.GetData(), binary->GetName());
+    CPPUNIT_ASSERT(dynamic_cast<mtsGenericObject *>(static_cast<cmnRegisteredObject *>(binary.get())) == nullptr);
+
+    std::unique_ptr<mtsComponent> text(manager->CreateComponentDynamically("mtsTypesDataComponent", "text-component", ""));
+    CPPUNIT_ASSERT(text);
+    CPPUNIT_ASSERT_EQUAL(std::string("text-component"), text->GetName());
+
+    Json::Value name("json-component");
+    Json::Value encoded;
+    argument.GetData() = name.asString();
+    argument.SerializeTextJSON(encoded);
+    CPPUNIT_ASSERT(encoded == name);
+    std::unique_ptr<mtsComponent> json(manager->CreateComponentDynamicallyJSON("", "mtsTypesDataComponent", "\"json-component\""));
+    CPPUNIT_ASSERT(json);
+    CPPUNIT_ASSERT_EQUAL(std::string("json-component"), json->GetName());
+    CPPUNIT_ASSERT(manager->CreateComponentDynamicallyJSON("", "mtsTypesDataComponent", "{}") == nullptr);
+    CPPUNIT_ASSERT(manager->CreateComponentDynamicallyJSON("", "mtsTypesNonDataArgComponent", "{}") == nullptr);
+    CPPUNIT_ASSERT(manager->CreateComponentDynamically("mtsTypesNonDataArgComponent", "invalid", "") == nullptr);
+    CPPUNIT_ASSERT_EQUAL(0, mtsTypesRegisteredOnly::LiveInstances);
 }

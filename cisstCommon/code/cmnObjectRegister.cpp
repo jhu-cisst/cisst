@@ -17,7 +17,7 @@ cmnObjectRegister* cmnObjectRegister::Instance(void) {
 
 
 bool cmnObjectRegister::RegisterInstance(const std::string & objectName,
-                                         cmnGenericObject * objectPointer) {
+                                         cmnRegisteredObject * objectPointer) {
     // try to find this object first
     iterator what = ObjectContainer.find(objectName);
     if (what == ObjectContainer.end()) {
@@ -61,8 +61,8 @@ bool cmnObjectRegister::RemoveInstance(const std::string & objectName) {
 }
 
 
-cmnGenericObject * cmnObjectRegister::FindObjectInstance(const std::string& objectName) const {
-    cmnGenericObject * result = NULL;
+cmnRegisteredObject * cmnObjectRegister::FindObjectInstance(const std::string& objectName) const {
+    cmnRegisteredObject * result = NULL;
     const_iterator what = ObjectContainer.find(objectName);
     if (what != ObjectContainer.end()) {
         result = what->second;
@@ -71,7 +71,7 @@ cmnGenericObject * cmnObjectRegister::FindObjectInstance(const std::string& obje
 }
 
 
-std::string cmnObjectRegister::FindNameInstance(cmnGenericObject * objectPointer) const {
+std::string cmnObjectRegister::FindNameInstance(cmnRegisteredObject * objectPointer) const {
     const const_iterator end = ObjectContainer.end();
     const_iterator iter = ObjectContainer.begin();
     const_iterator found = end;

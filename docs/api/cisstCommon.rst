@@ -16,7 +16,7 @@ Key classes
    :project: cisst
    :members:
 
-.. doxygenclass:: cmnGenericObject
+.. doxygenclass:: cmnRegisteredObject
    :project: cisst
    :members:
 

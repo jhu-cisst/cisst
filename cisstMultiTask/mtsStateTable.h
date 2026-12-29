@@ -13,7 +13,7 @@
 #ifndef _mtsStateTable_h
 #define _mtsStateTable_h
 
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnClassRegisterMacros.h>
 #include <cisstMultiTask/mtsForwardDeclarations.h>
 #include <cisstMultiTask/mtsStateArrayBase.h>
@@ -51,7 +51,7 @@ typedef int mtsStateDataId;
   multiple readers. State Data Table is also refered as Data Table or
   State Table elsewhere in the documentation.
  */
-class CISST_EXPORT mtsStateTable: public cmnGenericObject {
+class CISST_EXPORT mtsStateTable: public cmnRegisteredObject {
 
     CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 

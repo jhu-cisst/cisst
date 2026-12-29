@@ -11,8 +11,6 @@
 #include <cisstCommon/cmnDataFunctionsVector.h>
 #include <cisstCommon/cmnDataFunctionsArray.h>
 #include <cisstCommon/cmnDataFunctionsJSON.h>
-#include <cisstCommon/cmnSerializer.h>
-#include <cisstCommon/cmnDeSerializer.h>
 
 void cmnDataFunctionsVectorTest::TestStandardContainers(void)
 {

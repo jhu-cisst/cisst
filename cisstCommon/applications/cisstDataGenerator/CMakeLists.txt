@@ -20,12 +20,10 @@ set (SOURCE_FILES_FROM_cisstCommon
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnDataFormat.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnDataFunctions.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnDataFunctionsString.cpp
-     ${cisstCommonLibs_SOURCE_DIR}/code/cmnGenericObject.cpp
+     ${cisstCommonLibs_SOURCE_DIR}/code/cmnRegisteredObject.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnLog.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnSearchPath.cpp
      ${cisstCommonLibs_SOURCE_DIR}/code/cmnTokenizer.cpp
-     ${cisstCommonLibs_SOURCE_DIR}/code/cmnSerializer.cpp
-     ${cisstCommonLibs_SOURCE_DIR}/code/cmnDeSerializer.cpp
      )
 
 # make sure no cisst symbols is considered "imported" by declspec

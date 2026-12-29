@@ -15,7 +15,7 @@
   \brief Defines cmnObjectRegister
 */
 
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnClassRegister.h>
 
 #include <map>
@@ -43,13 +43,13 @@
   same object.
 
   The main restriction is that all the registered objects must be
-  derived from cmnGenericObject.
+  derived from cmnRegisteredObject.
  */
 class CISST_EXPORT cmnObjectRegister {
 
     /*! Simple typedefs to ease the declaration of iterators */
     //@{
-    typedef std::map<std::string, cmnGenericObject *> ContainerType;
+    typedef std::map<std::string, cmnRegisteredObject *> ContainerType;
     typedef ContainerType::iterator iterator;
     typedef ContainerType::reverse_iterator reverse_iterator;
 
@@ -67,7 +67,7 @@ private:
     /*! Instance specific implementation of Register.
       \sa Register */
     bool RegisterInstance(const std::string & objectName,
-                          cmnGenericObject * objectPointer);
+                          cmnRegisteredObject * objectPointer);
 
 
     /*! Instance specific implementation of Remove.
@@ -80,7 +80,7 @@ private:
       \param objectName The name to look up.
       \sa FindObject
     */
-    cmnGenericObject* FindObjectInstance(const std::string & objectName) const;
+    cmnRegisteredObject* FindObjectInstance(const std::string & objectName) const;
 
 
     /*! Instance specific implementation of FindName
@@ -88,7 +88,7 @@ private:
       \param objectPointer The object to look up.
       \sa FindName
     */
-    std::string FindNameInstance(cmnGenericObject * objectPointer) const;
+    std::string FindNameInstance(cmnRegisteredObject * objectPointer) const;
 
 
     /*! Instance specific implementation of ToStream.
@@ -132,14 +132,14 @@ protected:
 
       \param objectName The name given to the soon registered object.
 
-      \param objectPointer The pointer to the cmnGenericObject object
+      \param objectPointer The pointer to the cmnRegisteredObject object
       (or any derived class).
 
       \return True if successful, false if the object has already been
       registered or the name has already been used.
     */
     static inline bool Register(const std::string & objectName,
-                                cmnGenericObject * objectPointer) {
+                                cmnRegisteredObject * objectPointer) {
         return Instance()->RegisterInstance(objectName, objectPointer);
     }
 
@@ -161,10 +161,10 @@ protected:
 
       \param objectName The name to look up.
 
-      \return The pointer to the cmnGenericObject object
+      \return The pointer to the cmnRegisteredObject object
       corresponding to the className, or null if not registered.
     */
-    static inline cmnGenericObject * FindObject(const std::string & objectName) {
+    static inline cmnRegisteredObject * FindObject(const std::string & objectName) {
         return Instance()->FindObjectInstance(objectName);
     }
 
@@ -174,7 +174,7 @@ protected:
 
       \param objectPointer The object to look up.
     */
-    static inline std::string FindName(cmnGenericObject * objectPointer) {
+    static inline std::string FindName(cmnRegisteredObject * objectPointer) {
         return Instance()->FindNameInstance(objectPointer);
     }
 

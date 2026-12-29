@@ -5,9 +5,9 @@
 //
 // Copyright (c) 2007-2013 Johns Hopkins University
 
-#include <cisstCommon/cmnSerializer.h>
+#include <cisstMultiTask/mtsSerializer.h>
 
-cmnSerializer::cmnSerializer(std::ostream & outputStream):
+mtsSerializer::mtsSerializer(std::ostream & outputStream):
     OutputStream(outputStream)
 {
     if (!OutputStream) {
@@ -15,11 +15,11 @@ cmnSerializer::cmnSerializer(std::ostream & outputStream):
     }
 }
 
-cmnSerializer::~cmnSerializer()
+mtsSerializer::~mtsSerializer()
 {
 }
 
-bool cmnSerializer::ServicesSerialized(const cmnClassServicesBase *servicesPointer) const {
+bool mtsSerializer::ServicesSerialized(const cmnClassServicesBase *servicesPointer) const {
     // search for services pointer to see if the information has been sent
     const const_iterator begin = ServicesContainer.begin();
     const const_iterator end = ServicesContainer.end();
@@ -27,12 +27,12 @@ bool cmnSerializer::ServicesSerialized(const cmnClassServicesBase *servicesPoint
     return (found != end);
 }
 
-void cmnSerializer::Reset(void)
+void mtsSerializer::Reset(void)
 {
     ServicesContainer.clear();
 }
 
-void cmnSerializer::Serialize(const cmnGenericObject & object, const bool serializeObject) {
+void mtsSerializer::Serialize(const mtsGenericObject & object, const bool serializeObject) {
     // get object services and send information if needed
     const cmnClassServicesBase * servicesPointer = object.Services();
     this->SerializeServices(servicesPointer);
@@ -45,7 +45,7 @@ void cmnSerializer::Serialize(const cmnGenericObject & object, const bool serial
 }
 
 
-void cmnSerializer::SerializeServices(const cmnClassServicesBase * servicesPointer) {
+void mtsSerializer::SerializeServices(const cmnClassServicesBase * servicesPointer) {
     if (!ServicesSerialized(servicesPointer)) {
         // if the class "services" has not yet been sent
         cmnLog::Logger()->debug("Sending information related to class {}", servicesPointer->GetName());

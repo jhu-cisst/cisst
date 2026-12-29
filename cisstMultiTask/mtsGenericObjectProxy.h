@@ -17,8 +17,8 @@
 #include <cisstCommon/cmnClassServicesBase.h>
 #include <cisstCommon/cmnPortability.h>
 #include <cisstCommon/cmnClassRegister.h>
-#include <cisstCommon/cmnSerializer.h>
-#include <cisstCommon/cmnDeSerializer.h>
+#include <cisstMultiTask/mtsSerializer.h>
+#include <cisstMultiTask/mtsDeSerializer.h>
 #include <cisstCommon/cmnTypeTraits.h>
 
 #include <cisstCommon/cmnDataFunctions.h>
@@ -65,7 +65,7 @@ public:
     typedef mtsGenericObjectProxyRef<_elementType> value_reftype;
     typedef value_type * pointer;
 
-    inline static cmnGenericObject * Create(const cmnGenericObject & other) {
+    inline static cmnRegisteredObject * Create(const cmnRegisteredObject & other) {
         const value_type * otherPointer = dynamic_cast<const value_type *>(&other);
         if (otherPointer)
             return new value_type(*otherPointer);
@@ -75,7 +75,7 @@ public:
         return 0;
     }
 
-    inline static bool Create(cmnGenericObject * existing, const cmnGenericObject & other) {
+    inline static bool Create(cmnRegisteredObject * existing, const cmnRegisteredObject & other) {
         // If they already point to the same memory, just return
         if (existing == &other)
             return true;
@@ -92,7 +92,7 @@ public:
         return false;
     }
 
-    inline static cmnGenericObject * CreateArray(size_t size, const cmnGenericObject & other) {
+    inline static cmnRegisteredObject * CreateArray(size_t size, const cmnRegisteredObject & other) {
         const value_type * otherPointer = dynamic_cast<const value_type *>(&other);
         pointer data;
         size_t index;
@@ -125,7 +125,7 @@ public:
     typedef mtsGenericObjectProxy<_elementType> argTypeWrapped;
 
     /*! Specialization of create when dynamic create is enabled. */
-    inline static _class * Create(const cmnGenericObject & arg) {
+    inline static _class * Create(const cmnRegisteredObject & arg) {
         const mtsGenericObject *mts = dynamic_cast<const mtsGenericObject *>(&arg);
         if (mts) return new value_type(*mtsGenericTypes<_elementType>::CastArg(*mts));
         cmnLog::Logger()->warn("cmnConditionalObjectFactoryOneArg::Create for proxy could not create object");
@@ -152,7 +152,7 @@ public:
     typedef mtsGenericObjectProxy<_elementType> argTypeWrapped;
 
     /*! Specialization of create when dynamic creation is enabled. */
-    inline static _class * Create(const cmnGenericObject & arg) {
+    inline static _class * Create(const cmnRegisteredObject & arg) {
         const mtsGenericObject *mts = dynamic_cast<const mtsGenericObject *>(&arg);
         if (mts) {
             const _elementType *name = mtsGenericTypes<_elementType>::CastArg(*mts);
@@ -181,7 +181,7 @@ class cmnConditionalObjectDestructor<true, mtsGenericObjectProxy<_elementType> >
     typedef mtsGenericObjectProxy<_elementType> value_type;
     typedef mtsGenericObjectProxyRef<_elementType> value_reftype;
     typedef value_type * pointer;
-    typedef cmnGenericObject * generic_pointer;
+    typedef cmnRegisteredObject * generic_pointer;
 public:
     inline static bool DeleteArray(generic_pointer & data, size_t & size) {
         pointer typedData = dynamic_cast<pointer>(data);
@@ -198,7 +198,7 @@ public:
         return false;
     }
 
-    inline static bool Delete(cmnGenericObject * existing) {
+    inline static bool Delete(cmnRegisteredObject * existing) {
         value_type * existingPointer = dynamic_cast<value_type *>(existing);
         if (existingPointer) {
             existingPointer->~value_type();
@@ -268,7 +268,7 @@ public:
   defined in the Proxy class, but are "stolen" by the ProxyRef class,
   via the ProxyBase class.
 
-  \sa mtsGenericObject, cmnClassServices, cmnSerializer, cmnDeSerializer
+  \sa mtsGenericObject, cmnClassServices, mtsSerializer, mtsDeSerializer
 
   \param _elementType The actual type for which we want to provide a
   proxy object.

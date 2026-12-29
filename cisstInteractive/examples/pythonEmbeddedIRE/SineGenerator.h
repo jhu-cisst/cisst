@@ -9,7 +9,7 @@
 #define _SineGenerator_h
 
 #include <cmath>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnConstants.h>
 
 // code required for the DLL generation
@@ -20,7 +20,7 @@
 #undef CISST_THIS_LIBRARY_AS_DLL
 // end of code for the DLL generation
 
-class CISST_EXPORT SineGenerator: public cmnGenericObject {
+class CISST_EXPORT SineGenerator: public cmnRegisteredObject {
     CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
     
 protected:

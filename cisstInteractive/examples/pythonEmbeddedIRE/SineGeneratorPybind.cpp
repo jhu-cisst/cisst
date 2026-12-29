@@ -11,7 +11,7 @@ PYBIND11_MODULE(SineGeneratorPython, module)
 {
     py::module_::import("cisstCommonPython");
 
-    py::class_<SineGenerator, cmnGenericObject>(module, "SineGenerator")
+    py::class_<SineGenerator, cmnRegisteredObject>(module, "SineGenerator")
         .def(py::init<double, double>())
         .def("GetAmplitude", &SineGenerator::GetAmplitude)
         .def("SetAmplitude", &SineGenerator::SetAmplitude)

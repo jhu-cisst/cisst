@@ -22,7 +22,7 @@ http://www.cisst.org/cisst/license.txt.
 
 #include <sstream>
 
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnClassServicesBase.h>
 #include <cisstCommon/cmnClassRegister.h>
 #include <cisstCommon/cmnObjectRegister.h>
@@ -38,11 +38,11 @@ PYBIND11_MODULE(cisstCommonPython, m)
 {
     m.doc() = "pybind11 bindings for cisstCommon";
 
-    py::class_<cmnGenericObject>(m, "cmnGenericObject")
-        .def("Services", &cmnGenericObject::Services, py::return_value_policy::reference)
-        .def("HumanReadable", &cmnGenericObject::HumanReadable)
-        .def("__str__", &cmnGenericObject::HumanReadable)
-        .def("__repr__", &cmnGenericObject::HumanReadable);
+    py::class_<cmnRegisteredObject>(m, "cmnRegisteredObject")
+        .def("Services", &cmnRegisteredObject::Services, py::return_value_policy::reference)
+        .def("HumanReadable", &cmnRegisteredObject::HumanReadable)
+        .def("__str__", &cmnRegisteredObject::HumanReadable)
+        .def("__repr__", &cmnRegisteredObject::HumanReadable);
 
     py::class_<cmnClassServicesBase>(m, "cmnClassServicesBase")
         .def("GetName", &cmnClassServicesBase::GetName)

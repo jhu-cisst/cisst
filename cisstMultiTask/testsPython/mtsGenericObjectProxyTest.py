@@ -30,7 +30,7 @@ class GenericObjectProxyTest(unittest.TestCase):
         # check type
         self.assertTrue(isinstance(variable, cisstMultiTaskPython.mtsInt))
         self.assertTrue(isinstance(variable, cisstMultiTaskPython.mtsGenericObject))
-        self.assertTrue(isinstance(variable, cisstCommonPython.cmnGenericObject))
+        self.assertTrue(isinstance(variable, cisstCommonPython.cmnRegisteredObject))
         # check default value and modify
         self.assertTrue(variable.Data == 4)
         variable.Data = 8
@@ -42,7 +42,7 @@ class GenericObjectProxyTest(unittest.TestCase):
         # check type
         self.assertTrue(isinstance(variable, cisstMultiTaskPython.mtsDouble))
         self.assertTrue(isinstance(variable, cisstMultiTaskPython.mtsGenericObject))
-        self.assertTrue(isinstance(variable, cisstCommonPython.cmnGenericObject))
+        self.assertTrue(isinstance(variable, cisstCommonPython.cmnRegisteredObject))
         # check default value and modify
         self.assertTrue(variable.Data == 4.0)
         variable.Data = 8.0

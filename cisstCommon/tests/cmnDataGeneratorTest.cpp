@@ -16,7 +16,7 @@ void cmnDataGeneratorTest::TestInheritance(void)
     cmnDataGeneratorTestC * objectC = new cmnDataGeneratorTestC;
     CPPUNIT_ASSERT(dynamic_cast<cmnDataGeneratorTestA *>(objectC));
     CPPUNIT_ASSERT(dynamic_cast<cmnDataGeneratorTestB *>(objectC));
-    CPPUNIT_ASSERT(dynamic_cast<cmnGenericObject *>(objectC));
+    CPPUNIT_ASSERT(dynamic_cast<cmnRegisteredObject *>(objectC));
     delete objectC;
 }
 
@@ -143,7 +143,7 @@ void cmnDataGeneratorTest::TestTextSerialization(void)
     // serialize/de-serialize
     cmnDataFormat local, remote; // same!
     std::stringstream stream;
-    const cmnGenericObject & object = source;
+    const cmnDataGeneratorTestC & object = source;
     std::ostringstream values;
     object.SerializeText(values, ';');
     const std::string header = object.SerializeDescription(';', "sample");

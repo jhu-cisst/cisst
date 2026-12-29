@@ -395,7 +395,7 @@ void FunctionWriteProxy::InitObjects(void)
     if (!arg) {
         try {
             std::stringstream argStream(argSerialized);
-            cmnDeSerializer deserializer(argStream);
+            mtsDeSerializer deserializer(argStream);
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
             cmnLog::Logger()->error("FunctionWriteProxy::InitObjects: DeSerialization of arg failed: {}", e.what());
@@ -463,7 +463,7 @@ void FunctionReadProxy::InitObjects(void)
     if (!arg) {
         try {
             std::stringstream argStream(argSerialized);
-            cmnDeSerializer deserializer(argStream);
+            mtsDeSerializer deserializer(argStream);
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
             cmnLog::Logger()->error("FunctionReadProxy::InitObjects: DeSerialization of arg failed: {}", e.what());
@@ -536,7 +536,7 @@ void FunctionQualifiedReadProxy::InitObjects(void)
     if (!arg1) {
         try {
             std::stringstream argStream(arg1Serialized);
-            cmnDeSerializer deserializer(argStream);
+            mtsDeSerializer deserializer(argStream);
             arg1 = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
             cmnLog::Logger()->error("FunctionQualifiedReadProxy::InitObjects: DeSerialization of arg1 failed: {}", e.what());
@@ -545,7 +545,7 @@ void FunctionQualifiedReadProxy::InitObjects(void)
     if (!arg2) {
         try {
             std::stringstream argStream(arg2Serialized);
-            cmnDeSerializer deserializer(argStream);
+            mtsDeSerializer deserializer(argStream);
             arg2 = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
             cmnLog::Logger()->error("FunctionQualifiedReadProxy::InitObjects: DeSerialization of arg2 failed: {}", e.what());
@@ -613,7 +613,7 @@ void FunctionVoidReturnProxy::InitObjects(void)
     if (!retVal) {
         try {
             std::stringstream argStream(returnSerialized);
-            cmnDeSerializer deserializer(argStream);
+            mtsDeSerializer deserializer(argStream);
             retVal = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
             cmnLog::Logger()->error("FunctionVoidReturnProxy::InitObjects: DeSerialization of retVal failed: {}", e.what());
@@ -676,7 +676,7 @@ void FunctionWriteReturnProxy::InitObjects(void)
     if (!arg) {
         try {
             std::stringstream argStream(argSerialized);
-            cmnDeSerializer deserializer(argStream);
+            mtsDeSerializer deserializer(argStream);
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
             cmnLog::Logger()->error("FunctionWriteReturnProxy::InitObjects: DeSerialization of arg failed: {}", e.what());
@@ -688,7 +688,7 @@ void FunctionWriteReturnProxy::InitObjects(void)
     if (!retVal) {
         try {
             std::stringstream argStream(returnSerialized);
-            cmnDeSerializer deserializer(argStream);
+            mtsDeSerializer deserializer(argStream);
             retVal = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
         }  catch (const std::runtime_error &e) {
             cmnLog::Logger()->error("FunctionWriteReturnProxy::InitObjects: DeSerialization of retVal failed: {}", e.what());
@@ -1241,7 +1241,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
         mtsEventSenderWrite *eventSender = new mtsEventSenderWrite(Socket);
         success = false;
         std::stringstream argStream(evt.ArgumentPrototypeSerialized);
-        cmnDeSerializer deserializer(argStream);
+        mtsDeSerializer deserializer(argStream);
         try {
             mtsGenericObject *argPrototype = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
             if (!argPrototype) {
@@ -1268,7 +1268,7 @@ bool mtsSocketProxyServer::CreateServerProxy(const std::string & requiredInterfa
 void mtsSocketProxyServer::AddSpecialCommands(void)
 {
     std::stringstream outputStream;
-    cmnSerializer serializer(outputStream);
+    mtsSerializer serializer(outputStream);
     mtsStdString *stringProxy = new mtsStdString;
     // mtsCommandQualifiedRead destructor will delete the following
     serializer.Serialize(*stringProxy);

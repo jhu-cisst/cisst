@@ -711,7 +711,7 @@ bool MulticastCommandWriteProxy::CreateArg(void)
     if (!arg) {
         try {
             std::stringstream argStream(argSerialized);
-            cmnDeSerializer deserializer(argStream);
+            mtsDeSerializer deserializer(argStream);
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
             if (arg)
                 SetArgumentPrototype(arg);
@@ -1030,7 +1030,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         else
             this->Logger()->error("Could not get handle for write command {}", cmd.Name);
         std::stringstream argStream(cmd.ArgumentPrototypeSerialized);
-        cmnDeSerializer deserializer(argStream);
+        mtsDeSerializer deserializer(argStream);
         mtsGenericObject *arg = 0;
         try {
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
@@ -1055,7 +1055,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         else
             this->Logger()->error("Could not get handle for read command {}", cmd.Name);
         std::stringstream argStream(cmd.ArgumentPrototypeSerialized);
-        cmnDeSerializer deserializer(argStream);
+        mtsDeSerializer deserializer(argStream);
         mtsGenericObject *arg = 0;
         try {
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
@@ -1080,7 +1080,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         else
             this->Logger()->error("Could not get handle for qualified read command {}", cmd.Name);
         std::stringstream argStream(cmd.Argument1PrototypeSerialized+cmd.Argument2PrototypeSerialized);
-        cmnDeSerializer deserializer(argStream);
+        mtsDeSerializer deserializer(argStream);
         mtsGenericObject *arg1 = 0;
         mtsGenericObject *arg2 = 0;
         try {
@@ -1108,7 +1108,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         else
             this->Logger()->error("Could not get handle for void return command {}", cmd.Name);
         std::stringstream argStream(cmd.ResultPrototypeSerialized);
-        cmnDeSerializer deserializer(argStream);
+        mtsDeSerializer deserializer(argStream);
         mtsGenericObject *arg = 0;
         try {
             arg = dynamic_cast<mtsGenericObject *>(deserializer.DeSerialize());
@@ -1133,7 +1133,7 @@ bool mtsSocketProxyClient::CreateClientProxy(const std::string & providedInterfa
         else
             this->Logger()->error("Could not get handle for write return command {}", cmd.Name);
         std::stringstream argStream(cmd.ArgumentPrototypeSerialized+cmd.ResultPrototypeSerialized);
-        cmnDeSerializer deserializer(argStream);
+        mtsDeSerializer deserializer(argStream);
         mtsGenericObject *arg1 = 0;
         mtsGenericObject *arg2 = 0;
         try {

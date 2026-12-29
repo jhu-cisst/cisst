@@ -28,7 +28,7 @@ class PeriodicTaskTest(unittest.TestCase):
         self.assertTrue(isinstance(periodicTask, cisstMultiTask.mtsTaskPeriodic))
         self.assertTrue(isinstance(periodicTask, cisstMultiTask.mtsTaskContinuous))
         self.assertTrue(isinstance(periodicTask, cisstMultiTask.mtsComponent))
-        self.assertTrue(isinstance(periodicTask, cisstCommon.cmnGenericObject))
+        self.assertTrue(isinstance(periodicTask, cisstCommon.cmnRegisteredObject))
 
     def TestUpdateFromC(self):
         """Test UpdateFromC for mtsPeriodicTask"""

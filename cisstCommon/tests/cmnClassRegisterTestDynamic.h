@@ -9,7 +9,7 @@
 #define _cmnClassRegisterTestDynamic_h
 
 #include <cisstCommon/cmnClassRegister.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnPortability.h>
 
 
@@ -26,7 +26,7 @@
 #include <cisstCommon/cmnClassRegisterMacros.h>
 
 
-class dynamicAllInline: public cmnGenericObject {
+class dynamicAllInline: public cmnRegisteredObject {
     CMN_DECLARE_SERVICES_EXPORT(CMN_DYNAMIC_CREATION);
 
 public:
@@ -39,7 +39,7 @@ public:
 
 CMN_DECLARE_SERVICES_INSTANTIATION_EXPORT(dynamicAllInline);
 
-class CISST_EXPORT dynamicNoInline: public cmnGenericObject {
+class CISST_EXPORT dynamicNoInline: public cmnRegisteredObject {
     CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 
 public:

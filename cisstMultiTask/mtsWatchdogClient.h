@@ -10,13 +10,13 @@
 #ifndef _mtsWatchdogClient_h
 #define _mtsWatchdogClient_h
 
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstOSAbstraction/osaStopwatch.h>
 #include <cisstMultiTask/mtsFunctionRead.h>
 #include <cisstMultiTask/mtsFunctionWrite.h>
 #include <cisstMultiTask/mtsFunctionVoid.h>
 
-class mtsWatchdogClient: public cmnGenericObject {
+class mtsWatchdogClient: public cmnRegisteredObject {
     CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 protected:
     osaStopwatch<std::chrono::steady_clock> StopWatch;

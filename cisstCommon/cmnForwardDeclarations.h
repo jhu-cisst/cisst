@@ -16,18 +16,13 @@ class cmnClassRegister;
 
 class cmnClassServicesBase;
 
-class cmnDeSerializer;
-
-class cmnGenericObject;
+class cmnRegisteredObject;
 
 class cmnObjectRegister;
 
 class cmnSearchPath;
 
-class cmnSerializer;
-
 class cmnTokenizer;
-
 
 #endif // _cmnForwardDeclarations_h
 

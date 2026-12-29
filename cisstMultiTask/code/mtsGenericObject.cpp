@@ -170,3 +170,14 @@ void cmnDataJSON<mtsGenericObject, void>::DeSerializeText(mtsGenericObject & dat
         cmnDataJSON<bool>::DeSerializeText(data.Valid(), field);
     }
 }
+
+bool mtsGenericObject::ReconstructFrom(const mtsGenericObject & other)
+{
+    if (this == &other) {
+        return true;
+    }
+    if (typeid(*this) != typeid(other)) {
+        return false;
+    }
+    return Services()->Create(this, other);
+}

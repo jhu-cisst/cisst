@@ -86,5 +86,5 @@ const std::shared_ptr<spdlog::logger> & mtsInterface::Logger(void) const
     if (this->Component) {
         return this->Component->Logger();
     }
-    return cmnGenericObject::Logger();
+    return cmnRegisteredObject::Logger();
 }

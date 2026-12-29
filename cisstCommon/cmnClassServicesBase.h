@@ -32,9 +32,9 @@
 class CISST_EXPORT cmnClassServicesBase
 {
  public:
-     /*! Type used to refer to cmnGenericObject by pointer, convenient to
+     /*! Type used to refer to cmnRegisteredObject by pointer, convenient to
       pass a pointer by reference */
-    typedef cmnGenericObject * generic_pointer;
+    typedef cmnRegisteredObject * generic_pointer;
 
     /*!  Constructor. Sets the name of the class and the Level of Detail
       setting for the class.
@@ -63,7 +63,7 @@ class CISST_EXPORT cmnClassServicesBase
       cannot be created.  This could happen when the class services
       where created with CMN_NO_DYNAMIC_CREATION.
     */
-    virtual cmnGenericObject * Create(void) const = 0;
+    virtual cmnRegisteredObject * Create(void) const = 0;
 
     /*! Create a new empty object of the same type as represented by
       this object using the copy constructor.  This can be used
@@ -72,7 +72,7 @@ class CISST_EXPORT cmnClassServicesBase
       C++ "new" operator and the programmers should remember to use a
       matching "delete" if needed.
 
-      \param other A object derived from cmnGenericObject which should
+      \param other A object derived from cmnRegisteredObject which should
       be of the same type as the type represented by this
       cmnClassServices object.
 
@@ -82,13 +82,13 @@ class CISST_EXPORT cmnClassServicesBase
       provided is not of the right type and the copy constructor can
       not be called.
     */
-    virtual cmnGenericObject * Create(const cmnGenericObject & other) const = 0;
+    virtual cmnRegisteredObject * Create(const cmnRegisteredObject & other) const = 0;
 
     /*! Create with argument */
-    virtual cmnGenericObject * CreateWithArg(const cmnGenericObject & arg) const = 0;
+    virtual cmnRegisteredObject * CreateWithArg(const cmnRegisteredObject & arg) const = 0;
 
     /*! Placement new using copy constructor */
-    virtual bool Create(cmnGenericObject * existing, const cmnGenericObject & other) const = 0;
+    virtual bool Create(cmnRegisteredObject * existing, const cmnRegisteredObject & other) const = 0;
 
     /*! Create a new empty array of objects of the same type as
       represented by this object.  This can be used whenever an object
@@ -101,16 +101,16 @@ class CISST_EXPORT cmnClassServicesBase
       cannot be created.  This could happen when the class services
       where created with CMN_NO_DYNAMIC_CREATION.
     */
-    virtual cmnGenericObject * CreateArray(size_t size) const = 0;
+    virtual cmnRegisteredObject * CreateArray(size_t size) const = 0;
 
     /*! Create an array and fill with an existing object */
-    virtual cmnGenericObject * CreateArray(size_t size,
-                                           const cmnGenericObject & other) const = 0;
+    virtual cmnRegisteredObject * CreateArray(size_t size,
+                                           const cmnRegisteredObject & other) const = 0;
 
     virtual bool DeleteArray(generic_pointer & data, size_t & size) const = 0;
 
     /*! Call destructor explicitly */
-    virtual bool Delete(cmnGenericObject * existing) const = 0;
+    virtual bool Delete(cmnRegisteredObject * existing) const = 0;
 
     /*! Get the size of the class */
     virtual size_t GetSize(void) const = 0;

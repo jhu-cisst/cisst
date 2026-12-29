@@ -9,6 +9,7 @@
 #define _mtsDelayedConnections_h
 
 #include <cisstMultiTask/mtsForwardDeclarations.h>
+#include <list>
 
 // Always include last!
 #include <cisstMultiTask/mtsExport.h>

@@ -13,8 +13,8 @@
 #ifndef _mtsProxySerializer_h
 #define _mtsProxySerializer_h
 
-#include <cisstCommon/cmnSerializer.h>
-#include <cisstCommon/cmnDeSerializer.h>
+#include <cisstMultiTask/mtsSerializer.h>
+#include <cisstMultiTask/mtsDeSerializer.h>
 #include <cisstMultiTask/mtsGenericObject.h>
 
 /*!
@@ -30,13 +30,13 @@ private:
     std::stringstream DeSerializationBuffer;
 
     /*! Serializer and Deserializer. */
-    cmnSerializer * Serializer;
-    cmnDeSerializer * DeSerializer;
+    mtsSerializer * Serializer;
+    mtsDeSerializer * DeSerializer;
 
 public:
     mtsProxySerializer() {
-        Serializer = new cmnSerializer(SerializationBuffer);
-        DeSerializer = new cmnDeSerializer(DeSerializationBuffer);
+        Serializer = new mtsSerializer(SerializationBuffer);
+        DeSerializer = new mtsDeSerializer(DeSerializationBuffer);
     }
 
     ~mtsProxySerializer() {
@@ -126,7 +126,7 @@ public:
 
     // MJ: This method internally allocates memory. Caller should deallocate it.
     mtsGenericObject * DeSerialize(const std::string & serializedObject) {
-        cmnGenericObject * deserializedObject = 0;
+        cmnRegisteredObject * deserializedObject = 0;
         try {
             DeSerializationBuffer.str("");
             DeSerializationBuffer << serializedObject;

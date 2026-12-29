@@ -5,11 +5,11 @@
 //
 // Copyright (c) 2007-2013 Johns Hopkins University
 
-#include <cisstCommon/cmnDeSerializer.h>
+#include <cisstMultiTask/mtsDeSerializer.h>
 #include <memory>
 
 
-cmnDeSerializer::cmnDeSerializer(std::istream & inputStream):
+mtsDeSerializer::mtsDeSerializer(std::istream & inputStream):
     InputStream(inputStream)
 {
     if (!InputStream) {
@@ -17,17 +17,17 @@ cmnDeSerializer::cmnDeSerializer(std::istream & inputStream):
     }
 }
 
-cmnDeSerializer::~cmnDeSerializer()
+mtsDeSerializer::~mtsDeSerializer()
 {
 }
 
-void cmnDeSerializer::Reset(void)
+void mtsDeSerializer::Reset(void)
 {
     ServicesContainer.clear();
 }
 
-cmnGenericObject * cmnDeSerializer::DeSerialize(const bool serializeObject) {
-    cmnGenericObject * object = 0;
+mtsGenericObject * mtsDeSerializer::DeSerialize(const bool serializeObject) {
+    mtsGenericObject * object = 0;
     // get object services
     TypeId typeId;
     cmnData<TypeId>::DeSerializeBinary(typeId, this->InputStream, Format, Format);
@@ -45,27 +45,32 @@ cmnGenericObject * cmnDeSerializer::DeSerialize(const bool serializeObject) {
             cmnThrow("DeSerialize: Can't find corresponding class information");
         } else {
             cmnClassServicesBase * servicesPointerLocal = iterator->second;
-            std::unique_ptr<cmnGenericObject> created(servicesPointerLocal->Create());
+            std::unique_ptr<cmnRegisteredObject> created(servicesPointerLocal->Create());
             if (!created) {
-                cmnThrow("cmnDeSerialize::DeSerialize: Dynamic creation failed");
+                cmnThrow("mtsDeSerializer::DeSerialize: Dynamic creation failed");
+            }
+            auto * data = dynamic_cast<mtsGenericObject *>(created.get());
+            if (!data) {
+                cmnThrow("mtsDeSerializer: Registered class is not a data object: " + servicesPointerLocal->GetName());
             }
             if (serializeObject) {
-                created->DeSerializeBinary(this->InputStream, Format, Format);
+                data->DeSerializeBinary(this->InputStream, Format, Format);
             }
-            object = created.release();
+            created.release();
+            object = data;
         }
     }
     return object;
 }
 
 
-void cmnDeSerializer::DeSerializeServices(void) CISST_THROW(std::runtime_error) {
+void mtsDeSerializer::DeSerializeServices(void) CISST_THROW(std::runtime_error) {
     std::string className;
     cmnData<std::string>::DeSerializeBinary(className, this->InputStream, Format, Format);
     // look for local equivalent
     cmnClassServicesBase * servicesPointerLocal = cmnClassRegister::FindClassServices(className);
     if (servicesPointerLocal == 0) {
-        cmnThrow(std::string("cmnDeSerializer::DeSerializeServices: Class name doesn't match any existing one:") + className);
+        cmnThrow(std::string("mtsDeSerializer::DeSerializeServices: Class name doesn't match any existing one:") + className);
     }
     // read remote one and add it to the list provided that we
     // don't already have it

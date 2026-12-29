@@ -4,11 +4,22 @@
 #include <pybind11/pybind11.h>
 #include "../codePython/cmnEigenGeometryCaster.hpp" // IWYU pragma: keep
 #include "cmnThrowPythonTest.h"
+#include <cisstCommon/cmnRegisteredObject.h>
+
+class cmnRegisteredPythonTestObject: public cmnRegisteredObject {
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
+};
+CMN_DECLARE_SERVICES_INSTANTIATION(cmnRegisteredPythonTestObject);
+CMN_IMPLEMENT_SERVICES(cmnRegisteredPythonTestObject);
 
 namespace py = pybind11;
 
 PYBIND11_MODULE(cisstCommonPythonTestPython, m)
 {
+    py::module_::import("cisstCommonPython");
+    py::class_<cmnRegisteredPythonTestObject, cmnRegisteredObject>(m, "cmnRegisteredPythonTestObject")
+        .def(py::init<>());
+
     m.def("round_trip_isometry3d",
         [](const Eigen::Isometry3d& transform) { return transform; },
         "Convert a 4x4 array-like value to and from Eigen::Isometry3d.");

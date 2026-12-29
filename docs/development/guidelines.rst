@@ -32,7 +32,7 @@ Header files
 ============
 
 -  All header files should have "header guards". As each class definition corresponds to a class name, the header guards should be ``_<className>_h``. For example, the class ``cmnSearchPath`` is declared in the file ``cmnSearchPath.h`` and uses the guards ``#ifndef _cmnSearchPath_h``. The guard's end at the end of file should include a comment to easily identify it, i.e. ``#endif // _cmnSearchPath_h``
--  All ``#include`` related to *cisst* should use ``<>``, not ``""``. For example, one should use ``#include <cisstCommon/cmnGenericObject.h>``, not ``#include "cmnGenericObject.h"``. The only exception is for private header files which are found in the ``code`` directory.
+-  All ``#include`` related to *cisst* should use ``<>``, not ``""``. For example, one should use ``#include <cisstCommon/cmnRegisteredObject.h>``, not ``#include "cmnRegisteredObject.h"``. The only exception is for private header files which are found in the ``code`` directory.
 -  To include the headers of a given library, one can use the convenient ``cisstXyz.h`` header (e.g. ``#include <cisstCommon.h>``). Programmers must be aware that these library headers (automatically generated) include all the library headers and hence greatly increase the compilation time. Therefore, the libraries we distribute should always use targeted headers, e.g. if the only type needed is ``cmnSearchPath``, one should have ``#include <cisstCommon/cmnSearchPath.h>``, NOT ``#include <cisstCommon.h>``.
 -  As a convention, if a library needs forward declarations, one should create a ``xyzForwardDeclarations.h`` file (e.g. ``mtsForwardDeclarations.h`` for ``cisstMultiTask``). Forward declarations might be needed for circular dependencies but they can also greatly reduce compilation time.
 
@@ -79,7 +79,7 @@ C++ guidelines
 cisst guidelines
 ----------------
 
--  The cisst libraries use `spdlog <https://github.com/gabime/spdlog>`__ for logging (configured via ``cmnLog`` in ``<cisstCommon/cmnLog.h>``). Please use it instead of custom ``#if debug  std::cerr << "Error message" << std::endl``. Inside ``cmnGenericObject`` / ``mtsComponent`` classes, call ``this->Logger()->error/warn/info/debug(...)``; in free functions or standalone helpers, call ``cmnLog::Logger()->...``. Use ``fmt::format(...)`` (included via ``<cisstCommon/cmnLog.h>``) for formatted strings.
+-  The cisst libraries use `spdlog <https://github.com/gabime/spdlog>`__ for logging (configured via ``cmnLog`` in ``<cisstCommon/cmnLog.h>``). Please use it instead of custom ``#if debug  std::cerr << "Error message" << std::endl``. Inside ``cmnRegisteredObject`` / ``mtsComponent`` classes, call ``this->Logger()->error/warn/info/debug(...)``; in free functions or standalone helpers, call ``cmnLog::Logger()->...``. Use ``fmt::format(...)`` (included via ``<cisstCommon/cmnLog.h>``) for formatted strings.
 -  Do not use ``throw``, use the utility ``cmnThrow`` instead. This allows to log and optionally disable exception. Furthermore, one can use this function as a breakpoint and ease the debugging with exceptions.
 -  Do not use ``assert``, use the utility ``CMN_ASSERT`` instead. As for ``cmnThrow``, this allows to customize the behaviors of assertions and provides a trace in the cisst log file.
 -  cisst targets **C++17**. Prefer standard C++17 primitives (``std::thread``, ``std::mutex``, ``std::chrono``, ``std::filesystem::path``, ``std::optional``, ``std::unique_ptr`` / ``std::shared_ptr``) over legacy OS or custom wrappers.

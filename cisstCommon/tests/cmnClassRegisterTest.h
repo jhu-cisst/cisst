@@ -8,7 +8,7 @@
 #include <cppunit/TestCase.h>
 #include <cppunit/extensions/HelperMacros.h>
 
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnClassRegister.h>
 #include <cisstCommon/cmnPortability.h>
 #include <cisstConfig.h>
@@ -25,7 +25,7 @@
 
 
 
-class myGenericObject: public cmnGenericObject {
+class myGenericObject: public cmnRegisteredObject {
  public:
     inline void Message(spdlog::level::level_enum level) {
         cmnLog::Logger()->log(level, "Function {}: {}", Services()->GetName(), static_cast<int>(level));
@@ -85,7 +85,7 @@ public:
 CMN_DECLARE_SERVICES_INSTANTIATION(TestC2);
 
 template <int _x, int _y>
-class TestD: public cmnGenericObject {
+class TestD: public cmnRegisteredObject {
     CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION);
 public:
     enum {X = _x};

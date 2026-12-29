@@ -9,7 +9,7 @@
 #define _mtsComponent_h
 
 #include <cisstCommon/cmnPortability.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnClassRegisterMacros.h>
 #include <cisstCommon/cmnNamedMap.h>
 
@@ -135,7 +135,7 @@ CMN_DECLARE_SERVICES_INSTANTIATION(mtsComponentConstructorNameAndString)
   as it relies on the underlying device to do so.  It is basically a
   pass-thru or wrapper.
 */
-class CISST_EXPORT mtsComponent: public cmnGenericObject
+class CISST_EXPORT mtsComponent: public cmnRegisteredObject
 {
     CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 

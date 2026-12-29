@@ -17,7 +17,7 @@
 #include <cisstCommon/cmnPortability.h>
 #include <cisstCommon/cmnForwardDeclarations.h>
 #include <cisstCommon/cmnClassServicesBase.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnClassRegisterMacros.h>
 
@@ -38,13 +38,13 @@ class cmnConditionalObjectFactoryDefault
 public:
      /*! Specialization of create when dynamic creation is
       disabled.  Returns 0 (null pointer). */
-    inline static cmnGenericObject * Create(void) {
+    inline static cmnRegisteredObject * Create(void) {
         return 0;
     }
 
     /*! Specialization of create when dynamic creation is
        disabled.  Returns 0 (null pointer). */
-    inline static cmnGenericObject * CreateArray(size_t CMN_UNUSED(size)) {
+    inline static cmnRegisteredObject * CreateArray(size_t CMN_UNUSED(size)) {
         return 0;
     }
 
@@ -65,7 +65,7 @@ public:
       enabled.  Call new for the given class.  This method
       requires a default constructor for the aforementioned
       class. */
-    inline static cmnGenericObject * Create(void) {
+    inline static cmnRegisteredObject * Create(void) {
         return new value_type;
     }
 
@@ -73,7 +73,7 @@ public:
       enabled.  Call new[size] for the given class.  This method
       requires a default constructor for the aforementioned
       class. */
-    inline static cmnGenericObject * CreateArray(size_t size) {
+    inline static cmnRegisteredObject * CreateArray(size_t size) {
         return new value_type[size];
     }
 
@@ -92,18 +92,18 @@ public:
 
     /*! Specialization of create when dynamic create is disabled.
         Returns 0 (null pointer) .*/
-    inline static cmnGenericObject * Create(const cmnGenericObject & CMN_UNUSED(other)) {
+    inline static cmnRegisteredObject * Create(const cmnRegisteredObject & CMN_UNUSED(other)) {
          return 0;
     }
 
     /*! Specialization of create for in place new with copy constructor */
-    inline static bool Create(cmnGenericObject * CMN_UNUSED(existing), const cmnGenericObject & CMN_UNUSED(other)) {
+    inline static bool Create(cmnRegisteredObject * CMN_UNUSED(existing), const cmnRegisteredObject & CMN_UNUSED(other)) {
         return false;
     }
 
     /*! Specialization of create when dynamic creation is
        disabled.  Returns 0 (null pointer). */
-    inline static cmnGenericObject * CreateArray(size_t CMN_UNUSED(size), const cmnGenericObject & CMN_UNUSED(other)) {
+    inline static cmnRegisteredObject * CreateArray(size_t CMN_UNUSED(size), const cmnRegisteredObject & CMN_UNUSED(other)) {
         return 0;
     }
 
@@ -124,7 +124,7 @@ public:
     /*! Specialization of create(other) when dynamic creation is
       enabled.  Call new for the given class.  This method
       requires a copy constructor for the aforementioned class. */
-    inline static cmnGenericObject * Create(const cmnGenericObject & other) {
+    inline static cmnRegisteredObject * Create(const cmnRegisteredObject & other) {
         const value_type * otherPointer = dynamic_cast<const value_type *>(&other);
         if (otherPointer)
             return new value_type(*otherPointer);
@@ -138,7 +138,7 @@ public:
       Returns false on failure, in which case input parameter (existing) is
       not modified.
      */
-    inline static bool Create(cmnGenericObject * existing, const cmnGenericObject & other) {
+    inline static bool Create(cmnRegisteredObject * existing, const cmnRegisteredObject & other) {
         // If they already point to the same memory, just return
         if (existing == &other)
             return true;
@@ -160,7 +160,7 @@ public:
     /*! Specialization of create when dynamic creation is
       enabled.  Call the global operator new to allocate a block of memory
       and then use the placement new for each object. */
-    inline static cmnGenericObject * CreateArray(size_t size, const cmnGenericObject & other) {
+    inline static cmnRegisteredObject * CreateArray(size_t size, const cmnRegisteredObject & other) {
         const value_type * otherPointer = dynamic_cast<const value_type *>(&other);
         if (otherPointer) {
             pointer data = static_cast<pointer>(::operator new(sizeof(value_type) * size));
@@ -188,7 +188,7 @@ public:
 
     /*! Specialization of create when dynamic create is disabled.
         Returns 0 (null pointer) .*/
-    inline static cmnGenericObject * Create(const cmnGenericObject & CMN_UNUSED(arg)) {
+    inline static cmnRegisteredObject * Create(const cmnRegisteredObject & CMN_UNUSED(arg)) {
          return 0;
     }
 
@@ -200,7 +200,7 @@ public:
 };
 
 /*! Specialization of cmnConditionalObjectFactoryOneArg with enabled
-  dynamic creation.  Here, _argType must be derived from cmnGenericObject.
+  dynamic creation.  Here, _argType must be derived from cmnRegisteredObject.
   Note that the cisstMultiTask library removes this requirement by using
   automatic wrapping with mtsGenericObjectProxy.
 */
@@ -211,7 +211,7 @@ public:
     typedef _class value_type;
 
     /*! Specialization of create when dynamic create is enabled. */
-    inline static _class * Create(const cmnGenericObject & arg) {
+    inline static _class * Create(const cmnRegisteredObject & arg) {
         const _argType *argTyped = dynamic_cast<const _argType *>(&arg);
         if (argTyped)
             return new value_type(*argTyped);
@@ -237,7 +237,7 @@ class cmnConditionalObjectDestructor
 {
     typedef _class value_type;
     typedef _class * pointer;
-    typedef cmnGenericObject * generic_pointer;
+    typedef cmnRegisteredObject * generic_pointer;
 public:
     /*! Default implementation of DeleteArray.  Call the destructor for each object
       and then delete the container */
@@ -259,7 +259,7 @@ public:
 
     /*! Default implementation of delete when dynamic creation is
       enabled.  Call destructor for the given class. */
-    inline static bool Delete(cmnGenericObject * existing) {
+    inline static bool Delete(cmnRegisteredObject * existing) {
         value_type * existingPointer = dynamic_cast<value_type *>(existing);
         if (existingPointer) {
             existingPointer->~value_type();
@@ -274,13 +274,13 @@ public:
 template<typename _class>
 class cmnConditionalObjectDestructor<CMN_NO_DYNAMIC_CREATION, _class>
 {
-    typedef cmnGenericObject * generic_pointer;
+    typedef cmnRegisteredObject * generic_pointer;
 public:
     inline static bool DeleteArray(generic_pointer & CMN_UNUSED(data), size_t & CMN_UNUSED(size)) {
         return false;
     }
 
-    inline static bool Delete(cmnGenericObject * CMN_UNUSED(existing)) {
+    inline static bool Delete(cmnRegisteredObject * CMN_UNUSED(existing)) {
         return false;
     }
 };
@@ -311,7 +311,7 @@ class cmnClassServices: public cmnClassServicesBase {
     typedef cmnClassServicesBase BaseType;
 
     /* documented in base class */
-    typedef cmnGenericObject * generic_pointer;
+    typedef cmnRegisteredObject * generic_pointer;
 
     /*!  Constructor. Sets the name of the class and the Level of Detail
       setting for the class.
@@ -328,32 +328,32 @@ class cmnClassServices: public cmnClassServicesBase {
     {}
 
     /* documented in base class */
-    virtual cmnGenericObject * Create(void) const {
+    virtual cmnRegisteredObject * Create(void) const {
         return FactoryDefaultType::Create();
     }
 
     /* documented in base class */
-    virtual cmnGenericObject * Create(const cmnGenericObject & other) const {
+    virtual cmnRegisteredObject * Create(const cmnRegisteredObject & other) const {
         return FactoryCopyType::Create(other);
     }
 
     /* documented in base class */
-    virtual cmnGenericObject * CreateWithArg(const cmnGenericObject & arg) const {
+    virtual cmnRegisteredObject * CreateWithArg(const cmnRegisteredObject & arg) const {
         return FactoryOneArgType::Create(arg);
     }
 
     /* documented in base class */
-    virtual bool Create(cmnGenericObject * existing, const cmnGenericObject & other) const {
+    virtual bool Create(cmnRegisteredObject * existing, const cmnRegisteredObject & other) const {
         return FactoryCopyType::Create(existing, other);
     }
 
     /* documented in base class */
-    virtual cmnGenericObject * CreateArray(size_t size) const {
+    virtual cmnRegisteredObject * CreateArray(size_t size) const {
         return FactoryDefaultType::CreateArray(size);
     }
 
     /* documented in base class */
-    virtual cmnGenericObject * CreateArray(size_t size, const cmnGenericObject & other) const {
+    virtual cmnRegisteredObject * CreateArray(size_t size, const cmnRegisteredObject & other) const {
         return FactoryCopyType::CreateArray(size, other);
     }
 
@@ -363,7 +363,7 @@ class cmnClassServices: public cmnClassServicesBase {
     }
 
     /* documented in base class */
-    virtual bool Delete(cmnGenericObject * existing) const {
+    virtual bool Delete(cmnRegisteredObject * existing) const {
         return DestructorType::Delete(existing);
     }
 

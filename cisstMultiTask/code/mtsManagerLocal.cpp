@@ -5,6 +5,8 @@
 //
 // Copyright (c) 2009-2025 Johns Hopkins University
 
+#include <memory>
+
 #include <cisstMultiTask/mtsForwardDeclarations.h>
 #include <cisstMultiTask/mtsManagerLocal.h>
 
@@ -233,7 +235,7 @@ void mtsManagerLocal::DeleteInstance(void)
 mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & className, const std::string & componentName,
                                                            const std::string & constructorArgSerialized)
 {
-    cmnGenericObject * baseObject = 0;
+    cmnRegisteredObject * baseObject = 0;
     mtsComponent * newComponent = 0;
     const cmnClassServicesBase * services = cmnClassRegister::FindClassServices(className);
     if (!services) {
@@ -249,22 +251,26 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
         // We can create the object using the "one argument" constructor.  This includes the case where
         // the "one argument" constructor is just an std::string (including the combination of default
         // constructor and SetName method).
-        cmnGenericObject *tempArg = 0;
+        mtsGenericObject *tempArg = 0;
         if (!constructorArgSerialized.empty()) {
             // Case 1: If the serialized constructor arg is not empty, then we just deserialize it and call
             //         CreateWithArg.  We could check if the arg is the correct type, but CreateWithArg will
             //         do it anyway.
             std::stringstream buffer(constructorArgSerialized);
-            cmnDeSerializer deserializer(buffer);
+            mtsDeSerializer deserializer(buffer);
             try {
-                tempArg = dynamic_cast<cmnGenericObject *>(deserializer.DeSerialize());
+                tempArg = deserializer.DeSerialize();
             } catch (std::exception &e) {
                 this->Logger()->error("{}{}{}{}", "CreateComponentDynamically: failed to deserialize constructor arg for class \"", className, "\", error = ", e.what());
                 return 0;
             }
 
+            std::unique_ptr<mtsGenericObject> argumentOwner(tempArg);
+            if (!tempArg) {
+                this->Logger()->error("No data constructor argument for {}", className);
+                return nullptr;
+            }
             baseObject = services->CreateWithArg(*tempArg);
-            delete tempArg;
         }
         else {
             // Case 2: If the serialized constructor arg is empty, then we just have the componentName.
@@ -276,7 +282,8 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
             else {
                 // Case 2b: The componentName actually contains the streamed constructor arg (i.e., created
                 //          with SerializeText).
-                tempArg = argServices->Create();
+                std::unique_ptr<cmnRegisteredObject> argumentOwner(argServices->Create());
+                tempArg = dynamic_cast<mtsGenericObject *>(argumentOwner.get());
                 if (tempArg) {
                     std::stringstream ss;
                     tempRef.mtsGenericObject::SerializeText(ss);
@@ -287,7 +294,6 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
                     } catch (const std::runtime_error &) {
                         this->Logger()->error("{}{}{}{}", "CreateComponentDynamically: Could not parse \"", componentName, "\" for constructor of ", className);
                     }
-                    delete tempArg;
                 }
                 else
                     this->Logger()->error("Could not create constructor argument for {}", className);
@@ -301,8 +307,11 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
 
                 return newComponent;
             }
-            else
+            else {
                 this->Logger()->error("{}{}{}", "CreateComponentDynamically: class \"", className, "\" is not derived from mtsComponent");
+                delete baseObject;
+                return nullptr;
+            }
         }
     }
     else if (!constructorArgSerialized.empty()) {
@@ -342,7 +351,7 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamically(const std::string & c
                                                            const mtsGenericObject & constructorArg)
 {
     std::stringstream buffer;
-    cmnSerializer serializer(buffer);
+    mtsSerializer serializer(buffer);
     serializer.Serialize(constructorArg);
     return CreateComponentDynamically(className, "(serialized)", buffer.str());
 }
@@ -588,9 +597,10 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamicallyJSON(const std::string
 
     const cmnClassServicesBase * argumentClassServices = componentClassServices->GetConstructorArgServices();
     CMN_ASSERT(argumentClassServices); // this should not fail
-    cmnGenericObject * argument = argumentClassServices->Create();
+    std::unique_ptr<cmnRegisteredObject> argumentOwner(argumentClassServices->Create());
+    auto * argument = dynamic_cast<mtsGenericObject *>(argumentOwner.get());
     if (!argument) {
-        this->Logger()->error("CreateComponentDynamicallyJSON: unable to create a constructor argument for {}.  Make sure the macro CMN_IMPLEMENT_SERVICE_xx is correct for this class.", className);
+        this->Logger()->error("CreateComponentDynamicallyJSON: unable to create a data constructor argument for {}.  Make sure the macro CMN_IMPLEMENT_SERVICE_xx is correct for this class.", className);
         return 0;
     }
     // then deserialize from JSON value...
@@ -606,20 +616,15 @@ mtsComponent * mtsManagerLocal::CreateComponentDynamicallyJSON(const std::string
         argument->DeSerializeTextJSON(jsonValue);
     } catch (std::runtime_error & e) {
         this->Logger()->error("CreateComponentDynamicallyJSON: unable to deserialize constructor for {} from JSON file, got exception: {}", className, e.what());
-        delete argument;
         return 0;
     }
     // now, finally, construct the component!
-    cmnGenericObject * componentBase
+    cmnRegisteredObject * componentBase
         = componentClassServices->CreateWithArg(*argument);
     if (!componentBase) {
         this->Logger()->error("CreateComponentDynamicallyJSON: failed to create component of type {}", className);
-        delete argument;
         return 0;
     }
-    // cleanup argument
-    delete argument;
-
     // make sure this is a component
     mtsComponent * component = dynamic_cast<mtsComponent *>(componentBase);
     if (!component) {

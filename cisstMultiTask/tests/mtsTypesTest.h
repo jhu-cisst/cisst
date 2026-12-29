@@ -17,6 +17,10 @@ class mtsTypesTest: public CppUnit::TestFixture
 	{
         CPPUNIT_TEST(TestSetup);
         CPPUNIT_TEST(TestSerialization);
+        CPPUNIT_TEST(TestRegisteredFactory);
+        CPPUNIT_TEST(TestReconstruction);
+        CPPUNIT_TEST(TestSerializationBoundaries);
+        CPPUNIT_TEST(TestComponentConstruction);
         CPPUNIT_TEST(TestInt);
         CPPUNIT_TEST(TestDouble);
         CPPUNIT_TEST(TestBool);
@@ -30,6 +34,10 @@ public:
 
     void TestSetup(void);
     void TestSerialization(void);
+    void TestRegisteredFactory(void);
+    void TestReconstruction(void);
+    void TestSerializationBoundaries(void);
+    void TestComponentConstruction(void);
     void TestInt(void);
     void TestDouble(void);
     void TestBool(void);

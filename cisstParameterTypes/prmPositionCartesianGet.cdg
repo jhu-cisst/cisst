@@ -58,7 +58,7 @@ class {
         description Desired position;
     }
 
-    // For any type derived from cmnGenericObject we need to add some code in the header file
+    // For any type derived from cmnRegisteredObject we need to add some code in the header file
     // Note that if you decided to use the 'proxy' approach for cisstMultiTask, you would have to
     // replace this code by something like:
     //     typedef mtsGenericObjectProxy<MyClass> mtsMyClassProxy;

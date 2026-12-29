@@ -14,10 +14,10 @@
 #define _mtsGenericObject_h
 
 #include <cisstCommon/cmnAccessorMacros.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstCommon/cmnRegisteredObject.h>
 #include <cisstCommon/cmnDataFunctions.h>
-#include <cisstCommon/cmnSerializer.h>
-#include <cisstCommon/cmnDeSerializer.h>
+#include <cisstCommon/cmnDataFormat.h>
+#include <cisstCommon/cmnThrow.h>
 
 #include <cisstCommon/cmnDataFunctionsJSON.h>
 
@@ -33,11 +33,11 @@
 
   \ingroup cisstMultiTask
 
-  \sa cmnGenericObject
+  \sa cmnRegisteredObject
 */
-class CISST_EXPORT mtsGenericObject: public cmnGenericObject {
+class CISST_EXPORT mtsGenericObject: public cmnRegisteredObject {
 
-    typedef cmnGenericObject BaseType;
+    typedef cmnRegisteredObject BaseType;
 
     /*! Time stamp.  When used in conjunction with mtsStateTable, the
       time stamp will be automatically updated using
@@ -61,7 +61,7 @@ public:
     /*! Constructor, initialize Timestamp to 0 and Valid flag to
       false. */
     inline mtsGenericObject(void):
-        cmnGenericObject(),
+        cmnRegisteredObject(),
         TimestampMember(0.0),
         AutomaticTimestampMember(true),
         ValidMember(false)
@@ -76,7 +76,7 @@ public:
 
     /*! Copy constructor */
     inline mtsGenericObject(const mtsGenericObject & other):
-        cmnGenericObject(other),
+        cmnRegisteredObject(other),
         TimestampMember(other.TimestampMember),
         AutomaticTimestampMember(other.AutomaticTimestampMember),
         ValidMember(other.ValidMember)
@@ -95,6 +95,13 @@ public:
         return *this;
     }
 
+    /*! Reconstruct in place from the same concrete data type; return false on mismatch. */
+    bool ReconstructFrom(const mtsGenericObject & other);
+
+    /*! JSON operations; concrete data types provide their representation. */
+    virtual void SerializeTextJSON(Json::Value & CMN_UNUSED(value)) const {}
+    virtual void DeSerializeTextJSON(const Json::Value & CMN_UNUSED(value)) {}
+
     /*! Set timestamp if AutomaticTimeStamp is set to true. This is
       only meaningful if the derived class contains a timestamp and
       overrides this method.
@@ -103,12 +110,12 @@ public:
     bool SetTimestampIfAutomatic(double timestamp);
 
     std::string HumanReadable(void) const override;
-    void SerializeText(std::ostream & outputStream, char delimiter = ',') const override;
-    std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const override;
-    void DeSerializeText(std::istream & inputStream, char delimiter = ',') override;
-    void SerializeBinary(std::ostream & outputStream) const override;
-    void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat,
-                           const cmnDataFormat & remoteFormat) override;
+    virtual void SerializeText(std::ostream & outputStream, char delimiter = ',') const;
+    virtual std::string SerializeDescription(char delimiter = ',', const std::string & prefix = "") const;
+    virtual void DeSerializeText(std::istream & inputStream, char delimiter = ',');
+    virtual void SerializeBinary(std::ostream & outputStream) const;
+    virtual void DeSerializeBinary(std::istream & inputStream, const cmnDataFormat & localFormat,
+                           const cmnDataFormat & remoteFormat);
 };
 
 template <> void CISST_EXPORT cmnData<mtsGenericObject, void>::Copy(mtsGenericObject & data, const mtsGenericObject & source);

@@ -52,13 +52,13 @@
   These macros are used to declare the required methods and data
   members for the class registration (see also cmnClassRegister).
   Every class which needs to be registered should include one of these
-  macros within its declaration AND be derived from cmnGenericObject.
+  macros within its declaration AND be derived from cmnRegisteredObject.
 
   To declare a registered class without dynamic creation, the header
   file myClass.h should have:
 
   \code
-    class CISST_EXPORT myClass: public cmnGenericObject
+    class CISST_EXPORT myClass: public cmnRegisteredObject
     {
         CMN_DECLARE_SERVICES(#CMN_NO_DYNAMIC_CREATION, CMN_LOG_DEFAULT_LOD);
     public:
@@ -75,7 +75,7 @@
   In this case, the macro #CMN_DECLARE_SERVICES_EXPORT should be used:
 
   \code
-    class myClass: public cmnGenericObject
+    class myClass: public cmnRegisteredObject
     {
         CMN_DECLARE_SERVICES_EXPORT(CMN_NO_DYNAMIC_CREATION, CMN_LOG_DEFAULT_LOD);
     public:
@@ -161,7 +161,7 @@
   create a <code>typedef</code> before using this macro:
   \code
     template <class _templateParameter>
-    myClass<_templateParameter>: public cmnGenericObject
+    myClass<_templateParameter>: public cmnRegisteredObject
     {
         CMN_DECLARE_SERVICES_EXPORT(CMN_NO_DYNAMIC_CREATION, CMN_LOG_DEFAULT_LOD);
     public:

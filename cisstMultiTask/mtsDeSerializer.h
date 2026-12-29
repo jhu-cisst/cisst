@@ -7,16 +7,16 @@
 
 /*!
   \file
-  \brief Declaration of cmnDeSerializer
+  \brief Declaration of mtsDeSerializer
 */
 #pragma once
 
-#ifndef _cmnDeSerializer_h
-#define _cmnDeSerializer_h
+#ifndef _mtsDeSerializer_h
+#define _mtsDeSerializer_h
 
 #include <cisstCommon/cmnPortability.h>
 #include <cisstCommon/cmnTypeTraits.h>
-#include <cisstCommon/cmnGenericObject.h>
+#include <cisstMultiTask/mtsGenericObject.h>
 #include <cisstCommon/cmnClassRegister.h>
 #include <cisstCommon/cmnThrow.h>
 #include <cisstCommon/cmnAssert.h>
@@ -30,13 +30,13 @@
 #include <type_traits>
 
 #include <cisstCommon/cmnDataFunctionsString.h>
-#include <cisstCommon/cmnExport.h>
+#include <cisstMultiTask/mtsExport.h>
 /*!
   \brief De-serialization utility class.
-  \ingroup cisstCommon
+  \ingroup cisstMultiTask
 
   This class allows to deserialize objects previously serialized using
-  cmnSerializer.
+  mtsSerializer.
 
   As each object serialized is identified by a unique class identifer
   defined at runtime (address of the object cmnClassServices), this
@@ -46,9 +46,9 @@
   the class information for a specific object has been received before
   the object itself.
 
-  \sa cmnSerializer cmnGenericObject
+  \sa mtsSerializer mtsGenericObject
 */
-class CISST_EXPORT cmnDeSerializer {
+class CISST_EXPORT mtsDeSerializer {
 
 public:
     /*! Type used to identify objects over the network.  It uses the
@@ -62,10 +62,10 @@ public:
       <code>std::istream</code>.  The output stream must be created
       with the open flag <code>std::istream::binary</code>.
      */
-    cmnDeSerializer(std::istream & inputStream);
+    mtsDeSerializer(std::istream & inputStream);
 
     /*! Destructor */
-    ~cmnDeSerializer();
+    ~mtsDeSerializer();
 
     /*! Reset the list of types already received. */
     void Reset(void);
@@ -88,7 +88,7 @@ public:
       \note As this method relies on binary deserialization, it might throw
       an exception.
     */
-    cmnGenericObject * DeSerialize(const bool serializeObject = true);
+    mtsGenericObject * DeSerialize(const bool serializeObject = true);
 
 
     /*! De-serialize an object from the input stream.  This method
@@ -102,8 +102,7 @@ public:
       \note As this method relies on binary deserialization, it might throw
       an exception.
     */
-    template <class _elementType>
-    inline void DeSerialize(_elementType & object, const bool serializeObject = true) {
+    inline void DeSerialize(mtsGenericObject & object, const bool serializeObject = true) {
         // get object services
         TypeId typeId;
         cmnData<TypeId>::DeSerializeBinary(typeId, this->InputStream, Format, Format);
