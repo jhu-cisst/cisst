@@ -37,11 +37,11 @@ elseif (NOT CISST_FETCH_EIGENQT)
 endif ()
 
 include (FetchContent)
-set (FETCHCONTENT_UPDATES_DISCONNECTED_EIGENQT ON CACHE BOOL "Skip updates after downloading EigenQt")
+set (FETCHCONTENT_UPDATES_DISCONNECTED_EIGENQT OFF CACHE BOOL "Skip updates after downloading EigenQt")
 set (CISST_EIGENQT_GIT_REPOSITORY "https://github.com/jhu-cisst/eigen-qt.git"
      CACHE STRING "Git repository for the EigenQt dependency")
-set (CISST_EIGENQT_GIT_TAG "27acb9107ca4a66f84ee5408ea0f55b7c6c83f83"
-     CACHE STRING "Git revision for the EigenQt dependency")
+set (CISST_EIGENQT_GIT_TAG "main"
+     CACHE STRING "Git branch, tag, or commit for the EigenQt dependency")
 mark_as_advanced (CISST_EIGENQT_GIT_REPOSITORY CISST_EIGENQT_GIT_TAG)
 
 FetchContent_Declare (EigenQt
